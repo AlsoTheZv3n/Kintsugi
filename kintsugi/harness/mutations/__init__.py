@@ -1,0 +1,154 @@
+"""Der Mutations-Katalog: Registry, ``@mutation``-Decorator, drei Dispatch-Arten (I1.6.1).
+
+docs/07-test-targets.md §Mutationskatalog und §Umsetzung. Zweiundzwanzig
+Bruchszenarien (M01-M16 plus N01-N06) werden **an einem geparsten selectolax-Baum**
+gebrochen, nie per Regex, mit festem Seed fuer Reproduzierbarkeit. Diese Datei ist
+das Fundament, in das jedes andere Epic-Issue einsteckt; die konkreten Mutations-
+**Koerper** liefern #109-#115 (hier stehen deterministische Identitaets-Stubs).
+
+Drei Arten, weil vier Eintraege keine Baum-Edits sind (docs/07): ``DocumentMutation``
+``(HTMLParser, seed) -> HTMLParser``, ``DiscoveryMutation`` (M10, auf der URL-Menge)
+und ``RunMutation`` (M11, N04-N06, auf Fetch-Ausgaengen und Lauf-Historie).
+
+**Zwei Erwartungsspalten**, weil Phase 1 keinen Heiler hat (docs/08 DoD):
+``expect_without_healer`` ist ueberall ``escalated`` (M01-M16) oder ``no_action``
+(N01-N06); ``expect_with_healer`` traegt das docs/07-Ziel (``auto_healed`` M01-M12,
+``escalated`` M13-M16, ``no_action`` N01-N06).
+
+Die Quellen-Keys sind **slash-frei** (``books`` etc., nie die URL — F4/F5, siehe
+``harness/sources.py``); ``webscraper.io`` taucht nirgends auf (robots verbietet es).
+Determinismus wird gegen die **round-trip-Basislinie** (``parse -> serialise`` der
+unmutierten Fixture) verglichen, weil selectolax das Markup normalisiert.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+from typing import TYPE_CHECKING
+
+from selectolax.lexbor import LexborHTMLParser
+
+from kintsugi.classify.enums import HarnessOutcome, IncidentKind
+from kintsugi.harness.sources import PHASE1_SOURCES
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+__all__ = [
+    "ALL_SOURCES",
+    "VALID_IDS",
+    "Mutation",
+    "MutationKind",
+    "MutationRegistryError",
+    "mutation",
+    "registry",
+    "round_trip",
+]
+
+# Slash-freie Quellen-Keys aus der Phase-1-Registry (kein webscraper.io, F4).
+ALL_SOURCES: frozenset[str] = frozenset(PHASE1_SOURCES)
+
+# Genau die 22 Katalog-ids: M01-M16 plus N01-N06.
+VALID_IDS: tuple[str, ...] = tuple(f"M{i:02d}" for i in range(1, 17)) + tuple(
+    f"N{i:02d}" for i in range(1, 7)
+)
+
+
+class MutationKind(Enum):
+    """Die drei Dispatch-Arten (docs/07 §Umsetzung)."""
+
+    DocumentMutation = "DocumentMutation"  # (HTMLParser, seed) -> HTMLParser
+    DiscoveryMutation = "DiscoveryMutation"  # auf der URL-Menge (M10)
+    RunMutation = "RunMutation"  # auf Fetch-Ausgaengen/Historie (M11, N04-N06)
+
+
+class MutationRegistryError(Exception):
+    """Doppelte oder unbekannte Mutations-id — ein Katalog-Fehler zur Importzeit."""
+
+
+@dataclass(frozen=True)
+class Mutation:
+    """Ein Katalog-Eintrag: die id, ihre Art, beide Erwartungen und der Bruch."""
+
+    id: str
+    kind: MutationKind
+    expect_without_healer: HarnessOutcome
+    expect_with_healer: HarnessOutcome
+    applies_to: frozenset[str]
+    expected_signals: tuple[IncidentKind, ...]
+    fn: Callable[..., object]
+
+
+_REGISTRY: dict[str, Mutation] = {}
+
+
+def _register(entry: Mutation) -> None:
+    if entry.id not in VALID_IDS:
+        raise MutationRegistryError(f"unbekannte Mutations-id: {entry.id!r}")
+    if entry.id in _REGISTRY:
+        raise MutationRegistryError(f"doppelte Mutations-id: {entry.id!r}")
+    if not entry.expected_signals:
+        raise MutationRegistryError(f"{entry.id}: expected_signals darf nicht leer sein")
+    if not entry.applies_to <= ALL_SOURCES:
+        raise MutationRegistryError(f"{entry.id}: applies_to ausserhalb der Quellen-Keys")
+    _REGISTRY[entry.id] = entry
+
+
+def mutation(
+    *,
+    id: str,
+    kind: MutationKind,
+    expect_without_healer: HarnessOutcome,
+    expect_with_healer: HarnessOutcome,
+    applies_to: frozenset[str],
+    expected_signals: tuple[IncidentKind, ...],
+) -> Callable[[Callable[..., object]], Callable[..., object]]:
+    """Registriert die dekorierte Funktion als Katalog-Eintrag (docs/07 §Umsetzung)."""
+
+    def decorator(fn: Callable[..., object]) -> Callable[..., object]:
+        _register(
+            Mutation(
+                id=id,
+                kind=kind,
+                expect_without_healer=expect_without_healer,
+                expect_with_healer=expect_with_healer,
+                applies_to=applies_to,
+                expected_signals=expected_signals,
+                fn=fn,
+            )
+        )
+        return fn
+
+    return decorator
+
+
+class _Registry:
+    """Nur-Lese-Sicht auf den Katalog."""
+
+    def ids(self) -> list[str]:
+        return sorted(_REGISTRY)
+
+    def get(self, id: str) -> Mutation:
+        return _REGISTRY[id]
+
+    def all(self) -> list[Mutation]:
+        return [_REGISTRY[i] for i in self.ids()]
+
+    def of_kind(self, kind: MutationKind) -> list[Mutation]:
+        return [m for m in self.all() if m.kind is kind]
+
+
+registry = _Registry()
+
+
+def round_trip(html: str) -> str:
+    """``parse -> serialise`` — die Determinismus-Basislinie (selectolax normalisiert)."""
+    return LexborHTMLParser(html).html or ""
+
+
+# Submodule fuer den Registrierungs-Seiteneffekt importieren (nach dem Kern, damit
+# ``from kintsugi.harness.mutations import mutation`` in ihnen aufloest).
+from kintsugi.harness.mutations import discovery as discovery  # noqa: E402
+from kintsugi.harness.mutations import document as document  # noqa: E402
+from kintsugi.harness.mutations import run as run  # noqa: E402
