@@ -30,10 +30,13 @@ from pydantic import BaseModel, ConfigDict
 from selectolax.lexbor import LexborHTMLParser
 
 from kintsugi.extract.entity import extract_entities
+from kintsugi.fetch.base import FetchOutcome, FetchResult
 from kintsugi.harness.expected_model import ExpectedFixture
 from kintsugi.validate.dynamic_model import validate_row
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from kintsugi.packs.model import SitePack
 
 __all__ = ["Corpus", "FieldResult", "FixtureResult", "ReplayReport", "replay"]
@@ -49,11 +52,48 @@ def _json_val(value: object) -> _Json:
     return str(value)
 
 
+class _FixtureFetcher:
+    """Fetcher-Attrappe: liefert den committeten Fixture-Body als ``FetchResult``.
+
+    So replayt die xhr-Quelle offline gegen die aufgezeichnete AJAX-Antwort — die
+    Harness macht sonst kein I/O. Der Body ist der dekomprimierte ``page.html.gz``
+    der Fixture (bei scrapethissite die rohe JSON-Antwort des Endpunkts).
+    """
+
+    def __init__(self, body: bytes, content_type: str | None) -> None:
+        self._body = body
+        self._content_type = content_type
+
+    def fetch(
+        self,
+        url: str,
+        *,
+        etag: str | None = None,
+        last_modified: str | None = None,
+        headers: Mapping[str, str] | None = None,
+    ) -> FetchResult:
+        return FetchResult(
+            url=url,
+            final_url=url,
+            http_status=200,
+            headers={},
+            body=self._body,
+            content_type=self._content_type,
+            encoding="utf-8",
+            elapsed_ms=0,
+            fetcher="fixture",
+            from_cache=False,
+            outcome=FetchOutcome.ok,
+        )
+
+
 @dataclass
 class _Fixture:
     label: str
     directory: Path
     expected: ExpectedFixture
+    url: str
+    content_type: str | None
 
 
 class Corpus:
@@ -63,6 +103,7 @@ class Corpus:
         self._golden = root / domain / entity / "golden"
         self._baseline = json.loads((root / domain / entity / "baseline.json").read_text("utf-8"))
         self._trees: dict[Path, LexborHTMLParser] = {}
+        self._bodies: dict[Path, bytes] = {}
         self.parse_count = 0
 
     def fixtures(self) -> list[_Fixture]:
@@ -74,17 +115,35 @@ class Corpus:
             expected = ExpectedFixture.model_validate_json(
                 (meta_path.parent / "expected.json").read_text("utf-8")
             )
-            out.append(_Fixture(data["golden_label"], meta_path.parent, expected))
+            out.append(
+                _Fixture(
+                    data["golden_label"],
+                    meta_path.parent,
+                    expected,
+                    data["url"],
+                    data.get("content_type"),
+                )
+            )
         return out
+
+    def _body(self, fixture: _Fixture) -> bytes:
+        cached = self._bodies.get(fixture.directory)
+        if cached is None:
+            cached = gzip.decompress((fixture.directory / "page.html.gz").read_bytes())
+            self._bodies[fixture.directory] = cached
+        return cached
 
     def tree(self, fixture: _Fixture) -> LexborHTMLParser:
         cached = self._trees.get(fixture.directory)
         if cached is None:
-            body = gzip.decompress((fixture.directory / "page.html.gz").read_bytes())
-            cached = LexborHTMLParser(body.decode("utf-8"))
+            cached = LexborHTMLParser(self._body(fixture).decode("utf-8"))
             self._trees[fixture.directory] = cached
             self.parse_count += 1
         return cached
+
+    def fetcher_for(self, fixture: _Fixture) -> _FixtureFetcher:
+        """Ein Fetcher, der den Body dieser Fixture zurueckgibt (xhr-Quellen)."""
+        return _FixtureFetcher(self._body(fixture), fixture.content_type)
 
     @property
     def baseline(self) -> dict[str, int]:
@@ -121,6 +180,10 @@ def replay(pack: SitePack, corpus: Corpus) -> ReplayReport:
     optional = [name for name, fs in schema.fields.items() if not fs.required]
     optional_counts = dict.fromkeys(optional, 0)
     key_field = schema.natural_key[0] if schema.natural_key else None
+    # xhr-Quellen holen ihren Endpunkt ueber einen Fetcher; das Replay reicht je
+    # Fixture einen Fetcher herein, der die aufgezeichnete AJAX-Antwort liefert
+    # (scrapethissite). Nicht-xhr-Packs (books/quotes) laufen fetcherlos weiter.
+    has_xhr = any(source.kind == "xhr" for source in pack.extract.sources)
     results: list[FixtureResult] = []
     passed = True
 
@@ -128,7 +191,12 @@ def replay(pack: SitePack, corpus: Corpus) -> ReplayReport:
         tree = corpus.tree(fixture)
         # Mehrzeilen: N Entitaeten je Seite (books: N=1 je Detailseite). Der
         # feldweise Vergleich laeuft Zeile fuer Zeile in Reihenfolge.
-        entities = extract_entities(pack, tree)
+        if has_xhr:
+            entities = extract_entities(
+                pack, tree, fetcher=corpus.fetcher_for(fixture), page_url=fixture.url
+            )
+        else:
+            entities = extract_entities(pack, tree)
         exp = fixture.expected
         valid_count = sum(1 for values, _ in entities if validate_row(pack, values).accepted)
 

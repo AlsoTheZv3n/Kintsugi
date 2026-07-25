@@ -1,0 +1,62 @@
+{
+  "fields": {},
+  "rows": [
+    {
+      "film_id": {
+        "value": "9707d915e9193031",
+        "required": true
+      },
+      "title": {
+        "value": "Film 06-A",
+        "required": true
+      },
+      "year": {
+        "value": 2006,
+        "required": true
+      },
+      "awards": {
+        "value": 1,
+        "required": false
+      },
+      "nominations": {
+        "value": 7,
+        "required": false
+      },
+      "best_picture": {
+        "value": true,
+        "required": false
+      }
+    },
+    {
+      "film_id": {
+        "value": "fdeee41df74115d9",
+        "required": true
+      },
+      "title": {
+        "value": "Film 06-B",
+        "required": true
+      },
+      "year": {
+        "value": 2006,
+        "required": true
+      },
+      "awards": {
+        "value": 3,
+        "required": false
+      },
+      "nominations": {
+        "value": 1,
+        "required": false
+      },
+      "best_picture": {
+        "value": null,
+        "required": false
+      }
+    }
+  ],
+  "expected_row_count": 2,
+  "expected_natural_keys": [
+    "9707d915e9193031",
+    "fdeee41df74115d9"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "url": "https://www.scrapethissite.com/pages/ajax-javascript/?year=2008",
+  "fetched_at": "2026-07-24T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "application/json",
+  "content_hash": "de3fbd5f3b8df87e242ac99a1e88320e643d28a0eacffa22abc106d00e4a1322",
+  "byte_size": 160,
+  "fetcher": "httpx",
+  "golden_label": "baseline",
+  "synthetic": false,
+  "derived_from": null,
+  "edit": null
+}

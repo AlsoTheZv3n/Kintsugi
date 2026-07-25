@@ -1,0 +1,35 @@
+{
+  "fields": {},
+  "rows": [
+    {
+      "film_id": {
+        "value": "dae167efd36ec731",
+        "required": true
+      },
+      "title": {
+        "value": "A",
+        "required": true
+      },
+      "year": {
+        "value": 1978,
+        "required": true
+      },
+      "awards": {
+        "value": 1,
+        "required": false
+      },
+      "nominations": {
+        "value": 1,
+        "required": false
+      },
+      "best_picture": {
+        "value": true,
+        "required": false
+      }
+    }
+  ],
+  "expected_row_count": 1,
+  "expected_natural_keys": [
+    "dae167efd36ec731"
+  ]
+}

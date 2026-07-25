@@ -1,0 +1,35 @@
+{
+  "fields": {},
+  "rows": [
+    {
+      "film_id": {
+        "value": "d2e7ab932523d89d",
+        "required": true
+      },
+      "title": {
+        "value": "Kein Sieger",
+        "required": true
+      },
+      "year": {
+        "value": 1990,
+        "required": true
+      },
+      "awards": {
+        "value": 0,
+        "required": false
+      },
+      "nominations": {
+        "value": 3,
+        "required": false
+      },
+      "best_picture": {
+        "value": null,
+        "required": false
+      }
+    }
+  ],
+  "expected_row_count": 1,
+  "expected_natural_keys": [
+    "d2e7ab932523d89d"
+  ]
+}

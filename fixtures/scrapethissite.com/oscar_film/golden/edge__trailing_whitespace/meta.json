@@ -1,0 +1,13 @@
+{
+  "url": "https://www.scrapethissite.com/pages/ajax-javascript/?year=1900",
+  "fetched_at": "2026-07-24T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "application/json",
+  "content_hash": "9a475ace0aea7e8dae5f60161e1ca5ee2a4a490431a49a979942b9ed12f9b925",
+  "byte_size": 161,
+  "fetcher": "httpx",
+  "golden_label": "edge:trailing_whitespace",
+  "synthetic": true,
+  "derived_from": "baseline; title mit Rand-Whitespace des Endpunkts (strip glaettet)",
+  "edit": "title mit Rand-Whitespace des Endpunkts (strip glaettet)"
+}

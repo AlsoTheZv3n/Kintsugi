@@ -1,0 +1,35 @@
+{
+  "fields": {},
+  "rows": [
+    {
+      "film_id": {
+        "value": "e8d9c546f59a6849",
+        "required": true
+      },
+      "title": {
+        "value": "Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel Sehr langer Titel",
+        "required": true
+      },
+      "year": {
+        "value": 1995,
+        "required": true
+      },
+      "awards": {
+        "value": 3,
+        "required": false
+      },
+      "nominations": {
+        "value": 5,
+        "required": false
+      },
+      "best_picture": {
+        "value": true,
+        "required": false
+      }
+    }
+  ],
+  "expected_row_count": 1,
+  "expected_natural_keys": [
+    "e8d9c546f59a6849"
+  ]
+}

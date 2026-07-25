@@ -1,0 +1,62 @@
+{
+  "fields": {},
+  "rows": [
+    {
+      "film_id": {
+        "value": "d790f9ec7209ac45",
+        "required": true
+      },
+      "title": {
+        "value": "Film 20-A",
+        "required": true
+      },
+      "year": {
+        "value": 2020,
+        "required": true
+      },
+      "awards": {
+        "value": 0,
+        "required": false
+      },
+      "nominations": {
+        "value": 5,
+        "required": false
+      },
+      "best_picture": {
+        "value": true,
+        "required": false
+      }
+    },
+    {
+      "film_id": {
+        "value": "6177e6936db91591",
+        "required": true
+      },
+      "title": {
+        "value": "Film 20-B",
+        "required": true
+      },
+      "year": {
+        "value": 2020,
+        "required": true
+      },
+      "awards": {
+        "value": 1,
+        "required": false
+      },
+      "nominations": {
+        "value": 3,
+        "required": false
+      },
+      "best_picture": {
+        "value": null,
+        "required": false
+      }
+    }
+  ],
+  "expected_row_count": 2,
+  "expected_natural_keys": [
+    "d790f9ec7209ac45",
+    "6177e6936db91591"
+  ]
+}

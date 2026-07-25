@@ -97,6 +97,43 @@ def test_quotes_gebrochener_embedded_json_pfad_reisst_report():
     assert replay(broken, _quotes_corpus()).passed is False
 
 
+def _scrapethissite_pack() -> SitePack:
+    return load_pack("scrapethissite.com", "oscar_film", root=Path("packs"))
+
+
+def _scrapethissite_corpus() -> Corpus:
+    return Corpus(FIXTURES, "scrapethissite.com", "oscar_film")
+
+
+def test_scrapethissite_xhr_corpus_besteht():
+    # #106: die xhr-Quelle replayt offline gegen die committete AJAX-Antwort
+    # (Corpus-Fixture-Fetcher), N oscar_film-Zeilen je Jahr.
+    assert replay(_scrapethissite_pack(), _scrapethissite_corpus()).passed is True
+
+
+def test_scrapethissite_gebrochener_xhr_pfad_reisst_report():
+    data = _scrapethissite_pack().model_dump(by_alias=True)
+    data["extract"]["sources"][0]["fields"]["title"] = "$.gibtsnicht"
+    broken = SitePack.model_validate(data)
+    assert replay(broken, _scrapethissite_corpus()).passed is False
+
+
+def test_alle_drei_quellen_replayen_dreissig_dreissig_dreissig():
+    # AC1: alle 90 Golden-Fixtures replayen offline, 30/30/30 je Quelle.
+    counts: dict[str, int] = {}
+    for domain, entity in (
+        ("books.toscrape.com", "book"),
+        ("quotes.toscrape.com", "quote"),
+        ("scrapethissite.com", "oscar_film"),
+    ):
+        pack = load_pack(domain, entity, root=Path("packs"))
+        corpus = Corpus(FIXTURES, domain, entity)
+        report = replay(pack, corpus)
+        assert report.passed is True, f"{domain}/{entity} durchgefallen"
+        counts[entity] = len(corpus.fixtures())
+    assert list(counts.values()) == [30, 30, 30]
+
+
 def test_jede_fixture_wird_genau_einmal_geparst():
     corpus = _corpus()
     replay(_pack(), corpus)

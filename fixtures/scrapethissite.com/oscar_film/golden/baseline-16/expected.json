@@ -1,0 +1,62 @@
+{
+  "fields": {},
+  "rows": [
+    {
+      "film_id": {
+        "value": "0b5a5f54bf60f858",
+        "required": true
+      },
+      "title": {
+        "value": "Film 16-A",
+        "required": true
+      },
+      "year": {
+        "value": 2016,
+        "required": true
+      },
+      "awards": {
+        "value": 1,
+        "required": false
+      },
+      "nominations": {
+        "value": 1,
+        "required": false
+      },
+      "best_picture": {
+        "value": true,
+        "required": false
+      }
+    },
+    {
+      "film_id": {
+        "value": "039eb7ebbed4d85b",
+        "required": true
+      },
+      "title": {
+        "value": "Film 16-B",
+        "required": true
+      },
+      "year": {
+        "value": 2016,
+        "required": true
+      },
+      "awards": {
+        "value": 1,
+        "required": false
+      },
+      "nominations": {
+        "value": 5,
+        "required": false
+      },
+      "best_picture": {
+        "value": null,
+        "required": false
+      }
+    }
+  ],
+  "expected_row_count": 2,
+  "expected_natural_keys": [
+    "0b5a5f54bf60f858",
+    "039eb7ebbed4d85b"
+  ]
+}

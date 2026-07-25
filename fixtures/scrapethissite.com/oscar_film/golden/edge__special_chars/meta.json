@@ -1,0 +1,13 @@
+{
+  "url": "https://www.scrapethissite.com/pages/ajax-javascript/?year=1900",
+  "fetched_at": "2026-07-24T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "application/json",
+  "content_hash": "2b6ebda8d7c30335d46188bfa4b4d65b0a173b2f94741b3dd26064838adb5fdd",
+  "byte_size": 107,
+  "fetcher": "httpx",
+  "golden_label": "edge:special_chars",
+  "synthetic": true,
+  "derived_from": "baseline; Sonderzeichen und Entitaeten im Titel",
+  "edit": "Sonderzeichen und Entitaeten im Titel"
+}

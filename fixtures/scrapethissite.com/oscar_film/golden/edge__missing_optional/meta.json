@@ -1,0 +1,13 @@
+{
+  "url": "https://www.scrapethissite.com/pages/ajax-javascript/?year=1900",
+  "fetched_at": "2026-07-24T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "application/json",
+  "content_hash": "e4c30446e4fb76a4b847ff4fea0d086f56e9faf4676e33367dad00d8feb05402",
+  "byte_size": 71,
+  "fetcher": "httpx",
+  "golden_label": "edge:missing_optional",
+  "synthetic": true,
+  "derived_from": "baseline; Film ohne best_picture (optionales Feld null)",
+  "edit": "Film ohne best_picture (optionales Feld null)"
+}

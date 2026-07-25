@@ -1,0 +1,35 @@
+{
+  "fields": {},
+  "rows": [
+    {
+      "film_id": {
+        "value": "cd1de670367e7b67",
+        "required": true
+      },
+      "title": {
+        "value": "日本語 café Ærø Straße Ω книга",
+        "required": true
+      },
+      "year": {
+        "value": 2001,
+        "required": true
+      },
+      "awards": {
+        "value": 2,
+        "required": false
+      },
+      "nominations": {
+        "value": 4,
+        "required": false
+      },
+      "best_picture": {
+        "value": true,
+        "required": false
+      }
+    }
+  ],
+  "expected_row_count": 1,
+  "expected_natural_keys": [
+    "cd1de670367e7b67"
+  ]
+}

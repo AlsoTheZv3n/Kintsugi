@@ -245,6 +245,126 @@
     "quotes.toscrape.com/quote/golden/edge__zero_results": {
       "page.html.gz": "a16f12ed3c663f7abc90ea5fdd634c12b7a0c3d7c758136d639fa96e83f8f769",
       "expected.json": "b440cf81d8d9ef9f17abb13d216f8a1bf5a18fe1d5836ef47520792c37871a31"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-01": {
+      "page.html.gz": "a58056d08675a574b3ab2b145c679a4d15048ee784f25efc60903ce81374f274",
+      "expected.json": "002da70fb03d66bea4d3de3847a748692df40691d9092d6b2b4a9f7df9b9103e"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-02": {
+      "page.html.gz": "6d85341c9b4826262fe24eb1e353fbdeaeb3662f66d56a4b9b0dde11e0700f30",
+      "expected.json": "558b72ef38b35d53a398cc74e450b2a8344d21b00c627b217a1af02a0921facc"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-03": {
+      "page.html.gz": "8c7bcf1018dc2ab467f2cc9fe2eb36c522b86cb34fd5b4569b174234f26ac21b",
+      "expected.json": "748547d8c864bb6d67d09e4595990d34db8437e802d38fd889ec4bcbacc06ce3"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-04": {
+      "page.html.gz": "0eabc037be6a4c9a31179b86023c960b3ffba4e2e49b46334629fe29af54f6bb",
+      "expected.json": "7dd1a5236e6739af2b1b77d985d4da93db4eb126243475a88d1dd76d517f32e0"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-05": {
+      "page.html.gz": "a2f10e9d6381558dc80bb4a3e5e23600cc42458ff0b335e07296c80c9051e494",
+      "expected.json": "4ab06d2c72eb730f3b015a10525bcc7339ed26af200c169a2ea30b6fd3d3a439"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-06": {
+      "page.html.gz": "716ba5ca89742255dddaef44f5126096ff10bdf0a843629c744ea7a39795ea93",
+      "expected.json": "e487211a44245c6dd48a5896d0a1fde864fcb1f8605d6661936844c827a1d699"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-07": {
+      "page.html.gz": "c265cc502fc30f7fb32cab0cf0660d810e7d7c9f28c3630e689d2202459ad17f",
+      "expected.json": "a1a5a83abaf7585e578bb927155801746b98a17f649a9f6e478dc7d2e7afb923"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-08": {
+      "page.html.gz": "a1c49e16400a06a93c8deb8502ee1f8e87d87c62d146b32bede63220c27c0131",
+      "expected.json": "419582e0275b34214a578535badd56a4aaeb8105c2aa684f5a0220968ee8b1ac"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-09": {
+      "page.html.gz": "9f76b9bef640370476f67cd174ce7b442311541226667995ecb1d10ec3560ebc",
+      "expected.json": "869dccb5539fed70867c9a19e44046d76527303a729781094da28fe002333cc8"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-10": {
+      "page.html.gz": "86717ab26b302a3f44d43d25776beb90d370c4d7687b517b6a6b7d636bbae80d",
+      "expected.json": "08517c6269558c465731594255d13b3b590b9743eaa4617763e7170efe1a798c"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-11": {
+      "page.html.gz": "a0b5a96ee306e98e8744aea847d9a0156ed4ce713acc4de64041b142f9558bde",
+      "expected.json": "3c8079a9cfb1c231de1c0c4596c4ea24ead812b06f69c8a1835eb289b38606c9"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-12": {
+      "page.html.gz": "6cc9a0a8c5487d84ecc876da2f939eb35cb56e85679640115988b765bca37c4d",
+      "expected.json": "2837155c0510d0cf31d62ff742b3c0cacb7ad5bcb3e4dfa16fb17683aa863d4e"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-13": {
+      "page.html.gz": "0b07e25ca99b94a2bc3b353fb8a14e1934c6d5b09da20aea36e60f7fe57f4b93",
+      "expected.json": "1d8138d098bf39626fd8ce69e920c27b2d95929b7d26a52d5222e33622df3be2"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-14": {
+      "page.html.gz": "0d09665833d39a4e3e992d2c11441f0d49ef35b01f2ea37aebf4fecd171ca972",
+      "expected.json": "40f2b37e06c201417d2de58467e0226e9ea34b45198bb2fe6786cf79904c86da"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-15": {
+      "page.html.gz": "c8f3daa9c1c5a5b78ba0ca0d76af124b905a64d92c97fb5ed75894ee26339931",
+      "expected.json": "91d7d1bf37739b424651fab02c81ace5ccbaff193f872a2d36eb732a16ce4260"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-16": {
+      "page.html.gz": "ade84909e569daba44cd83b0ac846c0e5959546f671578cf92c4760ccc9ee917",
+      "expected.json": "631aaeb461b39fedf7c59dcab214de51753b2a237ce204e19c6cfb3a9d384a91"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-17": {
+      "page.html.gz": "714231f55cb6da9a4726d708e8bb48fbe4fdc06d0ca3d9fbb76db066b5be92e6",
+      "expected.json": "d29d67250dbe8c53c61bc96a07be5fe529a43e2b5b3c89e118d7ad2cb24e7ce8"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-18": {
+      "page.html.gz": "ead680f65828989ab9dbd2cb1c682e0e96ddcfac850a8c96fb756bc84860d445",
+      "expected.json": "aee14431aa9a4cd108166cd57b01271d8985c4fb7a88a07036541bda07ab2448"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-19": {
+      "page.html.gz": "f52a86721ee790d8e43f6e325d57ef9404dbf684e84f5c9274477b92432377c6",
+      "expected.json": "f092eb25e3740b6d372693667e1331f4eedf7e95aff285552bbcc059834f0ac0"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-20": {
+      "page.html.gz": "74bae3289332d2837f1332eeda2291c65497290323ce8ea86158f8a60415bea0",
+      "expected.json": "d479fe50d6901dc74e950b83a5db52e5694cd80f8d4859192d475003e3a76cab"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-21": {
+      "page.html.gz": "e0efaa1cfbb9f934c9ebd73ba1a210595f8b3a7fed29351b209639d9a82d89ea",
+      "expected.json": "d4d2fec431bbe870037a65f900bf1d9e41c755b1e9916cc4013dfb6a6cb1a3b2"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-22": {
+      "page.html.gz": "aaca3748a425527effe61ee705ff5d5949ed709038157969c8fd5380431f8b45",
+      "expected.json": "f18a880bbfe70acacd644b3b1a812fa9eef1fea10a7e0967e3e0090ebac1e034"
+    },
+    "scrapethissite.com/oscar_film/golden/baseline-23": {
+      "page.html.gz": "a00c6ef422569231acea47fd53f909f2640da670ec6521de7886f836ff629544",
+      "expected.json": "1f5fc9a2b3ecdba6a42e01fab1113f1b21d0204e58333751b9e0f7347f95cbe5"
+    },
+    "scrapethissite.com/oscar_film/golden/edge__missing_optional": {
+      "page.html.gz": "c7c54b4af4135de5e7b6ca887fc46057b0d130a35ca008bfe4f809f5aa136af6",
+      "expected.json": "cf8a700b7c11c00de1dc3f7ffe77a567864392f68c367507c779476097bc17d7"
+    },
+    "scrapethissite.com/oscar_film/golden/edge__multilingual": {
+      "page.html.gz": "5167bc398482731a6427fee1ad46c392fb7da0018aa275855ac4d7f6ec1b89f7",
+      "expected.json": "6a13d057f6552350bc5a9abff43c6718c37730a98bbab1e6158a278a04e164e4"
+    },
+    "scrapethissite.com/oscar_film/golden/edge__special_chars": {
+      "page.html.gz": "a9619f4d853a0158c161af9c82cd2a811c31e09120cd28538d5bd84c45f690e2",
+      "expected.json": "2976a56f18cf80084641c84db9fb36eb1c51b8c361835dd3afb4acdc58c8d069"
+    },
+    "scrapethissite.com/oscar_film/golden/edge__trailing_whitespace": {
+      "page.html.gz": "99d13b40b1a45dec7ae9e8a550290f3b9a793ad2aba0507c939983544ad90f7f",
+      "expected.json": "b487c3c4ff37e5928d63aba01a3503e5045586321c6a93511b4cb23ecbf91191"
+    },
+    "scrapethissite.com/oscar_film/golden/edge__very_long_value": {
+      "page.html.gz": "94cabede70660509b6ab600b622b5197436cb1404ce89081e5f9ff023b5f036c",
+      "expected.json": "a76b800eb9cde8a79968d7a6c7a7de8dfe05de7d90c352560247f6929f26c8ab"
+    },
+    "scrapethissite.com/oscar_film/golden/edge__very_short_value": {
+      "page.html.gz": "60bc2ef48fddee17edb4aae661b92587554ecf8bdef81f09301f3a17a3bca6cf",
+      "expected.json": "431f550696d8762c36d4a41f3ffdf492097946d8cb2adb72838effe50ee20852"
+    },
+    "scrapethissite.com/oscar_film/golden/edge__zero_results": {
+      "page.html.gz": "61663fde99b3394d71653f41c19fe91269442622a4a6695f8352a70fbf5ca4c1",
+      "expected.json": "b440cf81d8d9ef9f17abb13d216f8a1bf5a18fe1d5836ef47520792c37871a31"
     }
   }
 }

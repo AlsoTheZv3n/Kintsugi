@@ -1,0 +1,13 @@
+{
+  "url": "https://www.scrapethissite.com/pages/ajax-javascript/?year=1900",
+  "fetched_at": "2026-07-24T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "application/json",
+  "content_hash": "da2b1ee528776eb3e7e9bee47f197c452e33eaef3d5867b2951b93be1cfbfb7f",
+  "byte_size": 125,
+  "fetcher": "httpx",
+  "golden_label": "edge:multilingual",
+  "synthetic": true,
+  "derived_from": "baseline; mehrsprachiger/Nicht-ASCII-Titel",
+  "edit": "mehrsprachiger/Nicht-ASCII-Titel"
+}

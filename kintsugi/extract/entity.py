@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
     from kintsugi.extract.base import Extractor
+    from kintsugi.fetch.base import Fetcher
     from kintsugi.packs.model import SitePack, SourceSpec
 
 __all__ = ["extract_entities", "extract_entity"]
@@ -44,6 +45,31 @@ def _empty(value: object) -> bool:
 def _resolve(kind: str, registry: Mapping[str, Extractor] | None) -> Extractor:
     """Der Extraktor zur Art — global oder aus einer eingespeisten Registry (Test)."""
     return resolve_extractor(kind) if registry is None else registry[kind]
+
+
+def _source_rows(
+    source: SourceSpec,
+    doc: object,
+    registry: Mapping[str, Extractor] | None,
+    fetcher: Fetcher | None,
+    page_url: str | None,
+) -> list[_Row]:
+    """Alle Rohzeilen einer Quelle. xhr braucht Fetcher+Seiten-URL statt des Docs.
+
+    Der xhr-Extraktor ist keine parameterlose Registry-Singleton (er holt einen
+    Endpunkt), deshalb wird er hier gesondert konstruiert. Ohne Fetcher/URL liefert
+    xhr einen Fehltreffer (leere Liste) — die Prioritaetskette faellt auf die css-
+    Quelle durch, statt zu werfen; genau das braucht das fetcherlose Replay der
+    Nicht-xhr-Packs (books/quotes) nicht, und der scrapethissite-Pfad reicht den
+    Fixture-Fetcher herein.
+    """
+    if source.kind == "xhr":
+        if fetcher is None or page_url is None:
+            return []
+        from kintsugi.extract.xhr import XhrExtractor
+
+        return XhrExtractor(fetcher).extract_all(source, page_url=page_url)
+    return _resolve(source.kind, registry).extract_all(doc, source)
 
 
 def _assemble(pack: SitePack, items: Sequence[tuple[SourceSpec, _Row | None]]) -> _Entity:
@@ -92,7 +118,12 @@ def extract_entity(
 
 
 def extract_entities(
-    pack: SitePack, doc: object, *, registry: Mapping[str, Extractor] | None = None
+    pack: SitePack,
+    doc: object,
+    *,
+    registry: Mapping[str, Extractor] | None = None,
+    fetcher: Fetcher | None = None,
+    page_url: str | None = None,
 ) -> list[_Entity]:
     """Liefert je Entitaet der Seite ein ``(values, provenance)`` (Mehrzeilen).
 
@@ -110,7 +141,9 @@ def extract_entities(
     Listenseite jenseits der letzten). Der Aufrufer (Runner/Replay) faechert
     darueber auf: N Validierungen, N Records, per-Entitaet-Zaehler.
     """
-    per_source = [(s, _resolve(s.kind, registry).extract_all(doc, s)) for s in pack.extract.sources]
+    per_source = [
+        (s, _source_rows(s, doc, registry, fetcher, page_url)) for s in pack.extract.sources
+    ]
     n = next((len(rows) for _, rows in per_source if rows), 0)
     results: list[_Entity] = []
     for i in range(n):

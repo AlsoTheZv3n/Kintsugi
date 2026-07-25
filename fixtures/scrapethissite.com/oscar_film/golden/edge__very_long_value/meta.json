@@ -1,0 +1,13 @@
+{
+  "url": "https://www.scrapethissite.com/pages/ajax-javascript/?year=1900",
+  "fetched_at": "2026-07-24T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "application/json",
+  "content_hash": "9a47f87d1d278f7909ccc7ea8a54714da1c4933c7ac69b13c72abf5a2b2ab8ed",
+  "byte_size": 352,
+  "fetcher": "httpx",
+  "golden_label": "edge:very_long_value",
+  "synthetic": true,
+  "derived_from": "baseline; title auf ueber 200 Zeichen verlaengert",
+  "edit": "title auf ueber 200 Zeichen verlaengert"
+}

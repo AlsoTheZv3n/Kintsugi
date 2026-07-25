@@ -1,0 +1,13 @@
+{
+  "url": "https://www.scrapethissite.com/pages/ajax-javascript/?year=1900",
+  "fetched_at": "2026-07-24T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "application/json",
+  "content_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "byte_size": 2,
+  "fetcher": "httpx",
+  "golden_label": "edge:zero_results",
+  "synthetic": true,
+  "derived_from": "baseline; Jahr ohne Filme (leeres AJAX-Array)",
+  "edit": "Jahr ohne Filme (leeres AJAX-Array)"
+}
