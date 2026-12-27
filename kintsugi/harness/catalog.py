@@ -96,16 +96,20 @@ def _evaluate_document(
     entry: Mutation, base: BaselineRun, seed: int, capabilities: HealerCapabilities
 ) -> CaseResult:
     results: list[MutationResult] = []
-    for page in base.pages:
-        result = entry.fn(base.pack, page, seed)
+    expected_rows = 0
+    for golden in base.golden:
+        result = entry.fn(base.pack, golden.page, seed)
         if not isinstance(result, MutationResult):
             raise CatalogError(f"{entry.id}: DocumentMutation lieferte kein MutationResult")
-        results.append(result)
+        if result.in_scope:
+            results.append(result)
+            expected_rows += golden.expected.expected_row_count
+    if not results:
+        raise CatalogError(f"{entry.id}: keine Seite von {base.source_key!r} liegt im Fall")
 
     packs = {result.pack.model_dump_json() for result in results}
     if len(packs) != 1:
         raise CatalogError(f"{entry.id}: das Fall-Pack haengt von der einzelnen Seite ab")
-    expected_rows = sum(item.expected.expected_row_count for item in base.golden)
     pack = harness_pack(results[0].pack, expected_rows)
 
     reference_obs = observe(pack, [result.baseline for result in results])

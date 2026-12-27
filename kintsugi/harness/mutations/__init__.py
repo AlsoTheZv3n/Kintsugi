@@ -101,6 +101,10 @@ class MutationResult:
     affected_fields: tuple[str, ...]
     expected_signals: tuple[IncidentKind, ...]
     applicable: bool = True
+    # False: die Mutation deckt diese Seite nicht ab (M12 hat nur fuer einzelne
+    # Fixtures ein handgeschriebenes Gegenstueck). Solche Seiten fallen aus dem Lauf
+    # des Falls — aus dem Vergleichslauf wie aus dem gebrochenen.
+    in_scope: bool = True
     detail: Mapping[str, str] = field(default_factory=dict)
 
     @property
@@ -222,4 +226,5 @@ def round_trip(html: str) -> str:
 # ``from kintsugi.harness.mutations import mutation`` in ihnen aufloest).
 from kintsugi.harness.mutations import discovery as discovery  # noqa: E402
 from kintsugi.harness.mutations import document as document  # noqa: E402
+from kintsugi.harness.mutations import redesign as redesign  # noqa: E402
 from kintsugi.harness.mutations import run_level as run_level  # noqa: E402

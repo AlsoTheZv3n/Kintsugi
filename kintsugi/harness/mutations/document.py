@@ -34,7 +34,8 @@ genau diese Abhaengigkeit will M04 brechen.
 ``price``. M06 und M08 treffen deshalb ``currency`` mit, ohne dass irgendwo ein
 currency-Lokator nachgeschlagen wuerde — ``dependents`` liest ``derived_from``.
 
-M12-M16 und N01-N03 stehen hier noch als Identitaets-Stubs (#112, #113, #114).
+M13-M16 und N01-N03 stehen hier noch als Identitaets-Stubs (#113, #114); M12 ist ein
+handgeschriebener Corpus und liegt in ``redesign.py``.
 """
 
 from __future__ import annotations
@@ -776,20 +777,6 @@ def m09_attr_instead_of_text(pack: SitePack, page: Page, seed: int) -> MutationR
             value = parent[key]
             _replace_key(parent, key, {key: None, f"data-{key}": value})
     return _result(pack, page, doc, target, _affected(pack, target.field), attribute=attr)
-
-
-@mutation(
-    id="M12",
-    kind=_DOC,
-    expect_without_healer=_ESC,
-    expect_with_healer=_HEAL,
-    applies_to=ALL_SOURCES,
-    expected_signals=(IncidentKind.fill_rate_drop,),
-)
-def m12_full_redesign(pack: SitePack, page: Page, seed: int) -> MutationResult:
-    """M12: vollstaendiges Redesign, Struktur unkenntlich. Impl #112."""
-    del seed
-    return _stub(pack, page, "#112")
 
 
 # --- M13-M16: fachliche Aenderung, immer escalated (nie Reparatur) ----------------

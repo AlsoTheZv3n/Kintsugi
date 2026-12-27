@@ -1,0 +1,13 @@
+{
+  "url": "https://quotes.toscrape.com/js/page/1/",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "content_hash": "72eeb2e5ea79798faf58abfa79adf3342dbc13db1f75c7525a9811196e5e2832",
+  "byte_size": 2137,
+  "fetcher": "hand-authored",
+  "golden_label": "edge:redesign",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; handgeschriebenes Redesign (M12)",
+  "edit": "dieselben Werte, andere Tags, keine gemeinsamen Klassen- oder Attributnamen"
+}

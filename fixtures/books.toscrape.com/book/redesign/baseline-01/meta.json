@@ -1,0 +1,13 @@
+{
+  "url": "https://books.toscrape.com/catalogue/baseline-book-01_8001/index.html",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "content_hash": "ad972f587b0cbbba29158964f5e44756f0538bd6c820627e78e95c113a207d52",
+  "byte_size": 2517,
+  "fetcher": "hand-authored",
+  "golden_label": "edge:redesign",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; handgeschriebenes Redesign (M12)",
+  "edit": "dieselben Werte, andere Tags, keine gemeinsamen Klassen- oder Attributnamen"
+}
