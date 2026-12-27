@@ -132,9 +132,13 @@ def structural_evidence(reference: Observation, mutated: Observation) -> list[Si
     ``reference`` ist der Lauf ueber die ungebrochenen Seiten, ``mutated`` der ueber
     die gebrochenen — gleiche Laenge, gleiche Reihenfolge, gleiches Pack. Bei
     ungleicher Seitenmenge (Lauf-Mutationen) gibt es keinen seitenweisen Vergleich
-    und damit keine Belege.
+    und damit keine Belege. Dasselbe gilt, sobald im gebrochenen Lauf eine Seite gar
+    nicht ankam (5xx, keine Antwort): ein Feld „unter Basisniveau" waere dann der
+    Ausfall selbst und kein Befund am Dokument (N05) — den Ausfall meldet das Profil.
     """
     if len(reference.outcomes) != len(mutated.outcomes):
+        return []
+    if any(outcome.page.http_status not in (200, 304) for outcome in mutated.outcomes):
         return []
     pack = mutated.pack
     schema = pack.schema_

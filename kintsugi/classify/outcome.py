@@ -28,6 +28,17 @@ Befunde als fertige ``Signal``-Objekte herein. ``classify`` bleibt rein: es lies
 sie, es erzeugt sie nicht. Ein ``field_removed``-Beleg ersetzt das
 Fill-Rate-Signal desselben Felds (das entfernte Feld erklaert seinen Einbruch);
 unter einem Nicht-``ok``-Verdikt werden Belege wie Profil-Signale unterdrueckt.
+
+**Teilausfall** (``fetch_failures``, docs/04-Negativfall N05). Der Nenner jeder
+Fill-Rate ist die Zahl versuchter Seiten, damit ein Teilausfall sichtbar bleibt —
+dann sieht er im Profil aber aus wie ein Bruch in *jedem* Feld. Der Unterschied
+liegt nicht im Profil, sondern im Fetch: eine Seite, die gar nicht ankam (5xx, keine
+Antwort, Soft-404), repariert kein Selektor. Der Aufrufer reicht deshalb die Zahl
+dieser Plaetze herein. Erreicht ein Feld ueber die **angekommenen** Plaetze wieder
+seine Schwelle, ist sein Einbruch vom Ausfall erklaert: der Incident
+(``fill_rate_drop``, warn) bleibt — die Daten sind unvollstaendig —, er eskaliert
+aber nicht und loest keine Heilung aus. Ein Feld, das auch auf den angekommenen
+Seiten fehlt, eskaliert unveraendert.
 """
 
 from __future__ import annotations
@@ -105,6 +116,10 @@ _ESCALATE_ONLY_KINDS: frozenset[IncidentKind] = frozenset(
         IncidentKind.schema_change,
     }
 )
+
+
+# Statusvergleich von Fliesskomma-Raten: 14/20 geteilt durch 14/20 ist nicht immer 1.0.
+_EPSILON = 1e-9
 
 
 class Signal(BaseModel):
@@ -225,6 +240,33 @@ def derive_signals(profile: QualityProfile, pack: SitePack) -> list[Signal]:
     return out
 
 
+def _outage_share(profile: QualityProfile, pack: SitePack, fetch_failures: int) -> float:
+    """Anteil des Fill-Rate-Nenners, den ausgefallene Abrufe belegen (0.0: kein Teilausfall).
+
+    Der Nenner selbst steht nicht im Profil (betrachtete minus versionsbewusst
+    unveraenderte Zeilen), laesst sich aber exakt zurueckrechnen: jeder geschriebene
+    Record traegt seinen Natural Key — ohne Schluessel wird die Zeile verworfen —,
+    also ist ``fill_rate[key] = rows_written / Nenner``. Ein Lauf ganz ohne Records
+    ist kein *Teil*ausfall und bekommt keinen Abschlag.
+    """
+    if fetch_failures <= 0 or profile.rows_written <= 0:
+        return 0.0
+    key_rate = min(
+        (profile.fill_rate.get(name, 0.0) for name in pack.schema_.natural_key), default=0.0
+    )
+    if key_rate <= 0.0:
+        return 0.0
+    share = fetch_failures * key_rate / profile.rows_written
+    return share if share < 1.0 else 0.0
+
+
+def _explained_by_outage(signal: Signal, share: float) -> bool:
+    """Erreicht das Feld ueber die angekommenen Plaetze wieder seine Schwelle?"""
+    if share <= 0.0 or signal.incident_kind is not IncidentKind.fill_rate_drop:
+        return False
+    return signal.observed / (1.0 - share) >= signal.threshold - _EPSILON
+
+
 def _dedup_kinds(signals: tuple[Signal, ...]) -> tuple[IncidentKind, ...]:
     seen: dict[IncidentKind, None] = {}
     for sig in signals:
@@ -250,8 +292,13 @@ def classify(
     capabilities: HealerCapabilities,
     *,
     evidence: Sequence[Signal] = (),
+    fetch_failures: int = 0,
 ) -> Classification:
-    """Der Outcome: ``no_action`` | ``escalated`` | ``auto_healed`` (Phase 1: nie)."""
+    """Der Outcome: ``no_action`` | ``escalated`` | ``auto_healed`` (Phase 1: nie).
+
+    ``fetch_failures`` ist die Zahl versuchter Plaetze, die keinen extrahierbaren
+    Koerper geliefert haben (der ``partial_failures``-Zaehler des Runners).
+    """
     signals = _with_evidence(derive_signals(profile, pack), evidence)
     nkey_signals = tuple(s for s in signals if s.incident_kind is IncidentKind.natural_key_broken)
 
@@ -288,16 +335,24 @@ def classify(
     # Info-only ist allein die Median-Abweichung (N06). Ein Strukturbeleg derselben
     # Incident-Art — etwa eine Discovery, die gar keine URL mehr liefert (M10) — ist
     # keine legitime Mengenaenderung und eskaliert.
-    escalating = tuple(s for s in signals_t if s.id != ROW_COUNT_ANOMALY)
+    # Ebenso wenig eskaliert ein Fill-Rate-Einbruch, den ausgefallene Abrufe
+    # erklaeren (N05): der Incident wird geoeffnet, geheilt wird nichts.
+    share = _outage_share(profile, pack, fetch_failures)
+    explained = tuple(s for s in signals_t if _explained_by_outage(s, share))
+    escalating = tuple(s for s in signals_t if s.id != ROW_COUNT_ANOMALY and s not in explained)
     incident_kinds = _dedup_kinds(signals_t)
 
     if not escalating:
-        # Nur eine Zeilenzahl-Anomalie: info, keine Heilung (docs/04 N06).
+        reason = (
+            f"fill-rate shortfall explained by {fetch_failures} failed fetch(es) -> no_action"
+            if explained
+            else "row_count_anomaly only (info) -> no_action"  # docs/04 N06
+        )
         return Classification(
             outcome=HarnessOutcome.no_action,
             signals=signals_t,
             incident_kinds=incident_kinds,
-            reason="row_count_anomaly only (info) -> no_action",
+            reason=reason,
         )
 
     can_heal = capabilities is not HealerCapabilities.NONE

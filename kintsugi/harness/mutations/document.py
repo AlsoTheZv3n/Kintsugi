@@ -301,20 +301,6 @@ def _result(
     )
 
 
-def _stub(pack: SitePack, page: Page, issue: str) -> MutationResult:
-    """Identitaet, bis das genannte Issue den Bruch liefert (nicht anwendbar markiert)."""
-    return MutationResult(
-        page=page,
-        pack=pack,
-        baseline=page,
-        target=None,
-        affected_fields=(),
-        expected_signals=(),
-        applicable=False,
-        detail={"stub": issue},
-    )
-
-
 def _need(nodes: list[LexborNode], target: Target, page: Page) -> list[LexborNode]:
     if not nodes:
         raise MutationNotApplicable(f"{page.url}: Lokator {target.locator!r} trifft nichts")

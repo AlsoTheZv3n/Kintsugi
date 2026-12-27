@@ -130,3 +130,11 @@ def test_geleerter_natural_key_ist_kein_field_removed():
 
 def test_ungleiche_seitenmengen_liefern_keinen_beleg():
     assert _evidence([_page(1)], reference=[_page(1), _page(2)]) == []
+
+
+def test_ausgefallene_seite_im_gebrochenen_lauf_liefert_keinen_beleg():
+    """Ein Feld „unter Basisniveau" waere hier der Ausfall selbst (N05), kein Befund."""
+    down = Page(url="https://example.test/2", body=b"", http_status=503)
+    assert _evidence([_page(1), down, _page(3)]) == []
+    silent = Page(url="https://example.test/2", body=b"", http_status=None)
+    assert _evidence([_page(1), silent, _page(3)]) == []
