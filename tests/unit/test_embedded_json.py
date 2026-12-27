@@ -58,8 +58,19 @@ def test_decoy_name_im_string_matcht_nicht():
     # Der Name taucht nur in einem String auf, nicht als Zuweisung -> kein Treffer.
     doc = _doc('<script>var label = "hier stehen data-Zitate";</script>')
     source = EmbeddedJsonSource(kind="embedded_json", var_name="data")
-    with pytest.raises(EmbeddedJsonError, match="keine Zuweisung"):
-        _EX.extract_all(doc, source)
+    assert _EX.extract_all(doc, source) == []
+
+
+def test_fehlende_zuweisung_ist_ein_fehltreffer_keine_ausnahme():
+    # #127: wie ein fehlendes <script id> — null Zeilen, die Kette faellt durch.
+    source = EmbeddedJsonSource(kind="embedded_json", var_name="data")
+    for html in (
+        "<p>gar kein Skript</p>",
+        '<script src="/static/app.js"></script>',
+        "<script>var other = [1, 2];</script>",
+    ):
+        assert _EX.extract_all(_doc(html), source) == []
+        assert _EX.extract(_doc(html), source) == {}
 
 
 def test_abgeschnittenes_literal_wirft_typisierten_fehler():
