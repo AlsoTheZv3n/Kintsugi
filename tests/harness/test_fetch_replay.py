@@ -73,3 +73,11 @@ def test_keine_wanduhr_und_kein_geteilter_limiter(base):
     second = replay_fetch(base.pack, base.pages[:1])
     assert first.backoff_after == pytest.approx(30.0)
     assert second.backoff_before == second.backoff_after == pytest.approx(_interval(base))
+
+
+def test_provozierte_wiederholungen_schreiben_keine_logzeilen(base, capsys):
+    page = Page(url=base.pages[0].url, body=b"", http_status=503)
+    replay = replay_fetch(base.pack, [page])
+    captured = capsys.readouterr()
+    assert replay.requests == 3
+    assert "fetch_retry" not in captured.out + captured.err

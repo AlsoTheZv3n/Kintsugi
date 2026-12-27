@@ -25,6 +25,7 @@ from kintsugi.config import Settings
 from kintsugi.fetch.http import HttpFetcher
 from kintsugi.fetch.ratelimit import DomainLimiter
 from kintsugi.harness.pages import Page
+from kintsugi.logging import muted
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -90,14 +91,19 @@ def replay_fetch(pack: SitePack, pages: Sequence[Page]) -> FetchReplay:
     )
     before = limiter.bucket.effective_interval
     fetched: list[Page] = []
-    with HttpFetcher(
-        Settings(contact=_CONTACT),
-        transport=httpx.MockTransport(handler),
-        respect_robots=False,  # robots ist hier nicht die Frage; es gibt keine Quelle
-        limiter=limiter,
-        sleep=clock.sleep,
-        clock=clock,
-    ) as fetcher:
+    # Die Wiederholungen ausgefallener Seiten sind hier gewollt; ihre Warnzeilen
+    # gehoeren nicht in die Ausgabe eines Katalog-Laufs.
+    with (
+        muted(),
+        HttpFetcher(
+            Settings(contact=_CONTACT),
+            transport=httpx.MockTransport(handler),
+            respect_robots=False,  # robots ist hier nicht die Frage; es gibt keine Quelle
+            limiter=limiter,
+            sleep=clock.sleep,
+            clock=clock,
+        ) as fetcher,
+    ):
         for page in pages:
             current[:] = [page]
             try:

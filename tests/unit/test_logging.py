@@ -180,3 +180,19 @@ def test_kein_modul_umgeht_das_logging_modul():
         if "print(" in text:
             offenders.append(f"{path.relative_to(PROJECT_ROOT)}: print(")
     assert not offenders, "Am Logging vorbei:\n" + "\n".join(offenders)
+
+
+def test_muted_schluckt_die_zeilen_und_reicht_sie_heraus(capsys):
+    from kintsugi.logging import muted
+
+    configure_logging("INFO")
+    log = get_logger("kintsugi.test")
+    with muted() as events:
+        log.warning("fetch_retry", attempt=1)
+    assert [event["event"] for event in events] == ["fetch_retry"]
+    assert events[0]["attempt"] == 1
+    silent = capsys.readouterr()
+    assert "fetch_retry" not in silent.out + silent.err
+    # Danach gilt die Konfiguration von vorher wieder.
+    log.warning("danach")
+    assert "danach" in capsys.readouterr().err

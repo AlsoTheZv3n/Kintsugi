@@ -59,6 +59,17 @@ jobs:
       # Fixture-Manifest: ein editiertes Golden-Byte muss im Review auffallen,
       # nie stillschweigend durchgehen (I1.3.1).
       - run: uv run pytest tests/harness/test_fixture_manifest.py
+      # Die Bewertungstabelle des Mutations-Harness (I1.6.8): offline, ohne
+      # Datenbank. Exit 1, sobald ein Fall von seinem deklarierten
+      # expect_without_healer abweicht — der Bericht wird trotzdem geschrieben.
+      - run: uv run kintsugi harness report --check --out reports
+      # Der Bericht ist das Artefakt, gerade dann, wenn der Schritt davor rot ist.
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: harness-report
+          path: reports/harness.json
+          if-no-files-found: warn
       # Kein Netz zu einer gescrapten Seite und keine DB: live und integration
       # sind abgewaehlt. Der Integrationsjob mit postgres-Service kommt mit der
       # DoD (E0.9) additiv dazu.

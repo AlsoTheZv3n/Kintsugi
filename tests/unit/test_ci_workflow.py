@@ -111,3 +111,16 @@ def test_workflow_wird_von_actionlint_akzeptiert():
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_harness_bericht_wird_gebaut_geprueft_und_als_artefakt_hochgeladen(workflow: dict):
+    """I1.6.8: der Bericht entsteht in CI, scheitert bei Abweichung und wird hochgeladen."""
+    steps = workflow["jobs"]["unit"]["steps"]
+    runs = [step.get("run", "") for step in steps]
+    report = next(i for i, run in enumerate(runs) if "kintsugi harness report" in run)
+    assert "--check" in runs[report]  # Exit 1 bei Abweichung vom deklarierten Outcome
+    upload = next(i for i, step in enumerate(steps) if "upload-artifact" in step.get("uses", ""))
+    assert upload == report + 1
+    assert steps[upload]["with"]["path"] == "reports/harness.json"
+    # Auch nach einem roten Bericht-Schritt: dann ist das Artefakt am meisten wert.
+    assert steps[upload]["if"] == "always()"

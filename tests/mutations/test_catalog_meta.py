@@ -12,8 +12,6 @@ from __future__ import annotations
 import json
 import re
 import urllib.request
-from dataclasses import dataclass, field
-from pathlib import Path
 
 import httpx
 import psycopg
@@ -30,8 +28,8 @@ from tests.mutations.conftest import (
     baseline_for,
     load_matrix,
 )
+from tests.mutations.suite_runner import SuiteRun, run_suite
 
-SUITE = Path(__file__).with_name("test_catalog.py")
 CASE_ID = re.compile(r"^(M(0[1-9]|1[0-6])|N0[1-6])-(books|quotes_js|scrapethissite_ajax)$")
 MATRIX_KEYS = {
     "mutation",
@@ -43,46 +41,6 @@ MATRIX_KEYS = {
     "severity",
     "status",
 }
-
-
-@dataclass
-class SuiteRun:
-    """Was ein Lauf von ``test_catalog.py`` gesammelt und gemeldet hat."""
-
-    exit_code: int = -1
-    node_ids: list[str] = field(default_factory=list)
-    outcomes: dict[str, str] = field(default_factory=dict)  # Fall-id -> passed|failed|...
-    errors: list[str] = field(default_factory=list)
-
-    def count(self, outcome: str) -> int:
-        return sum(1 for value in self.outcomes.values() if value == outcome)
-
-    # --- pytest-Hooks ---------------------------------------------------------------
-
-    def pytest_collection_modifyitems(self, items: list[pytest.Item]) -> None:
-        self.node_ids = [item.nodeid for item in items]
-
-    def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
-        case_id = report.nodeid.rsplit("[", 1)[-1].rstrip("]")
-        if report.when == "call":
-            wasxfail = hasattr(report, "wasxfail")
-            self.outcomes[case_id] = "xfailed" if wasxfail else report.outcome
-        elif report.skipped:
-            self.outcomes[case_id] = "skipped"
-        elif report.failed:
-            self.errors.append(report.nodeid)  # Fehler in Setup oder Teardown
-
-
-def run_suite() -> SuiteRun:
-    """Laesst die 66 Faelle im selben Prozess laufen."""
-    recorder = SuiteRun()
-    recorder.exit_code = int(
-        pytest.main(
-            [str(SUITE), "-q", "-p", "no:cacheprovider", "--no-header", "-o", "addopts="],
-            plugins=[recorder],
-        )
-    )
-    return recorder
 
 
 @pytest.fixture(scope="module")

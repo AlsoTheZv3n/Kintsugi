@@ -114,6 +114,13 @@ N04  429 from the rate limiter                         no_action     ✓
 healed      11/12    escalated  4/4    false positives  0/6
 ```
 
+**Why 11 of 12, and which one.** The catalog has twelve real breaks (M01–M12) and the target is
+eleven healed. The conceded case is named, not left to be found: **M12, the complete redesign**. Value
+anchors and the DOM diff have nothing to hold on to there; repairing it needs the LLM proposal stage,
+scheduled for Phase 4. It is the single `known_gap` recorded in `reports/harness.json`, which the
+suite writes on every run. Until a healer exists the report reads `0/12`, all twelve with the reason
+`no_healer` — the harness already classifies every case correctly, nothing is repaired yet.
+
 **The false-positive number is the one that matters.** 90% healing at 20% false positives is a worse
 system than 70% at zero, because a false positive destroys a working extractor and commits the damage.
 

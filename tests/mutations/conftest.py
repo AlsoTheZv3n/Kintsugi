@@ -14,6 +14,10 @@ from pathlib import Path
 
 import pytest
 from kintsugi.harness.pages import BaselineRun, load_baseline
+
+# Der Hook, der nach den 66 Faellen die Bewertungstabelle ausgibt und
+# reports/harness.{json,md} schreibt (I1.6.8). pytest findet ihn ueber den Namen.
+from kintsugi.harness.report import pytest_terminal_summary  # noqa: F401
 from kintsugi.harness.sources import PHASE1_SOURCES
 
 SOURCE_KEYS: tuple[str, ...] = tuple(PHASE1_SOURCES)

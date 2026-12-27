@@ -23,7 +23,7 @@ from uuid import UUID
 
 import structlog
 
-__all__ = ["bind_run_context", "configure_logging", "get_logger"]
+__all__ = ["bind_run_context", "configure_logging", "get_logger", "muted"]
 
 _LEVELS = {"CRITICAL": 50, "ERROR": 40, "WARNING": 30, "INFO": 20, "DEBUG": 10}
 
@@ -111,6 +111,20 @@ def bind_run_context(
         yield
     finally:
         structlog.contextvars.unbind_contextvars(*keys)
+
+
+@contextmanager
+def muted() -> Iterator[list[Any]]:
+    """Schluckt die Logzeilen des Blocks und reicht sie als Liste heraus.
+
+    Fuer Harness-Laeufe, die Fehler **absichtlich** provozieren: der Teilausfall N05
+    laesst den echten Fetcher jede ausgefallene Seite dreimal versuchen, und drei
+    Dutzend ``fetch_retry``-Warnungen vor der Bewertungstabelle sind keine
+    Information, sondern Rauschen. Die Ereignisse gehen nicht verloren — wer sie
+    braucht, liest die Liste.
+    """
+    with structlog.testing.capture_logs() as events:
+        yield events
 
 
 def get_logger(name: str) -> structlog.stdlib.BoundLogger:
