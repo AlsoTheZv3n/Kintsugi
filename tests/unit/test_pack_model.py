@@ -116,3 +116,17 @@ def test_fetch_defaults():
 def test_fetch_negative_rate_wird_abgelehnt():
     with pytest.raises(ValidationError):
         FetchSpec(rate_limit_rps=0)
+
+
+def test_emit_pages_braucht_pagination_und_page_stop():
+    ok = DiscoverySpec(strategy="pagination", url_template="p-{n}", emit="pages", page_stop=3)
+    assert ok.emit == "pages"
+    assert DiscoverySpec(strategy="pagination", url_template="p-{n}").emit == "links"
+    with pytest.raises(ValueError, match="page_stop"):
+        DiscoverySpec(strategy="pagination", url_template="p-{n}", emit="pages")
+    with pytest.raises(ValueError, match="vor page_start"):
+        DiscoverySpec(
+            strategy="pagination", url_template="p-{n}", emit="pages", page_start=5, page_stop=2
+        )
+    with pytest.raises(ValueError, match="nur bei strategy 'pagination'"):
+        DiscoverySpec(strategy="seed_list", seeds=["https://x/"], emit="pages", page_stop=3)

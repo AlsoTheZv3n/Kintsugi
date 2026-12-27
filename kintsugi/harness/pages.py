@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from kintsugi.fetch.base import is_json
 from kintsugi.harness.replay import Corpus
 from kintsugi.harness.sources import PHASE1_SOURCES
 from kintsugi.packs.loader import load_pack
@@ -54,14 +55,6 @@ PACK_DIRS: dict[str, tuple[str, str]] = {
     "quotes_js": ("quotes.toscrape.com", "quote"),
     "scrapethissite_ajax": ("scrapethissite.com", "oscar_film"),
 }
-
-
-def is_json(content_type: str | None) -> bool:
-    """True fuer eine JSON-Antwort (der Koerper ist dann kein Dokument)."""
-    if not content_type:
-        return False
-    kind = content_type.split(";", 1)[0].strip().lower()
-    return kind.endswith("+json") or kind in ("application/json", "text/json")
 
 
 @dataclass(frozen=True)

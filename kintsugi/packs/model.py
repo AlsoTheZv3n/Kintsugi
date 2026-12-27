@@ -90,6 +90,9 @@ class FetchSpec(_Model):
 # Ein benannter Alias, damit die Discovery-Registry (kintsugi/discovery) und das
 # Pack-Schema aus derselben Quelle lesen und nie auseinanderdriften koennen.
 DiscoveryStrategyName = Literal["sitemap", "pagination", "seed_list", "api"]
+# Was eine Paginierung liefert: die Links ihrer Index-Seiten (books: Index ->
+# Detailseiten) oder die Seiten selbst (quotes: die Listen-Seite ist die Datenseite).
+PaginationEmit = Literal["links", "pages"]
 
 
 class DiscoverySpec(_Model):
@@ -109,6 +112,10 @@ class DiscoverySpec(_Model):
     url_pattern: str | None = None
     # CSS-Selektor der Produktlinks auf einer Index-Seite (nur pagination).
     link_selector: str | None = None
+    # ``pages``: die paginierten Seiten tragen die Entitaeten selbst. Die Discovery
+    # zaehlt dann nur auf (page_start..page_stop), ohne eine Seite zu holen — geholt
+    # wird jede genau einmal, vom Runner.
+    emit: PaginationEmit = "links"
     max_urls_per_run: int = Field(default=1000, ge=1)
 
     @field_validator("url_pattern")
@@ -131,6 +138,14 @@ class DiscoverySpec(_Model):
                 raise ValueError("discovery.strategy 'pagination' braucht url_template")
             if "{n}" not in self.url_template:
                 raise ValueError("url_template muss den Platzhalter {n} enthalten")
+        if self.emit == "pages":
+            if self.strategy != "pagination":
+                raise ValueError("discovery.emit 'pages' gibt es nur bei strategy 'pagination'")
+            if self.page_stop is None:
+                # Ohne Index-Seite gibt es keinen 404-Terminator: das Ende muss dastehen.
+                raise ValueError("discovery.emit 'pages' braucht page_stop")
+            if self.page_stop < self.page_start:
+                raise ValueError("discovery.page_stop liegt vor page_start")
         if self.strategy == "seed_list" and not self.seeds:
             raise ValueError("discovery.strategy 'seed_list' braucht eine nicht-leere seeds-Liste")
         return self

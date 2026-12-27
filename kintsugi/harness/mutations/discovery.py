@@ -86,7 +86,7 @@ class SiteFetcher:
 def _links_to_details(pack: SitePack) -> bool:
     """True, wenn die Paginierung Index-Seiten ablaeuft und deren Links liefert."""
     disc = pack.discovery
-    return disc.strategy == "pagination" and bool(disc.link_selector or disc.url_pattern)
+    return disc.strategy == "pagination" and disc.emit == "links"
 
 
 def listing_urls(pack: SitePack, site: Mapping[str, Page]) -> list[str]:
@@ -109,13 +109,11 @@ def listing_urls(pack: SitePack, site: Mapping[str, Page]) -> list[str]:
 def discover_offline(pack: SitePack, site: Mapping[str, Page]) -> list[str]:
     """Die URLs, die ein Lauf ueber ``site`` entdeckt (in stabiler Reihenfolge).
 
-    Laeuft die registrierte Strategie des Packs mit einem ``SiteFetcher``. Einzige
-    Ausnahme: eine Paginierung, deren Listen-Seiten selbst die Datenseiten sind
-    (quotes) — ``PaginationDiscovery`` liefert nur die *Links* einer Index-Seite,
-    fuer diese Form also nichts. Dort gelten die Listen-Seiten selbst als entdeckt.
+    Laeuft die registrierte Strategie des Packs mit einem ``SiteFetcher`` — dieselbe,
+    die der Runner nimmt. Eine Paginierung mit ``emit: pages`` (quotes) zaehlt ihre
+    Seiten nur auf, ohne sie zu holen: ob eine entdeckte URL noch etwas liefert,
+    zeigt sich erst beim Abruf.
     """
-    if pack.discovery.strategy == "pagination" and not _links_to_details(pack):
-        return listing_urls(pack, site)
     context = DiscoveryContext(fetcher=SiteFetcher(site), run_id=_RUN_ID, counters=RunCounters())
     return list(get_strategy(pack.discovery.strategy).discover(pack, context))
 

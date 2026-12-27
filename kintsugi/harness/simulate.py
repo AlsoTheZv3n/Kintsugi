@@ -10,17 +10,23 @@ Validierung, ``compute_profile``, ``precheck_for_run`` — und ``assess`` haengt
 ``classify`` und ``final_status`` an. Alle Bausteine sind die des Runners; hier
 fehlen nur Fetcher, Snapshot-Store und Record-Writer.
 
-Zwei Dinge sind bewusst anders als im Phase-0-Runner:
+Zwei Regeln teilt der Harness mit dem Runner — er hat sie zuerst gefahren, der
+Runner hat sie mit dem Mehrzeilen-Pfad uebernommen (#129):
 
 - **Mehrzeilen-Seiten.** quotes und scrapethissite liefern N Entitaeten je Seite.
   ``rows_considered`` zaehlt deshalb je Seite ``max(N, 1)``: jede extrahierte
   Entitaet einen Platz, eine Seite ohne Ergebnis (ausgefallen, leer) genau einen —
   die ehrliche Untergrenze dessen, was sie haette liefern sollen. Fuer books (N=1)
-  ist das die bisherige Regel „Nenner ist die Zahl versuchter Seiten".
+  ist das „Nenner ist die Zahl versuchter Seiten".
 - **JSON-Antworten.** Block- und Soft-404-Signaturen beschreiben Dokumente. Der
   Koerper einer JSON-Antwort ist keines; der Text-Floor meldete jedes kurze, gueltige
   Array als leere Blockade. Die Signaturen laufen deshalb nur ueber Nicht-JSON-Koerper
   (eine Consent-Wall, die anstelle des JSON kommt, ist HTML und wird erkannt).
+
+Ein Unterschied bleibt, und er liegt am Bestand, nicht an der Regel: im Runner ist
+die Seite einer xhr-Quelle die HTML-Huelle und die AJAX-Antwort ein zweiter Abruf;
+im Golden-Bestand liegt die AJAX-Antwort selbst unter der Seiten-URL, und
+``_PageFetcher`` reicht sie der xhr-Quelle zurueck.
 """
 
 from __future__ import annotations
