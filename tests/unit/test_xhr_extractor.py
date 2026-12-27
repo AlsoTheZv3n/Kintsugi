@@ -185,3 +185,62 @@ def test_robots_deny_liefert_null_requests_und_miss():
     )
     assert result == []
     assert captured == []  # kein Snapshot -> es kam keine Antwort (null Requests)
+
+
+# --- #138: jsonpath-Ausdruecke werden einmal je Prozess kompiliert ------------------
+
+
+def test_jsonpath_wird_je_pfad_hoechstens_einmal_kompiliert(monkeypatch):
+    """Zehn Seiten, zwei strukturierte Quellen — jeder Pfad wird genau einmal uebersetzt.
+
+    ``jsonpath_ng.parse`` baut bei jedem Aufruf seine LR-Tabellen neu (~5 ms). Je
+    Seite neu kompiliert war das der groesste Posten eines Laufs.
+    """
+    import json as json_mod
+
+    from kintsugi.extract import jsonpath_fields
+    from kintsugi.extract.embedded_json import EmbeddedJsonExtractor
+    from kintsugi.packs.model import EmbeddedJsonSource
+    from selectolax.lexbor import LexborHTMLParser
+
+    compiled: list[str] = []
+    real_parse = jsonpath_fields.jsonpath_parse
+
+    def counting(path: str):
+        compiled.append(path)
+        return real_parse(path)
+
+    jsonpath_fields._compiled.cache_clear()
+    monkeypatch.setattr(jsonpath_fields, "jsonpath_parse", counting)
+
+    rows = [{"alpha_138": "a", "nested_138": {"beta": 1}}, {"alpha_138": "b"}]
+    xhr = XhrSource(
+        kind="xhr",
+        endpoint="https://example.test/api",
+        row_root="$.rows_138[*]",
+        fields={"alpha": "$.alpha_138", "beta": "nested_138.beta"},
+    )
+    embedded = EmbeddedJsonSource(
+        kind="embedded_json",
+        var_name="data",
+        root="rows_138",
+        fields={"alpha": "$.alpha_138", "beta": "$.nested_138.beta"},
+    )
+    payload = json_mod.dumps({"rows_138": rows})
+    doc = LexborHTMLParser(f"<html><body><script>var data = {payload};</script></body></html>")
+
+    for _ in range(10):
+        extracted = XhrExtractor(_FakeFetcher(_result(payload))).extract_all(
+            xhr, page_url="https://example.test/p"
+        )
+        assert [row["alpha"] for row in extracted] == ["a", "b"]
+        assert len(EmbeddedJsonExtractor().extract_all(doc, embedded)) == 2
+
+    assert len(compiled) == len(set(compiled))  # kein Pfad zweimal
+    assert set(compiled) == {
+        "$.rows_138[*]",
+        "$.alpha_138",
+        "$.nested_138.beta",
+        "$.rows_138",
+    }
+    jsonpath_fields._compiled.cache_clear()
