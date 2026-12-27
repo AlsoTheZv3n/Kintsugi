@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
 
 import polars as pl
@@ -21,7 +22,14 @@ import pytest
 from kintsugi.cli import app
 from kintsugi.packs.loader import load_pack
 from kintsugi.quality import baseline
-from tests.quality.samples import PACKS, PROJECT_ROOT, books_payloads, golden_sample, make_sample
+from tests.quality.samples import (
+    FIXTURES,
+    PACKS,
+    PROJECT_ROOT,
+    books_payloads,
+    golden_sample,
+    make_sample,
+)
 from typer.testing import CliRunner
 
 runner = CliRunner()
@@ -66,8 +74,8 @@ def test_baseline_schreibt_thresholds_json_und_ueberspringt_das_profil(stichprob
     document = json.loads(target.read_text(encoding="utf-8"))
     assert document["domain"] == "books.toscrape.com"
     assert document["entity"] == "book"
-    assert document["sample"]["rows"] == 200
-    assert set(document["observed"]["fields"]) == set(_books_pack().schema_.fields)
+    assert set(document["fields"]) == set(_books_pack().schema_.fields)
+    assert document["fields"]["upc"]["min_fill_rate"]["sample_size"] == 200
 
 
 def test_kurzform_und_derive_schreiben_dieselbe_datei(stichprobe, tmp_path):
@@ -76,7 +84,10 @@ def test_kurzform_und_derive_schreiben_dieselbe_datei(stichprobe, tmp_path):
         result = runner.invoke(app, [*args, "books.toscrape.com", "--out", str(out)])
         assert result.exit_code == 0, result.output
     name = Path("books.toscrape.com") / "book" / "thresholds.json"
-    assert (short / name).read_bytes() == (long / name).read_bytes()
+    documents = [json.loads((out / name).read_text(encoding="utf-8")) for out in (short, long)]
+    for document in documents:
+        del document["provenance"]["derived_at"]  # die Wanduhr des jeweiligen Aufrufs
+    assert documents[0] == documents[1]
 
 
 def test_profile_ohne_extra_endet_ungleich_null_und_nennt_den_befehl(
@@ -233,10 +244,12 @@ def test_beobachtung_traegt_quantile_nur_fuer_zahlenfelder_und_werte_nur_fuer_en
 
 def test_serialisierung_ist_deterministisch_und_endet_mit_einem_lf(tmp_path):
     sample = make_sample(_books_pack(), books_payloads())
-    first = baseline.render(baseline.observe(sample))
-    assert first == baseline.render(baseline.observe(sample))
+    now = datetime(2026, 12, 27, 12, 0, tzinfo=UTC)
+    document = baseline.derive(sample, fixtures_root=FIXTURES, now=now)
+    first = baseline.render(document)
+    assert first == baseline.render(baseline.derive(sample, fixtures_root=FIXTURES, now=now))
     assert first.endswith("}\n")
-    path = baseline.write_thresholds(baseline.observe(sample), tmp_path)
+    path = baseline.write_thresholds(document, tmp_path)
     raw = path.read_bytes()
     assert b"\r\n" not in raw
     assert raw.decode("utf-8") == first
