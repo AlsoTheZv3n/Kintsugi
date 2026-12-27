@@ -78,7 +78,9 @@ def test_jeder_eintrag_gut_geformt():
     keys = set(PHASE1_SOURCES)
     for entry in registry.all():
         assert entry.kind in set(MutationKind)
-        assert entry.expected_signals, f"{entry.id}: leere expected_signals"
+        # Leer darf die Menge nur beim stillen Negativfall N03 sein (kein Incident).
+        if entry.id != "N03":
+            assert entry.expected_signals, f"{entry.id}: leere expected_signals"
         assert entry.applies_to <= keys, f"{entry.id}: applies_to ausserhalb der Keys"
 
 
@@ -124,3 +126,18 @@ def test_serialiser_canary_ist_byte_stabil():
 def test_selectolax_ist_exakt_gepinnt():
     assert metadata.version("selectolax") == "0.4.11"  # F6
     assert "selectolax==0.4.11" in Path("pyproject.toml").read_text(encoding="utf-8")
+
+
+def test_bruch_ohne_erwartetes_signal_wirft():
+    with pytest.raises(MutationRegistryError, match="expected_signals"):
+
+        @mutation(
+            id="M01",
+            kind=MutationKind.DocumentMutation,
+            expect_without_healer=HarnessOutcome.escalated,
+            expect_with_healer=HarnessOutcome.auto_healed,
+            applies_to=ALL_SOURCES,
+            expected_signals=(),
+        )
+        def _silent(pack, page, seed):
+            return page

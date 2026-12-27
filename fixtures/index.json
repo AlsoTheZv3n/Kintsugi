@@ -130,6 +130,24 @@
       "page.html.gz": "e3218a8f7bcaff65050372cdae8bec752dcfd1f393027b9c2017ab75a9adadf5",
       "expected.json": "31a9d35a92364bb5b79a6c7d715da1bf1466472462fb9c1b8c92f18b675f75a7"
     },
+    "books.toscrape.com/negative/N01": {
+      "page.html.gz": "6dc51b2fc14ec552f2b289b2d41580050e0ab71eaf772964d92ed8743c865d66"
+    },
+    "books.toscrape.com/negative/N02": {
+      "page.html.gz": "78b889f835932f881ada7aa9a24884f674982c2576f77fbc3221c41d84044009"
+    },
+    "books.toscrape.com/negative/N03": {
+      "page.html.gz": "c9808ba7d28c8ee50344b4b955e4d62a263ed7d9bcbf28d00519468bb231a49b"
+    },
+    "quotes.toscrape.com/negative/N01": {
+      "page.html.gz": "28141d7fd716690e80c674f9a3b4e75f3edc703ef9c7af301c84170089ee7b5f"
+    },
+    "quotes.toscrape.com/negative/N02": {
+      "page.html.gz": "1116321a01f47bd06fe8171c1ceca23c041ebeb58bfe4c11b900fef2ac8dbfa6"
+    },
+    "quotes.toscrape.com/negative/N03": {
+      "page.html.gz": "4fd5ba5c5d62fbfebfbed2aad84829052f4c130e854ebffa8002eee56368d942"
+    },
     "quotes.toscrape.com/quote/golden/baseline-01": {
       "page.html.gz": "0600e82d0383f19a3e94fa019d27a46af55afae10a306a4a33c05a730fd7e82d",
       "expected.json": "0f1a90567a4a0701b5e45faf64d30cd1bddcf6268460865e4210c04ecbee0375"
@@ -253,6 +271,15 @@
     "quotes.toscrape.com/quote/redesign/baseline-01": {
       "page.html.gz": "f171872f4431fd3b41e5d75e45240e7c860d2132de718e618821a927bcf3ac29",
       "expected.json": "0f1a90567a4a0701b5e45faf64d30cd1bddcf6268460865e4210c04ecbee0375"
+    },
+    "scrapethissite.com/negative/N01": {
+      "page.html.gz": "2ae6cbdc0d77f95313ba8bff7e96355a3ef86df62fffe583b3265e32e07b4654"
+    },
+    "scrapethissite.com/negative/N02": {
+      "page.html.gz": "b4d1dd73a46bef81e8c0579c4bd95c8a80e1eef9310504e5453cfa769e69d8ad"
+    },
+    "scrapethissite.com/negative/N03": {
+      "page.html.gz": "68877d48b43857287fdce8f33e41c2a1887882879ef3ffba8f2a098a85bbda29"
     },
     "scrapethissite.com/oscar_film/golden/baseline-01": {
       "page.html.gz": "a58056d08675a574b3ab2b145c679a4d15048ee784f25efc60903ce81374f274",

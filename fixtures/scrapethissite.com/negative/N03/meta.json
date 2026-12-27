@@ -1,0 +1,14 @@
+{
+  "url": "https://www.scrapethissite.com/pages/ajax-javascript/?year=2001",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "application/json",
+  "content_hash": "727105e44d2274537e7b3918b6c165cd032526e19ed65d260a98e7f66123bb54",
+  "byte_size": 160,
+  "fetcher": "derived",
+  "golden_label": "edge:ab_variant",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; A/B-Variante: Inhalt identisch, Geschwisterreihenfolge permutiert",
+  "edit": "A/B-Variante: Inhalt identisch, Geschwisterreihenfolge permutiert",
+  "expected_precheck_verdict": "ok"
+}

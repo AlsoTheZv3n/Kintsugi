@@ -1,0 +1,14 @@
+{
+  "url": "https://www.scrapethissite.com/pages/ajax-javascript/?year=2001",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "content_hash": "e8de5c42d8f233f3d281d20107c1d66e07abf3eeb8a993bb85854555b63293dd",
+  "byte_size": 2234,
+  "fetcher": "hand-authored",
+  "golden_label": "edge:consent_wall",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; Cloudflare-Interstitial statt der JSON-Antwort",
+  "edit": "Cloudflare-Interstitial statt der JSON-Antwort",
+  "expected_precheck_verdict": "blocked"
+}
