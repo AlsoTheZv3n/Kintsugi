@@ -23,6 +23,10 @@ from kintsugi.transform.registry import resolve
 _COMPOSITE_SEP = "\x1f"
 
 
+def _empty(value: object) -> bool:
+    return value is None or value == ""
+
+
 def apply_derived_fields(
     values: Mapping[str, object], schema_fields: Mapping[str, FieldSchema]
 ) -> dict[str, object]:
@@ -43,8 +47,15 @@ def apply_derived_fields(
             raise ValueError(f"derived_from-Transform {df.transform!r} ist nicht registriert")
         if len(sources) == 1:
             result[name] = transform.fn(result.get(sources[0]))
+        elif any(_empty(result.get(s)) for s in sources):
+            # Fehlt eine Komponente, gibt es den abgeleiteten Wert nicht (#128). Ein
+            # Hash ueber "" + Trenner + Rest saehe aus wie ein gueltiger Schluessel:
+            # ``natural_key_missing`` feuerte nie, die Zeile wuerde unter einem
+            # falschen Natural Key geschrieben, und jede Zeile mit demselben Rest
+            # (alle Filme eines Jahres ohne Titel) fiele auf dieselbe Entitaet.
+            result[name] = None
         else:
-            joined = _COMPOSITE_SEP.join(str(result.get(s) or "") for s in sources)
+            joined = _COMPOSITE_SEP.join(str(result[s]) for s in sources)
             result[name] = transform.fn(joined)
 
     for key, value in list(result.items()):
