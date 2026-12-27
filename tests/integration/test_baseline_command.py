@@ -18,13 +18,14 @@ from alembic import command
 from alembic.config import Config
 from kintsugi.cli import app
 from kintsugi.config import get_settings
-from kintsugi.packs.loader import load_pack
 from kintsugi.quality import baseline
 from kintsugi.storage.db import get_engine
 from kintsugi.storage.tables import record, site_pack
 from kintsugi.storage.tables import run as run_table
 from sqlalchemy import Connection, func, insert, select, text, update
 from typer.testing import CliRunner
+
+from tests.corpus_packs import PROVISIONAL_PACKS, corpus_pack
 
 pytestmark = pytest.mark.integration
 
@@ -74,7 +75,7 @@ def cli_env(tmp_path, monkeypatch) -> Iterator[dict[str, str]]:
 
 
 def _activate_pack(conn: Connection, base: str) -> None:
-    pack = load_pack(DOMAIN, ENTITY, root=Path("packs"))
+    pack = corpus_pack(DOMAIN, ENTITY)
     disc = pack.discovery.model_copy(
         update={
             "url_template": f"{base}/catalogue/page-{{n}}.html",
@@ -215,8 +216,8 @@ def test_volle_invocation_gegen_postgres_laedt_kein_profiling_paket(
 
 
 def _local_pack_yaml(base: str) -> str:
-    """Das ausgelieferte books-Pack als Text, auf den lokalen Fixture-Server gedreht."""
-    text = (PROJECT_ROOT / "packs" / DOMAIN / f"{ENTITY}.yaml").read_text("utf-8")
+    """Das books-Pack im Stand vor der Baseline, auf den lokalen Fixture-Server gedreht."""
+    text = (PROVISIONAL_PACKS / DOMAIN / f"{ENTITY}.yaml").read_text("utf-8")
     replacements = {
         "url_template: https://books.toscrape.com/catalogue/page-{n}.html": (
             f"url_template: {base}/catalogue/page-{{n}}.html"

@@ -67,8 +67,32 @@ def _load(domain: str) -> SitePack:
     return load_pack(domain, entity, root=Path("packs"))
 
 
+def _within(pack: SitePack, name: str, values: list[object]) -> list[object]:
+    """Legt die Werte in den deklarierten Bereich des Felds; der Typ bleibt erhalten."""
+    low, high = pack.schema_.fields[name].sane_range
+    if pack.schema_.fields[name].type == "integer":
+        span = int(high) - int(low) + 1
+        return [None if value is None else int(low) + int(value) % span for value in values]
+    return [
+        None if value is None else low + (float(value) % 100) / 100 * (high - low)
+        for value in values
+    ]
+
+
 def _frame(domain: str) -> dict[str, list[object]]:
-    return _PACKS[domain][1]()
+    """Ein gueltiger Frame fuer das Pack, wie es ausgeliefert ist.
+
+    Zeilenzahl und Wertebereiche folgen dem Pack statt fester Zahlen: seine
+    Schwellwerte stammen aus einer Baseline und aendern sich mit ihr. Ein Frame mit
+    12 Zeilen waere unter ``min_rows_per_run: 70`` kein gueltiger mehr.
+    """
+    pack = _load(domain)
+    rows = max(pack.quality.min_rows_per_run + 2, 12)
+    frame = _PACKS[domain][1](rows)
+    for name, fschema in pack.schema_.fields.items():
+        if fschema.sane_range is not None:
+            frame[name] = _within(pack, name, frame[name])
+    return frame
 
 
 # --- deklarierte Constraints je Pack, mit chirurgischer Einzelverletzung ----------
@@ -98,13 +122,14 @@ def _constraints(pack: SitePack) -> list[tuple[str, _Mutate, str]]:
 
     range_field = next((n for n, fs in fields.items() if fs.sane_range is not None), None)
     if range_field is not None:
-        # Bestehende Werte *1e6 -> weit ausserhalb sane_range, aber TYPERHALTEND
-        # (float bleibt float, int bleibt int), damit nur der Range-Check feuert
-        # und nicht zusaetzlich ein dtype-Bruch.
+        # Jeder Wert +1e9 -> weit ausserhalb sane_range, aber TYPERHALTEND (float
+        # bleibt float, int bleibt int), damit nur der Range-Check feuert und nicht
+        # zusaetzlich ein dtype-Bruch. Addiert statt multipliziert: ein Bereich, der
+        # bei 0 beginnt, enthaelt 0, und 0 * 1e6 bliebe drin.
         out.append(
             (
                 f"range:{range_field}",
-                lambda d, n=range_field: {**d, n: [v * 1_000_000 for v in d[n]]},
+                lambda d, n=range_field: {**d, n: [v + 1_000_000_000 for v in d[n]]},
                 "range_violation",
             )
         )
@@ -209,7 +234,7 @@ def test_mapping_zielt_nur_auf_incident_kind_werte():
 def test_currency_enum_ausserhalb_der_menge_gibt_range_violation():
     pack = _load("books.toscrape.com")
     # Ein Waehrungswert ausserhalb [GBP, CHF, EUR, USD] (M16); kein Parse-Absturz.
-    frame = pl.DataFrame(_set_first(_books_frame(), "currency", "JPY"))
+    frame = pl.DataFrame(_set_first(_frame("books.toscrape.com"), "currency", "JPY"))
     signals = validate(frame, pack)
     assert len(signals) == 1
     assert signals[0].field == "currency"

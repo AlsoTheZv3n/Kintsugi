@@ -305,8 +305,12 @@ def main() -> None:
             idx += 1
             slug = f"book-{idx:03d}_{idx}"
             title = f"Book Title {idx:03d}"
-            price = f"{10 + (idx % 90)}.{idx % 100:02d}"
-            avail = f"In stock ({(idx % 30) + 1} available)"
+            # Preis und Bestand in der Spanne der echten Quelle (10 bis unter 60 Pfund,
+            # 1 bis 22 Stueck). Der Corpus steht im Harness fuer books.toscrape.com und
+            # muss die aus der Baseline abgeleiteten Bereiche einhalten — mit Preisen
+            # bis 99.99 waere schon der unmutierte Lauf eine Bereichsverletzung.
+            price = f"{10 + (idx % 50)}.{idx % 100:02d}"
+            avail = f"In stock ({(idx % 22) + 1} available)"
             upc = _upc(slug)
             body = _detail_html(title=title, price=price, upc=upc, availability=avail).encode()
             digest = _write_blob(corpus, body)

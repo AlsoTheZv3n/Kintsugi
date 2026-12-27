@@ -1,8 +1,9 @@
 """kintsugi baseline apply: Trockenlauf als Standard, Round-Trip beim Schreiben (I1.7.3).
 
-Kein Netz, keine Datenbank. Gearbeitet wird auf Kopien der drei ausgelieferten Packs;
-die Schwellwerte dazu stammen aus den Golden-Sollzeilen (``samples.golden_sample``).
-Die Packs unter ``packs/`` selbst fasst kein Test an.
+Kein Netz, keine Datenbank. Gearbeitet wird auf Kopien der drei Packs im Stand vor
+der Baseline (``tests/packs_provisional``); die Schwellwerte dazu stammen aus den
+Golden-Sollzeilen (``samples.golden_sample``). Die Packs unter ``packs/`` selbst fasst
+kein Test an.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from kintsugi.packs.model import SitePack
 from kintsugi.packs.validate import validate_pack
 from kintsugi.quality import baseline, baseline_apply
 from pydantic import ValidationError
+from tests.corpus_packs import PROVISIONAL_PACKS
 from tests.quality.samples import FIXTURES, PACKS, SOURCES, golden_sample
 from typer.testing import CliRunner
 
@@ -49,8 +51,8 @@ def derived() -> list[dict]:
 
 @pytest.fixture
 def work(tmp_path, derived) -> Path:
-    """Kopie der Packs plus die abgeleitete Baseline je Quelle."""
-    shutil.copytree(PACKS, tmp_path / "packs")
+    """Kopie der provisorischen Packs plus die abgeleitete Baseline je Quelle."""
+    shutil.copytree(PROVISIONAL_PACKS, tmp_path / "packs")
     for document in derived:
         baseline.write_thresholds(document, tmp_path / "baselines")
     return tmp_path
@@ -431,7 +433,8 @@ def test_der_geschriebene_pack_kommt_selbst_wieder_byte_gleich_zurueck(work):
 
 
 def _raw_books() -> dict:
-    return yaml.safe_load((PACKS / "books.toscrape.com" / "book.yaml").read_text("utf-8"))
+    path = PROVISIONAL_PACKS / "books.toscrape.com" / "book.yaml"
+    return yaml.safe_load(path.read_text("utf-8"))
 
 
 def test_baseline_ohne_herkunftsblock_laedt_nicht():

@@ -147,1535 +147,1535 @@
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-022_22/index.html": {
-    "blob": "6f764eddf404c757e33331339285d5bdfdbb5b3c909de094601f7e9e5eb64055.html.gz",
+    "blob": "29caefbc57ad59acd2739fa780d7dbea8339e999aa1c562882cfe3a9f1e9e75b.html.gz",
     "content_type": "text/html",
-    "etag": "\"6f764eddf404c757\"",
+    "etag": "\"29caefbc57ad59ac\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-023_23/index.html": {
-    "blob": "305960b8f0ee35e5be313d5a557a8e3ec8be8f3914dcc71b94c72cac8ddc450a.html.gz",
+    "blob": "7e43dca60462519824a78c289c6ea90d70e1c159633eb96828e1699f6c189420.html.gz",
     "content_type": "text/html",
-    "etag": "\"305960b8f0ee35e5\"",
+    "etag": "\"7e43dca604625198\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-024_24/index.html": {
-    "blob": "7a39d428f455ae5bf3fae7d579e152547832f1197898b035c1b3a91a7176e939.html.gz",
+    "blob": "3c6cabeb2be67a545a69206200fc6107fadc6ef0c99f83a25612e948172f9f72.html.gz",
     "content_type": "text/html",
-    "etag": "\"7a39d428f455ae5b\"",
+    "etag": "\"3c6cabeb2be67a54\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-025_25/index.html": {
-    "blob": "ab65743d46a5f23112915614ac440d0085333529e84cec8a416512418688b7f6.html.gz",
+    "blob": "6fd0e7d2c5b020f77723e63fabd65f1c67d13a4a89a9792682f7f8b52d17e71c.html.gz",
     "content_type": "text/html",
-    "etag": "\"ab65743d46a5f231\"",
+    "etag": "\"6fd0e7d2c5b020f7\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-026_26/index.html": {
-    "blob": "4ab9031864a4f4e3f1b0b546ccfadc13094ff3c853ac346433fd49d43fdf9d8d.html.gz",
+    "blob": "41bfecce518026e256d37ed58944ce73dccb7e3db8b07dea2936dd8eaba058ab.html.gz",
     "content_type": "text/html",
-    "etag": "\"4ab9031864a4f4e3\"",
+    "etag": "\"41bfecce518026e2\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-027_27/index.html": {
-    "blob": "6ab844642836b860ad68b25721c5a8ab431739dded4606bdf2522f0c7f7dc01c.html.gz",
+    "blob": "089513419f887dc384b9948c72d51dedc11daaabe55d86a4913e80f943546512.html.gz",
     "content_type": "text/html",
-    "etag": "\"6ab844642836b860\"",
+    "etag": "\"089513419f887dc3\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-028_28/index.html": {
-    "blob": "da37b9df8d22785ca7fdc789fce01ab2bac4b60ca26978fa11d015a5bc1102df.html.gz",
+    "blob": "890f3623e5159db4aaf0918b6656c81ca90df3b360c755b9f3d514c4f9d972d8.html.gz",
     "content_type": "text/html",
-    "etag": "\"da37b9df8d22785c\"",
+    "etag": "\"890f3623e5159db4\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-029_29/index.html": {
-    "blob": "da679f6281f95fde7ff787bef05c5b11067219ad63a12cbab9ecabf5087ae8b2.html.gz",
+    "blob": "640dfa70de43119ba5f7c2734b8b759d41d86652d4ac811bd0e714cfc1c121f9.html.gz",
     "content_type": "text/html",
-    "etag": "\"da679f6281f95fde\"",
+    "etag": "\"640dfa70de43119b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-030_30/index.html": {
-    "blob": "bf211a5ef16e978739efd26a9ab101dfba8366afc067135d6b69d9cc95ffcc9e.html.gz",
+    "blob": "b560fc1088014a2ad65c2e555ed8c576f1ecdab406a5417bbd3a4a651eef540c.html.gz",
     "content_type": "text/html",
-    "etag": "\"bf211a5ef16e9787\"",
+    "etag": "\"b560fc1088014a2a\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-031_31/index.html": {
-    "blob": "27bec456a2054a2f01c99bd8d21419f6415a6556a54cfbaddffe61d439f2ee6c.html.gz",
+    "blob": "c34e5c5e7cc0052d9da9d92a229ad59c49545608d9e6585fbac4ac20de54954b.html.gz",
     "content_type": "text/html",
-    "etag": "\"27bec456a2054a2f\"",
+    "etag": "\"c34e5c5e7cc0052d\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-032_32/index.html": {
-    "blob": "a0eb2823e711696188483add11f0d274947db68f296649bc0d7b20fdb380ab1d.html.gz",
+    "blob": "da04a7a0f202eff2ca7d3bd2ed677e76148f3d228c6ca7a95f929a47de3d04f9.html.gz",
     "content_type": "text/html",
-    "etag": "\"a0eb2823e7116961\"",
+    "etag": "\"da04a7a0f202eff2\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-033_33/index.html": {
-    "blob": "7e3e92342f4bcc883bd9e8c3a7bd95bb0246d73f0a7374e6e4d5dff7d9775a6d.html.gz",
+    "blob": "60c7fa627c8636e681593e7ed6c682e7016dfda7631c5e9fae93bdb6c9f1f71b.html.gz",
     "content_type": "text/html",
-    "etag": "\"7e3e92342f4bcc88\"",
+    "etag": "\"60c7fa627c8636e6\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-034_34/index.html": {
-    "blob": "2d3d03522731d75407e2ef030502b2a73b07b7a5ad64cb431213f34cf57db8c7.html.gz",
+    "blob": "3f6d18fc5e80bee48b2108387fb9859cf3dd9e39ed3539cb1075fd0aa70c7331.html.gz",
     "content_type": "text/html",
-    "etag": "\"2d3d03522731d754\"",
+    "etag": "\"3f6d18fc5e80bee4\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-035_35/index.html": {
-    "blob": "d6a4b8c8f04fa3d0143789937d17b4ad92440cdf2b6d0b3078e1c259dec0bd58.html.gz",
+    "blob": "d8e6d60b27ec3895c57efa5c59b21c97b88e44a6597677ac50e0721871298b00.html.gz",
     "content_type": "text/html",
-    "etag": "\"d6a4b8c8f04fa3d0\"",
+    "etag": "\"d8e6d60b27ec3895\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-036_36/index.html": {
-    "blob": "74a7f6905db22c77f948660edd0f977cc1aad697e9e603ebd3f4082701f528de.html.gz",
+    "blob": "7cc97eb576026af47eed68fd423d8497b12dc7a59a77a8f9e8924df72a67ecdf.html.gz",
     "content_type": "text/html",
-    "etag": "\"74a7f6905db22c77\"",
+    "etag": "\"7cc97eb576026af4\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-037_37/index.html": {
-    "blob": "f3cc99b4a6cae415567afebaca7edac9f1933eef7dbd60293717dd05435232aa.html.gz",
+    "blob": "a05aea40c9d27b91787b3eb30a6a93f19ce79256eb935074d69f1b34fba5e4b6.html.gz",
     "content_type": "text/html",
-    "etag": "\"f3cc99b4a6cae415\"",
+    "etag": "\"a05aea40c9d27b91\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-038_38/index.html": {
-    "blob": "b8e4e83240840cf7dfde7201c521a4f0feb978b1dcabdb7f7d12e05afec4069c.html.gz",
+    "blob": "d46204732ad1e5c0c3120ba9ddfb0df10bfc26e3d2e1a684e8b3b8cdd44621e9.html.gz",
     "content_type": "text/html",
-    "etag": "\"b8e4e83240840cf7\"",
+    "etag": "\"d46204732ad1e5c0\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-039_39/index.html": {
-    "blob": "a5b28cee52d7dc9fc1b669a85be634adcfe31b4f1f9c7a9a0ed373b7658eab66.html.gz",
+    "blob": "7afff4dc5bf5d156853c0f2b45d0ff488691ef398026db06cb99d4faaa419a3f.html.gz",
     "content_type": "text/html",
-    "etag": "\"a5b28cee52d7dc9f\"",
+    "etag": "\"7afff4dc5bf5d156\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-040_40/index.html": {
-    "blob": "7dbe8199619f1afff449547246526c064589a0c4c363ea49655807f8d49f04c6.html.gz",
+    "blob": "d614c70f5b4f2f10f12fdc091361edd7e7d8f2ef7966407963ed89620418d8ad.html.gz",
     "content_type": "text/html",
-    "etag": "\"7dbe8199619f1aff\"",
+    "etag": "\"d614c70f5b4f2f10\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-041_41/index.html": {
-    "blob": "65aebad341ed634aedfcc9ba8238ab6a5a4b757fcdc1d304002e4d90840dc409.html.gz",
+    "blob": "38d7ad0b31f28cf14a981a033d0b8098bb43dcd4733243e443e9b8b07d93eabc.html.gz",
     "content_type": "text/html",
-    "etag": "\"65aebad341ed634a\"",
+    "etag": "\"38d7ad0b31f28cf1\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-042_42/index.html": {
-    "blob": "1588e0efcf43d00c3b4383fb8bcc6f20f7b3c1a8a5d5783e40ff69ddaab80a18.html.gz",
+    "blob": "7b1ad6e8a90d39369dfbd8d5766f97348b4f2790fcb820a4e9b978b1c482fca6.html.gz",
     "content_type": "text/html",
-    "etag": "\"1588e0efcf43d00c\"",
+    "etag": "\"7b1ad6e8a90d3936\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-043_43/index.html": {
-    "blob": "aa47c6f2ead4ce332b7693c4ec7c1cf1910dec79bc4206d02e24430c2b6f873d.html.gz",
+    "blob": "f0d7627ae08393f407558b03c8227cc740cbed74b6efaf54124f979d72b20a55.html.gz",
     "content_type": "text/html",
-    "etag": "\"aa47c6f2ead4ce33\"",
+    "etag": "\"f0d7627ae08393f4\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-044_44/index.html": {
-    "blob": "97e6a6eb34a0727fca2ee9af284ab386bfcb93ab5f50a3865922cd91fbe6b11c.html.gz",
+    "blob": "f803cab65871ff2afeac9b9fc872252c313dbc04725ff7da4008f9b48fcecd59.html.gz",
     "content_type": "text/html",
-    "etag": "\"97e6a6eb34a0727f\"",
+    "etag": "\"f803cab65871ff2a\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-045_45/index.html": {
-    "blob": "e0c09408e4b306d3ffe740c4df58bb48cbb17a949c86702cc64eb22071601e59.html.gz",
+    "blob": "0a700f9b28a1737abd3ced17e51451b0a10f5c3ebd407cc3326cefa71bc6dab6.html.gz",
     "content_type": "text/html",
-    "etag": "\"e0c09408e4b306d3\"",
+    "etag": "\"0a700f9b28a1737a\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-046_46/index.html": {
-    "blob": "1bd3ee15d53fc24da344db3b4aace61947edd8dc06c6cbd73da86f1014b2d22e.html.gz",
+    "blob": "fec92d6d7913c65b537e087f1a4239e5aaadba397b3a95f81fb3b022d0496309.html.gz",
     "content_type": "text/html",
-    "etag": "\"1bd3ee15d53fc24d\"",
+    "etag": "\"fec92d6d7913c65b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-047_47/index.html": {
-    "blob": "f0d274aee1b5793fa27e756cceaba21f62b7b299d37b2a650102ec3c7a6a71d7.html.gz",
+    "blob": "3633ffec503d402edadabf05efbf2358fa138cb4b99203e820bbd9f716359677.html.gz",
     "content_type": "text/html",
-    "etag": "\"f0d274aee1b5793f\"",
+    "etag": "\"3633ffec503d402e\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-048_48/index.html": {
-    "blob": "e79b318f5891f46326fa80235b1b93cd0e68c5cc3afbd361ff3b2bbf8bed3420.html.gz",
+    "blob": "e4dd0bf964b6b283fe2e37aa9a0633d46b6f4d0080ef9410f27aaa6b9def1c9e.html.gz",
     "content_type": "text/html",
-    "etag": "\"e79b318f5891f463\"",
+    "etag": "\"e4dd0bf964b6b283\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-049_49/index.html": {
-    "blob": "e11eb3edcea716ab511870195c5e55eba217e16fc8f5966a51a7bc85aef84a4a.html.gz",
+    "blob": "44667efcfa329af46f11202a2271107295cb5f9492e2baf595a8ee893133fb60.html.gz",
     "content_type": "text/html",
-    "etag": "\"e11eb3edcea716ab\"",
+    "etag": "\"44667efcfa329af4\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-050_50/index.html": {
-    "blob": "dc4e08b74babbf07b35d41ce28d27ce3fac3e72692c939a7efb848d84f40a8ce.html.gz",
+    "blob": "379d490cba0d4bf19f911c5275eedeec1a90ea17be875172068314b44a3284c0.html.gz",
     "content_type": "text/html",
-    "etag": "\"dc4e08b74babbf07\"",
+    "etag": "\"379d490cba0d4bf1\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-051_51/index.html": {
-    "blob": "a995038f8eaae4946bd4ff8f0b48aa791a74ebef3ac29ea0be7ccd1c84f671b8.html.gz",
+    "blob": "91dbba61c785edfd22b6b0068328e5c35b81011a8c4f24900ae88c257c8bd48d.html.gz",
     "content_type": "text/html",
-    "etag": "\"a995038f8eaae494\"",
+    "etag": "\"91dbba61c785edfd\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-052_52/index.html": {
-    "blob": "d4a77c9fb99b3cda5d24e37808476ee5006345221ae4e55d8809d246916617dc.html.gz",
+    "blob": "93aee87caed939b2b8ffb19eb8478bcadcecd17d2008cfd54b0e975edd44b1bb.html.gz",
     "content_type": "text/html",
-    "etag": "\"d4a77c9fb99b3cda\"",
+    "etag": "\"93aee87caed939b2\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-053_53/index.html": {
-    "blob": "0657e18de5eb4cecf0419f59299cb226d4ecc1d338f28b3f643a54ce6df51c81.html.gz",
+    "blob": "073aa9217ad9301b38abc51e641dfd26f7919f89bcfe9a25328ea333f295144f.html.gz",
     "content_type": "text/html",
-    "etag": "\"0657e18de5eb4cec\"",
+    "etag": "\"073aa9217ad9301b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-054_54/index.html": {
-    "blob": "43b55fdc780a80d5a1d962f53696099a0b98d97452d70993c06a103d6cd822e5.html.gz",
+    "blob": "04e90a6bd900b406f337a11bc08114a0e3db1b9f07cb752208a52bc9e23867cc.html.gz",
     "content_type": "text/html",
-    "etag": "\"43b55fdc780a80d5\"",
+    "etag": "\"04e90a6bd900b406\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-055_55/index.html": {
-    "blob": "4e4b227c45b5442b54d6390b27a4b7002e6f93a27e231b57d58f37587754d8eb.html.gz",
+    "blob": "93051af1522c8def95d6312442ffeb517297645b34ac4b3825e39e79fd017ea3.html.gz",
     "content_type": "text/html",
-    "etag": "\"4e4b227c45b5442b\"",
+    "etag": "\"93051af1522c8def\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-056_56/index.html": {
-    "blob": "61f2772b5bc5b2c9a7dcc75ac18d3a6d0da0baae406649c5d932f5da3933f292.html.gz",
+    "blob": "c42d74beefd7c6b69004e4d3e2bfe946926d380846585b5d3d9899143eb68611.html.gz",
     "content_type": "text/html",
-    "etag": "\"61f2772b5bc5b2c9\"",
+    "etag": "\"c42d74beefd7c6b6\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-057_57/index.html": {
-    "blob": "6554f4bffa53de2f930aa8eda50a644a73266fbf6cb15a11387b7b13d95a45a6.html.gz",
+    "blob": "ce86a36c4e77ba43f9e5e4592346105e4d6ff5ee5f85bbc6e820b47c6405e16b.html.gz",
     "content_type": "text/html",
-    "etag": "\"6554f4bffa53de2f\"",
+    "etag": "\"ce86a36c4e77ba43\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-058_58/index.html": {
-    "blob": "7237056ae4246dd0437f1d7a9cf8a1e75ac6de847e772f5c24509dde8166835b.html.gz",
+    "blob": "733d07e7a201cf7dce2c26181c8fa1d68fbfe17e08b475181b1cc3f62331d582.html.gz",
     "content_type": "text/html",
-    "etag": "\"7237056ae4246dd0\"",
+    "etag": "\"733d07e7a201cf7d\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-059_59/index.html": {
-    "blob": "e61cd063571da2a6914b72c5d7b67069b41965b85991ba096dd37743bced4dcc.html.gz",
+    "blob": "a5c8184b2254d9b22e1ef710d4cdd03d0dfc906e72fafd64a1e964bb0b28dbe4.html.gz",
     "content_type": "text/html",
-    "etag": "\"e61cd063571da2a6\"",
+    "etag": "\"a5c8184b2254d9b2\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-060_60/index.html": {
-    "blob": "0b36d5a099732682d8c5c8e9d2569cf17be869026b7f3bcb70b9acf1e6e50aa9.html.gz",
+    "blob": "844d425d0c2051876c0daa56e20e96b4e14676c76a5b9abf8c9525dbf0946a2d.html.gz",
     "content_type": "text/html",
-    "etag": "\"0b36d5a099732682\"",
+    "etag": "\"844d425d0c205187\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-061_61/index.html": {
-    "blob": "b2bf827f45857361069562ccce81070c09c2d7370be367422625ef84bb6a0fd3.html.gz",
+    "blob": "997ed411654c1fda197713634d713a8c85a0fcd560226538d90140e3debde854.html.gz",
     "content_type": "text/html",
-    "etag": "\"b2bf827f45857361\"",
+    "etag": "\"997ed411654c1fda\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-062_62/index.html": {
-    "blob": "10b8431a83b1b5df032a9062e73b533740c5c21fb7126a20a662472687734140.html.gz",
+    "blob": "60d58c3d320afcfa19b70ce78dd79bea2cecb57b13b549ce5b38f58b465da0f9.html.gz",
     "content_type": "text/html",
-    "etag": "\"10b8431a83b1b5df\"",
+    "etag": "\"60d58c3d320afcfa\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-063_63/index.html": {
-    "blob": "42bd2b3e56bb2f288afff1a3e60901a11a1950d292e416e2ff0880e315a51ec6.html.gz",
+    "blob": "bd25d9ee3b7c29f723921471eaf29b8466595f242c171187d8286e3ba9627e74.html.gz",
     "content_type": "text/html",
-    "etag": "\"42bd2b3e56bb2f28\"",
+    "etag": "\"bd25d9ee3b7c29f7\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-064_64/index.html": {
-    "blob": "387ccbdf5eb3cad80cbc352885d4dd22f0e9e0f40f236d5a9f15dbf9818077a5.html.gz",
+    "blob": "2d89dda889f2ec89c4ccaa0ed2a9757cdfbc29dbeb61b8d0c32a063638b9f4f1.html.gz",
     "content_type": "text/html",
-    "etag": "\"387ccbdf5eb3cad8\"",
+    "etag": "\"2d89dda889f2ec89\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-065_65/index.html": {
-    "blob": "ddf4fe1fed581154c3e66fa159cdbbfcfbe4fb9a88c2bbd0e4d89827c4984a0f.html.gz",
+    "blob": "5c9b302d228d4c5c6080d0a128789240ae83ce007233c49adedc28da2fe03dc8.html.gz",
     "content_type": "text/html",
-    "etag": "\"ddf4fe1fed581154\"",
+    "etag": "\"5c9b302d228d4c5c\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-066_66/index.html": {
-    "blob": "019ff2fa0fede864fb4fc77b77621dbd94b03ddc11277d41e07aa11507f6a288.html.gz",
+    "blob": "861dedfe4b2241751ee78faf72f5d6e10ec1ac9c1176838b4e81365d4163f1f6.html.gz",
     "content_type": "text/html",
-    "etag": "\"019ff2fa0fede864\"",
+    "etag": "\"861dedfe4b224175\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-067_67/index.html": {
-    "blob": "5cb106d72728b274f1f0ddcfa4dc6b4d6af71d769c5f197b514a80270ed56cc4.html.gz",
+    "blob": "d851eced53678546617d0c0c780ac57091be9669a3ad0fdcb7b8161bd42f8473.html.gz",
     "content_type": "text/html",
-    "etag": "\"5cb106d72728b274\"",
+    "etag": "\"d851eced53678546\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-068_68/index.html": {
-    "blob": "f840c9d113f630dc6205b8fddb3b030a6d1c59c65a27a8f95f0cb347022e8399.html.gz",
+    "blob": "0534886296ecf34d50d9acc2184b2fbf33b18f22f1ed2a23d9fa4581123e3860.html.gz",
     "content_type": "text/html",
-    "etag": "\"f840c9d113f630dc\"",
+    "etag": "\"0534886296ecf34d\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-069_69/index.html": {
-    "blob": "4463ce3f8b813340f36f2ad63f219449cb44340b1512be4ed97f52ec52eaffb7.html.gz",
+    "blob": "5a7199136666ed41956dd9591775c049f62d94d298cb6163854eefc6d5365130.html.gz",
     "content_type": "text/html",
-    "etag": "\"4463ce3f8b813340\"",
+    "etag": "\"5a7199136666ed41\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-070_70/index.html": {
-    "blob": "604faefce4f20d60003018353718b81cd4b0df8cdeb3247f81d11862867b1132.html.gz",
+    "blob": "0345e8e6c35b83d0e86e56c0a03d43fd915f7341bfae24935c7399c81a0208a6.html.gz",
     "content_type": "text/html",
-    "etag": "\"604faefce4f20d60\"",
+    "etag": "\"0345e8e6c35b83d0\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-071_71/index.html": {
-    "blob": "0c4950ea27753fd59859d40fc723b3d532c601ed1a29c70d731274403dabc184.html.gz",
+    "blob": "327d649113daaf6acc05df2bdb5a77cec2b82faee921e8f9b3e96504582e59b5.html.gz",
     "content_type": "text/html",
-    "etag": "\"0c4950ea27753fd5\"",
+    "etag": "\"327d649113daaf6a\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-072_72/index.html": {
-    "blob": "de55a81a4268b71861486d5806d6918abd1c2d33740f2852a41abdddaebd751e.html.gz",
+    "blob": "5819bcbc0d609963bfcb569eac643fb3787b35657ea7540879cf4c13409f0273.html.gz",
     "content_type": "text/html",
-    "etag": "\"de55a81a4268b718\"",
+    "etag": "\"5819bcbc0d609963\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-073_73/index.html": {
-    "blob": "55e5816477837ea0ce477f13b48423950802622029fab47d48e505b80e7f2973.html.gz",
+    "blob": "e401776a7f7ba0b48fb06243793ed09fc02ab66427e9e04259212d103f791b3f.html.gz",
     "content_type": "text/html",
-    "etag": "\"55e5816477837ea0\"",
+    "etag": "\"e401776a7f7ba0b4\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-074_74/index.html": {
-    "blob": "3bce1d11da4429a62a789ec58fd18b6f62ae748e6a3596b5020c2157adbbe734.html.gz",
+    "blob": "c59522f59fce6791701b86a7878f479d80f062abd111ccdc6522d6f608cf943b.html.gz",
     "content_type": "text/html",
-    "etag": "\"3bce1d11da4429a6\"",
+    "etag": "\"c59522f59fce6791\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-075_75/index.html": {
-    "blob": "14f8f6c0f110c60831b3877e71ec3580b4e2f38c4fac38e56cc1b832bbbab2aa.html.gz",
+    "blob": "dbff06623c74a4593e915d887991e03876b4b4b3c1c9fabf0bbd20ccf6a5702a.html.gz",
     "content_type": "text/html",
-    "etag": "\"14f8f6c0f110c608\"",
+    "etag": "\"dbff06623c74a459\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-076_76/index.html": {
-    "blob": "aedf0bce169d7578b365281bc8628f922d8f25f8dd7fafa649a7337b7169e918.html.gz",
+    "blob": "e91e1ec6903271c067b0f336964b80edb32ce9909f083b4f4906df4af116e141.html.gz",
     "content_type": "text/html",
-    "etag": "\"aedf0bce169d7578\"",
+    "etag": "\"e91e1ec6903271c0\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-077_77/index.html": {
-    "blob": "d13d90917733a6af60854869b5533b410b3a17ba05d93ec460655f6aae227e86.html.gz",
+    "blob": "4f5865b212e543c21b8b1460ebd7266242877436ff071f008e0bc0a4bb97c356.html.gz",
     "content_type": "text/html",
-    "etag": "\"d13d90917733a6af\"",
+    "etag": "\"4f5865b212e543c2\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-078_78/index.html": {
-    "blob": "ceee377f636eb0b1431af5be5b721b74b5998eb3abb182392315595d5dc8bec2.html.gz",
+    "blob": "f68324ce9209564aa472aafff53ae2cd7c732c412d02845741f9876b6f8bfe65.html.gz",
     "content_type": "text/html",
-    "etag": "\"ceee377f636eb0b1\"",
+    "etag": "\"f68324ce9209564a\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-079_79/index.html": {
-    "blob": "2ec58ff2827d102ae5a1f0df552501a7c0c5a9a25bcc39585787be04840bfebb.html.gz",
+    "blob": "712a3539785551a810227f5fb9fe9a9d2a1c5a353300bccb9fbfe8b18a5442f4.html.gz",
     "content_type": "text/html",
-    "etag": "\"2ec58ff2827d102a\"",
+    "etag": "\"712a3539785551a8\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-080_80/index.html": {
-    "blob": "82787ade3f9d1495f888837d3b0ca18ee70873237c54cb03637950a80ccaca88.html.gz",
+    "blob": "ab6d451c4bd75a859386b712414e7e9d91b574087135fc195a0251f41d88dbd8.html.gz",
     "content_type": "text/html",
-    "etag": "\"82787ade3f9d1495\"",
+    "etag": "\"ab6d451c4bd75a85\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-081_81/index.html": {
-    "blob": "66ff20535f30929a945ef7936a58c085820ad28f722e2cbca24b36477bd6e6ca.html.gz",
+    "blob": "570eccf4958954c324801158a484b8885e8207f21b24ddc27789f42b6654ff4d.html.gz",
     "content_type": "text/html",
-    "etag": "\"66ff20535f30929a\"",
+    "etag": "\"570eccf4958954c3\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-082_82/index.html": {
-    "blob": "47403a9bf16317829eb4e0ecf538bfefda8e63758581474afe737c15089dac6b.html.gz",
+    "blob": "001770ec92b82f76a359823bacce429a3c964d042d2736f07e010d50c4b135a1.html.gz",
     "content_type": "text/html",
-    "etag": "\"47403a9bf1631782\"",
+    "etag": "\"001770ec92b82f76\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-083_83/index.html": {
-    "blob": "fc781881a0c736d2f78f9a039459daee959dc26bcd03e87eed6b966111dbb359.html.gz",
+    "blob": "dc996fb7f3fba3bbf26d36808d478014c561a043558adbbb9abd370b7b63e564.html.gz",
     "content_type": "text/html",
-    "etag": "\"fc781881a0c736d2\"",
+    "etag": "\"dc996fb7f3fba3bb\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-084_84/index.html": {
-    "blob": "3ecd31c6be29356c16b5b9fe5a3e38caf7204db42e71b55950767a66a60a0248.html.gz",
+    "blob": "72b3cd075d429e2f16556046cffe5db30391fe143e631420b9a8dae7b10b19ab.html.gz",
     "content_type": "text/html",
-    "etag": "\"3ecd31c6be29356c\"",
+    "etag": "\"72b3cd075d429e2f\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-085_85/index.html": {
-    "blob": "af898d3cfddcf757670fa3beba06dbe691b8715ec017eb0de2d1ce766d3f1053.html.gz",
+    "blob": "674b240440bf3d8d7c141e4b7b46aff66ffe54cc46b7f446b34b35e2df8f69fe.html.gz",
     "content_type": "text/html",
-    "etag": "\"af898d3cfddcf757\"",
+    "etag": "\"674b240440bf3d8d\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-086_86/index.html": {
-    "blob": "be20314569b5999a54ddda922412d138a70597823aadc59f7883e618eb5918f1.html.gz",
+    "blob": "8904a46048a2e877d8f7661b9e7ad00b1d9d9cc6e60fc306ce3b375cdf9c5e23.html.gz",
     "content_type": "text/html",
-    "etag": "\"be20314569b5999a\"",
+    "etag": "\"8904a46048a2e877\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-087_87/index.html": {
-    "blob": "f11f30598c8480cc0e8802ac6a6ec074aba186ee4cc265f1ca2cdbf1cad92bc1.html.gz",
+    "blob": "34bfcea0fe7647bdf251c7d3247792c539975fbf26b0dfca352119ff10553637.html.gz",
     "content_type": "text/html",
-    "etag": "\"f11f30598c8480cc\"",
+    "etag": "\"34bfcea0fe7647bd\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-088_88/index.html": {
-    "blob": "69518f6f4cc059fd174cb6ed398c9dbf4e8d48f5ea47a6c7be96c4e005862575.html.gz",
+    "blob": "61eb5ae9eb4a953c1340d6c011c94c63082f1ab408f5e3ad931bceac73dcd676.html.gz",
     "content_type": "text/html",
-    "etag": "\"69518f6f4cc059fd\"",
+    "etag": "\"61eb5ae9eb4a953c\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-089_89/index.html": {
-    "blob": "1b7613401ca2d420ffc9716dd0e5897f6bcd891c6c6f14910d4df5078ab5cccf.html.gz",
+    "blob": "92afc1361ebcc6a0e4eda2af4aa8e09ffad3a01f68ebc151f09cbe6639ad8256.html.gz",
     "content_type": "text/html",
-    "etag": "\"1b7613401ca2d420\"",
+    "etag": "\"92afc1361ebcc6a0\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-090_90/index.html": {
-    "blob": "343aec4ea3861e4b8b5866e03fa1153c877bfd85110ee4f8b9b41e42c60688ff.html.gz",
+    "blob": "75b9712cae3c92d622a87613d8caebeec1b209aa35c7cca97f55d192ba336a3e.html.gz",
     "content_type": "text/html",
-    "etag": "\"343aec4ea3861e4b\"",
+    "etag": "\"75b9712cae3c92d6\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-091_91/index.html": {
-    "blob": "06abf52f78e0f96783194f9063b4b57fd7941a971b452ec502e08b0a05376951.html.gz",
+    "blob": "d0b36e54035c2714c953dfde23adb50fc3d5743c1cdeb41bbf2426a8c8efbf1f.html.gz",
     "content_type": "text/html",
-    "etag": "\"06abf52f78e0f967\"",
+    "etag": "\"d0b36e54035c2714\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-092_92/index.html": {
-    "blob": "f8c561a32defcaff4575ce873015a1af79c7336e771fa346416c8ac0e318bb3a.html.gz",
+    "blob": "79e2e7918ce249c3d407d5653169d614309be04e21df726062b0fb498d7b7189.html.gz",
     "content_type": "text/html",
-    "etag": "\"f8c561a32defcaff\"",
+    "etag": "\"79e2e7918ce249c3\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-093_93/index.html": {
-    "blob": "f3d3bd6885fcbde078b83d6a27d8ee010bf38af935f50daaba14ca75877ae24c.html.gz",
+    "blob": "8b619b73c172675d3c15b815d3e13792d2447e03410c4f17de38f1b98a72c4a0.html.gz",
     "content_type": "text/html",
-    "etag": "\"f3d3bd6885fcbde0\"",
+    "etag": "\"8b619b73c172675d\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-094_94/index.html": {
-    "blob": "b1ddf5cdde76cb4a8d31ca68a0c1740992b69d495615a226ff775926794e4f95.html.gz",
+    "blob": "9985acc326ee43d19f629a878712363d070acbcdb6a0c321cee802206c86dbc4.html.gz",
     "content_type": "text/html",
-    "etag": "\"b1ddf5cdde76cb4a\"",
+    "etag": "\"9985acc326ee43d1\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-095_95/index.html": {
-    "blob": "c8c804b5c4cebcf7c4b1a31587dada54084cc69ac18dac3c4298737c2dcc7cfd.html.gz",
+    "blob": "da5725028b7ae9b6df9e1cd7b2b61e7777dc284de991ff8afc3955264148a23b.html.gz",
     "content_type": "text/html",
-    "etag": "\"c8c804b5c4cebcf7\"",
+    "etag": "\"da5725028b7ae9b6\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-096_96/index.html": {
-    "blob": "7418c62978abd2f3e1200a5bea6c95ce39b46993e738c65768a639d13a842613.html.gz",
+    "blob": "afa21707d28e6354337d0facc48ac488049c9654f1c1e350900b82df6b00ee45.html.gz",
     "content_type": "text/html",
-    "etag": "\"7418c62978abd2f3\"",
+    "etag": "\"afa21707d28e6354\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-097_97/index.html": {
-    "blob": "d79ff4aafbc3b2c8405562f362c9ef608bd392354f1c15bcb32fa2d20aeb6201.html.gz",
+    "blob": "e649911be395cc26a67270e389035aed325a15e14bc0af861a69ff82040cbd19.html.gz",
     "content_type": "text/html",
-    "etag": "\"d79ff4aafbc3b2c8\"",
+    "etag": "\"e649911be395cc26\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-098_98/index.html": {
-    "blob": "75560fb31601a9dd814457f63d073f7d5fe00a9fa0ddc7bc5de7f8a970d38e06.html.gz",
+    "blob": "915cbd237aa0e98a8a58a99104aa0d768c00bb2de20978bd949f1f3f5cc59c0a.html.gz",
     "content_type": "text/html",
-    "etag": "\"75560fb31601a9dd\"",
+    "etag": "\"915cbd237aa0e98a\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-099_99/index.html": {
-    "blob": "2200f611f0ac1d88c0c54f197eb1f6798659c5c30da4d1384aa69bde32d54223.html.gz",
+    "blob": "c606b8842381812ccde05fa2eb5256208c239a17c67e84a574c74fcfc7e39b89.html.gz",
     "content_type": "text/html",
-    "etag": "\"2200f611f0ac1d88\"",
+    "etag": "\"c606b8842381812c\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-100_100/index.html": {
-    "blob": "efc02993f2236744ecbb43f65ea19f8aa5f94fd805e1cba046cc7de9514e5274.html.gz",
+    "blob": "f8a873661deefe6f0745bebc2e926dfbea2cb0dfbe38b1eda80620facbe08e4f.html.gz",
     "content_type": "text/html",
-    "etag": "\"efc02993f2236744\"",
+    "etag": "\"f8a873661deefe6f\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-101_101/index.html": {
-    "blob": "acb25f30859ce039728687017010343a44f8473109df7e361f7a8a95c3ef8af8.html.gz",
+    "blob": "def69420117fffa8d22777b2b2a57ed24716cb6973091662daf7b4b43caef92a.html.gz",
     "content_type": "text/html",
-    "etag": "\"acb25f30859ce039\"",
+    "etag": "\"def69420117fffa8\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-102_102/index.html": {
-    "blob": "8084f1e88a939bfac2e05a5135051c920211d6f17697bd8e446c50c42585d920.html.gz",
+    "blob": "8154797ae8ae579cab878866475542b2645d6c83408a86675a526519f03abd79.html.gz",
     "content_type": "text/html",
-    "etag": "\"8084f1e88a939bfa\"",
+    "etag": "\"8154797ae8ae579c\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-103_103/index.html": {
-    "blob": "7ab7385e4dfb7dc720c162db917325d6241c98cb5b786740266db836b8491564.html.gz",
+    "blob": "d27bb852d036422dbd6d37f9d946ab25f67cfb6d8493afdb1796877293518606.html.gz",
     "content_type": "text/html",
-    "etag": "\"7ab7385e4dfb7dc7\"",
+    "etag": "\"d27bb852d036422d\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-104_104/index.html": {
-    "blob": "42862d5876bc0e6badc986d53c0e2f3d1a65dac24e5360db0bc811e1cee20443.html.gz",
+    "blob": "4e9cd7c29ef0858f26b8cb501aef66f4ef89bedd91201271228f02a76f234f4e.html.gz",
     "content_type": "text/html",
-    "etag": "\"42862d5876bc0e6b\"",
+    "etag": "\"4e9cd7c29ef0858f\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-105_105/index.html": {
-    "blob": "33ec0dcfcd0022d989012f54b86db5f042f198b8e78d3586372e51f4926b156f.html.gz",
+    "blob": "97661df3300cb2ce2af6caffe16948fb3fedc9e5dc1f9506975e0f96b1a7bf4f.html.gz",
     "content_type": "text/html",
-    "etag": "\"33ec0dcfcd0022d9\"",
+    "etag": "\"97661df3300cb2ce\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-106_106/index.html": {
-    "blob": "7aff4b7fdad11359a1e3c48d6ab85a7e55c1c5b8b0183440b0fd0b5e256291b5.html.gz",
+    "blob": "ab15bf3c43d967fb48444afc955b3304250e2642581628ff9bbd6d07c39499a0.html.gz",
     "content_type": "text/html",
-    "etag": "\"7aff4b7fdad11359\"",
+    "etag": "\"ab15bf3c43d967fb\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-107_107/index.html": {
-    "blob": "beef74e96902748606e667c1800bc849a4a42fcc3eb7e24a50acbb18289ee28e.html.gz",
+    "blob": "c893eb78cdea214afd2d592c367930548e0d59572931d8edfde9dce71bfe04a6.html.gz",
     "content_type": "text/html",
-    "etag": "\"beef74e969027486\"",
+    "etag": "\"c893eb78cdea214a\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-108_108/index.html": {
-    "blob": "adc974644a5d2340fd55743990d785291aaa8fe7191a32f4057083b1db97317c.html.gz",
+    "blob": "fc7cd30bc8048803afa1e2158194c07c8ae4ab1afb198fdfc965d4d269228d56.html.gz",
     "content_type": "text/html",
-    "etag": "\"adc974644a5d2340\"",
+    "etag": "\"fc7cd30bc8048803\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-109_109/index.html": {
-    "blob": "3e9b5c21531ad76dac60b94739de23bd39691fb773519915e68e53873fbdbe14.html.gz",
+    "blob": "a086a06c446fddb746b8444a53ca428f445a90f88644c8ea56cd54a555fc6d28.html.gz",
     "content_type": "text/html",
-    "etag": "\"3e9b5c21531ad76d\"",
+    "etag": "\"a086a06c446fddb7\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-110_110/index.html": {
-    "blob": "725983b8dc492b2a343baf05275f84d664c8a7ce51568c1061064ff1a9de9990.html.gz",
+    "blob": "95eaedf7dd3da383e30905b452a9c6cf92a30293fea9abac1b3b6183df4412e7.html.gz",
     "content_type": "text/html",
-    "etag": "\"725983b8dc492b2a\"",
+    "etag": "\"95eaedf7dd3da383\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-111_111/index.html": {
-    "blob": "08cd14be4db02eed0342ad7e064372801a0870537c1730f1f475edd504bc77d7.html.gz",
+    "blob": "36ecc0eaa7c7583942de362e3f73e580f205d3ffbcc9c251b3e835d9e19af20d.html.gz",
     "content_type": "text/html",
-    "etag": "\"08cd14be4db02eed\"",
+    "etag": "\"36ecc0eaa7c75839\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-112_112/index.html": {
-    "blob": "cf8eddd70939ebd7f97292efee5d6d64bad171ffe4fb1aaef13fa6cdae609096.html.gz",
+    "blob": "8c696d62735c2fac610e2b4710258dc87a92c07c13de718c96b54438fbd3194e.html.gz",
     "content_type": "text/html",
-    "etag": "\"cf8eddd70939ebd7\"",
+    "etag": "\"8c696d62735c2fac\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-113_113/index.html": {
-    "blob": "05f33f3e994dfdce2e8fd427984e1bd8833a2713d1e986f1dab61e2482c294f4.html.gz",
+    "blob": "4e4f3d80f3e54d87e1ebdd46cb708b92121a0ecc5a5c222428315bac9e89da86.html.gz",
     "content_type": "text/html",
-    "etag": "\"05f33f3e994dfdce\"",
+    "etag": "\"4e4f3d80f3e54d87\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-114_114/index.html": {
-    "blob": "c1a00f2bd2fa71278184d7dd66f9e5ca3ed1730edb0422d79839fd08e5314150.html.gz",
+    "blob": "0baae9e0c89442e5dd094fa09f3066898550be050c3d9e37df84731bf7aa7a76.html.gz",
     "content_type": "text/html",
-    "etag": "\"c1a00f2bd2fa7127\"",
+    "etag": "\"0baae9e0c89442e5\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-115_115/index.html": {
-    "blob": "14200bcaa42dee5b199c0314a6756642f8805bed9b31a9ea0c2f3e4850b5368c.html.gz",
+    "blob": "0eaa24701aa42416fdc412ac455f2efae87dd8d48f4f266df89a9cf1261f9d3c.html.gz",
     "content_type": "text/html",
-    "etag": "\"14200bcaa42dee5b\"",
+    "etag": "\"0eaa24701aa42416\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-116_116/index.html": {
-    "blob": "e8f9f76aa4da98b55c9fbe60679581b4d981d139c42877d6d89c61539ae9b4e2.html.gz",
+    "blob": "32362629c51386c61037884a0f4ec31462d4c22354c7c0f24c2d4494d9142ee4.html.gz",
     "content_type": "text/html",
-    "etag": "\"e8f9f76aa4da98b5\"",
+    "etag": "\"32362629c51386c6\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-117_117/index.html": {
-    "blob": "e41e4ce10d8112795d595105aa5886f4b8951563704e770c4550bdc7516a17bc.html.gz",
+    "blob": "89f836f46472774d0d5f89cafbd9ccc59cc0bc16e1748576f9ba4ac603b8cac0.html.gz",
     "content_type": "text/html",
-    "etag": "\"e41e4ce10d811279\"",
+    "etag": "\"89f836f46472774d\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-118_118/index.html": {
-    "blob": "0eb5f82d752008f6f32c2ecefa9d9f1acad616f7a1c03e0411ed2c149ac7b346.html.gz",
+    "blob": "eaf3d76b0024b254a493275f7f4a4dff85420b0cd5d7d1fcc39f1c22ae744833.html.gz",
     "content_type": "text/html",
-    "etag": "\"0eb5f82d752008f6\"",
+    "etag": "\"eaf3d76b0024b254\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-119_119/index.html": {
-    "blob": "9d0b01d2d798bd767b812b7bc4e66c272151f884b9c1819d0d55676ec0b95108.html.gz",
+    "blob": "0f4f635b99b2edcf44ed834bac5db6d7dbd0e05e70feb7b00e4ac3ee883d9d36.html.gz",
     "content_type": "text/html",
-    "etag": "\"9d0b01d2d798bd76\"",
+    "etag": "\"0f4f635b99b2edcf\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-120_120/index.html": {
-    "blob": "1b717e7b1587346da44496bb2206f06fb8b1bb824b90a401b501b10b54c1447c.html.gz",
+    "blob": "6687c5e05a92c7bac06900f328e7aac0445eb2dcc6209f29848ade5710dbfa82.html.gz",
     "content_type": "text/html",
-    "etag": "\"1b717e7b1587346d\"",
+    "etag": "\"6687c5e05a92c7ba\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-121_121/index.html": {
-    "blob": "cf94c1d0253a7b195de1f1fceb6e4598041c4d5eb9ea1192f7924467e9897430.html.gz",
+    "blob": "488f64d78d467e8920506804123561b031e4c1430c293e7af061250595eebb98.html.gz",
     "content_type": "text/html",
-    "etag": "\"cf94c1d0253a7b19\"",
+    "etag": "\"488f64d78d467e89\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-122_122/index.html": {
-    "blob": "2c0eeda2e52fc4e239d27be0ad37db08637de9d215168bb2c72b5d009e302dc0.html.gz",
+    "blob": "d197fddb732bbf15055581ed34a43db938d6f09715ee55e91c8a508a814ffc41.html.gz",
     "content_type": "text/html",
-    "etag": "\"2c0eeda2e52fc4e2\"",
+    "etag": "\"d197fddb732bbf15\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-123_123/index.html": {
-    "blob": "9f181e11cc1dd3b1e356c63dbeefd0dcf4e79afd485ed45abfdbdd5eba014751.html.gz",
+    "blob": "2402409e82a44aa66963d3a4e9b8c94c804a4aa2d9070efb8ea70a19c1e199d3.html.gz",
     "content_type": "text/html",
-    "etag": "\"9f181e11cc1dd3b1\"",
+    "etag": "\"2402409e82a44aa6\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-124_124/index.html": {
-    "blob": "6e74081527d0b2f6e1ea4ccb4efbf79469aff77287a9eb0fc9ece6b23ec9051d.html.gz",
+    "blob": "cb583ffed9c17e1f1fef54416354f7fe939d1049eb7231f755597f5f761796ad.html.gz",
     "content_type": "text/html",
-    "etag": "\"6e74081527d0b2f6\"",
+    "etag": "\"cb583ffed9c17e1f\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-125_125/index.html": {
-    "blob": "5def4e6f66be4ad7213295a881bf56971bfcb1b22bf0755d256aa328244a8717.html.gz",
+    "blob": "ef5f2880eda861be7490adf0dd16bfb276540fc93db29df8621f179e3f3d01c6.html.gz",
     "content_type": "text/html",
-    "etag": "\"5def4e6f66be4ad7\"",
+    "etag": "\"ef5f2880eda861be\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-126_126/index.html": {
-    "blob": "96e3cfbd3aa214bb021e7c9c3ad201bb790a1302813f9da4b1479443d5d9f9d5.html.gz",
+    "blob": "19edae2d0afb7ece0c9cf30cd434a9c8a37cad475b1737990fa685f8ea9cdd27.html.gz",
     "content_type": "text/html",
-    "etag": "\"96e3cfbd3aa214bb\"",
+    "etag": "\"19edae2d0afb7ece\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-127_127/index.html": {
-    "blob": "65d2bfb370b76e2d96a2cf211a9127c3a0492a33a962a80d0b41811eb96fa247.html.gz",
+    "blob": "b74c139bbec7ff84cbe8d3ef6a3b94de685442711b00911c322276b595311e62.html.gz",
     "content_type": "text/html",
-    "etag": "\"65d2bfb370b76e2d\"",
+    "etag": "\"b74c139bbec7ff84\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-128_128/index.html": {
-    "blob": "1de14045f029f023c61181dffb007c4551bd8491665ab6ac686e49d52353259f.html.gz",
+    "blob": "dab9b87dc15e25471f20869979fed27efcfee23448ad6bcc0a688960ae240d62.html.gz",
     "content_type": "text/html",
-    "etag": "\"1de14045f029f023\"",
+    "etag": "\"dab9b87dc15e2547\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-129_129/index.html": {
-    "blob": "d68b6168d520621e92907a1da5e70f4c0f3b54abde897c4683e6167df99a223a.html.gz",
+    "blob": "427679affef9866829654f070302f768c24e131f2893b633f422ec48ae6cbaeb.html.gz",
     "content_type": "text/html",
-    "etag": "\"d68b6168d520621e\"",
+    "etag": "\"427679affef98668\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-130_130/index.html": {
-    "blob": "f0da58c738d4883d68eb3404b23dbafc4e7464cad2da33d28e90652c818d4e16.html.gz",
+    "blob": "8407bb632a40e35d52fb3434328f14764ed53418fee6d7674394a00e4126330e.html.gz",
     "content_type": "text/html",
-    "etag": "\"f0da58c738d4883d\"",
+    "etag": "\"8407bb632a40e35d\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-131_131/index.html": {
-    "blob": "4efb02deb07953e1375239e1fcf6942181f8030998612599d3305c54a003e85b.html.gz",
+    "blob": "104891cd56d34a56c5c02a9b615a9c4d610230c917bda5c631c12bab2e61a0a0.html.gz",
     "content_type": "text/html",
-    "etag": "\"4efb02deb07953e1\"",
+    "etag": "\"104891cd56d34a56\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-132_132/index.html": {
-    "blob": "b874476903efde8979e20c8e355df7afdd732435bfcc7e396a41449b3283d357.html.gz",
+    "blob": "dab78b4fd27e39491da24fc6498d4f68cc7222a8772b3ccbde2c9b15198326a5.html.gz",
     "content_type": "text/html",
-    "etag": "\"b874476903efde89\"",
+    "etag": "\"dab78b4fd27e3949\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-133_133/index.html": {
-    "blob": "f1848c8116484cafb9aa0b13ce9518704ac9e8d6f0538e801defe4fbf4985008.html.gz",
+    "blob": "7ddc931ba6b81efb8f96168371eccf0ddc5617ad5a76337c461d48e4c3448684.html.gz",
     "content_type": "text/html",
-    "etag": "\"f1848c8116484caf\"",
+    "etag": "\"7ddc931ba6b81efb\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-134_134/index.html": {
-    "blob": "ec03f1567da7cafbab7483e113df7a28cc89309e72875199ec54096db72a199b.html.gz",
+    "blob": "961a22429f0ab223a170cb555b5fc65cd359baffd1058408ca476b4560abee62.html.gz",
     "content_type": "text/html",
-    "etag": "\"ec03f1567da7cafb\"",
+    "etag": "\"961a22429f0ab223\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-135_135/index.html": {
-    "blob": "7010c55b9d7a5a4b25528bfe0916f3e995096a8f3f94a2190ef7532825c6e0e9.html.gz",
+    "blob": "7a82766ac998203d3b07f33ff58b5068ad12bdacc250a4856e11ce3c0fa1d06b.html.gz",
     "content_type": "text/html",
-    "etag": "\"7010c55b9d7a5a4b\"",
+    "etag": "\"7a82766ac998203d\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-136_136/index.html": {
-    "blob": "b6af236e63ef176753affcb3c44968d386624e70df54bd2255f352569f492444.html.gz",
+    "blob": "42f740bc9f5449ee882c47926a735bc865082dae326a1aa7ff8a16ebdbd74a72.html.gz",
     "content_type": "text/html",
-    "etag": "\"b6af236e63ef1767\"",
+    "etag": "\"42f740bc9f5449ee\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-137_137/index.html": {
-    "blob": "049f8cba3bbbbf7e51d948dd9f426caeb96094cdcfafedbdc204d40ba5c0ef8b.html.gz",
+    "blob": "92887097aeb95bc7cee13164f73344652fd58bebdc6d0dda71b5f42116bcd294.html.gz",
     "content_type": "text/html",
-    "etag": "\"049f8cba3bbbbf7e\"",
+    "etag": "\"92887097aeb95bc7\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-138_138/index.html": {
-    "blob": "e153dd876d7e02ef7f2d5bb9ccbe46c5ace8744f250dbcbbda2808061373fa45.html.gz",
+    "blob": "c7d103287607f9fd20b55c9cdb8a3f91aa9eba65d42e5da864b90179f8f0e4c9.html.gz",
     "content_type": "text/html",
-    "etag": "\"e153dd876d7e02ef\"",
+    "etag": "\"c7d103287607f9fd\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-139_139/index.html": {
-    "blob": "d27a1c473bb72ea3ea5966a9db474653300518a6874cc3c76d8277016aa02f39.html.gz",
+    "blob": "4ae3e09bc7741b00134240c288104d94ff119114684ea288160acf92e32d1c7a.html.gz",
     "content_type": "text/html",
-    "etag": "\"d27a1c473bb72ea3\"",
+    "etag": "\"4ae3e09bc7741b00\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-140_140/index.html": {
-    "blob": "45a8484750bfe69b7d291345889598e97f6a6404b9ae253ca7fd1f826593d7cd.html.gz",
+    "blob": "1e3b48023dc9a10b75fbdb44b43d6e1ceafe027b7dbc5048c3550f777a379bb6.html.gz",
     "content_type": "text/html",
-    "etag": "\"45a8484750bfe69b\"",
+    "etag": "\"1e3b48023dc9a10b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-141_141/index.html": {
-    "blob": "343e9a46982a7590c7a0377203078b22d8e6b4bd0b9c07cf60ccf575837b9d31.html.gz",
+    "blob": "f79f1963d769fd9bf4404b2642ba3e043e3bc2496e56462e09a4643e464c2a7d.html.gz",
     "content_type": "text/html",
-    "etag": "\"343e9a46982a7590\"",
+    "etag": "\"f79f1963d769fd9b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-142_142/index.html": {
-    "blob": "1f93bb2904cbe045285104c83a9e83592d15371e26ea4d164fd689d40da351b1.html.gz",
+    "blob": "a7da190fc57954fa586aa65da0c444cc6aa7e6898328420eb39ad458bc2bac1e.html.gz",
     "content_type": "text/html",
-    "etag": "\"1f93bb2904cbe045\"",
+    "etag": "\"a7da190fc57954fa\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-143_143/index.html": {
-    "blob": "9763e5ae02ec785e2c0ef1fac1cef001416de05b9c5532474646a61a6285fbb2.html.gz",
+    "blob": "859b32bd7e9ff06512fd16be6a8794a1e108a556c936c077a82c6727e4d6cda4.html.gz",
     "content_type": "text/html",
-    "etag": "\"9763e5ae02ec785e\"",
+    "etag": "\"859b32bd7e9ff065\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-144_144/index.html": {
-    "blob": "26c1f615708cc4645094c72881b2de86a412054fdfab7ca90bd5763cb36b2613.html.gz",
+    "blob": "611d8b52066f2de16f4afc783814d3d823356539f05a1c170948b535c74d1786.html.gz",
     "content_type": "text/html",
-    "etag": "\"26c1f615708cc464\"",
+    "etag": "\"611d8b52066f2de1\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-145_145/index.html": {
-    "blob": "0755c3bb77891e749e20db2cc695949478a14a045646a1daa3ce42636a618042.html.gz",
+    "blob": "bdd31300ebeada12dc578cc454dc7d9be8bc43274b171a974dbbb6c8219fca9b.html.gz",
     "content_type": "text/html",
-    "etag": "\"0755c3bb77891e74\"",
+    "etag": "\"bdd31300ebeada12\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-146_146/index.html": {
-    "blob": "25625bfefdb983194234e619c836d011d8a387f52733559d384d46415ff03d80.html.gz",
+    "blob": "fe1a2920aeaf9c16e56898e35f1c57032a7dc37d2c283dbac9e05c3812265f7c.html.gz",
     "content_type": "text/html",
-    "etag": "\"25625bfefdb98319\"",
+    "etag": "\"fe1a2920aeaf9c16\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-147_147/index.html": {
-    "blob": "4810025965758916c0fb9c83f43ef50f8d6c53c6d799edd5d857ed1f7edacef0.html.gz",
+    "blob": "a8435411629b1cfd60b642b44dbaae88aa08a2c7094cc104488c0ab18860f3a4.html.gz",
     "content_type": "text/html",
-    "etag": "\"4810025965758916\"",
+    "etag": "\"a8435411629b1cfd\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-148_148/index.html": {
-    "blob": "642b483768d15e0e7593fd8c2bb8befa85f7d4a05506c76e4e6a4695ba8b095b.html.gz",
+    "blob": "ec973587e5ed77c0ae20208e2659b5d20764c26d9a0a6991cee60e08c7b70e88.html.gz",
     "content_type": "text/html",
-    "etag": "\"642b483768d15e0e\"",
+    "etag": "\"ec973587e5ed77c0\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-149_149/index.html": {
-    "blob": "94b8d7fab15e7cec599adca5a669661cfb955073e474d5c07f225e1dbcdc7974.html.gz",
+    "blob": "b9b1092dd3c8c585a8ee32d1b730ab8c8372f9fd920c25dc14115748b2a89c8c.html.gz",
     "content_type": "text/html",
-    "etag": "\"94b8d7fab15e7cec\"",
+    "etag": "\"b9b1092dd3c8c585\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-150_150/index.html": {
-    "blob": "3e0e88c8bfa33c1813c76ccb44178fea941b23acee6ac40fbb3dd1552bd03cef.html.gz",
+    "blob": "8618310bb5ceb66fa7cd99857abed5f80b5151abdb53ed9b714ee9d911be8a3f.html.gz",
     "content_type": "text/html",
-    "etag": "\"3e0e88c8bfa33c18\"",
+    "etag": "\"8618310bb5ceb66f\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-151_151/index.html": {
-    "blob": "402283512a29c09ea98d86814b0e6a7ce839f79ed78134379e5f574005972e75.html.gz",
+    "blob": "62a14c013bb2a91efe3e54fb56d96c3399a0ab7f5aa654f5dd258e920a9aef15.html.gz",
     "content_type": "text/html",
-    "etag": "\"402283512a29c09e\"",
+    "etag": "\"62a14c013bb2a91e\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-152_152/index.html": {
-    "blob": "2dcbc0525a3a59d34fdc3745842ba351201d0eac6af28f6d4fc560858fa2031f.html.gz",
+    "blob": "6ed081a2ee8079ee697c9cd4d589355238bc39ede58cf321d32146f365a74a97.html.gz",
     "content_type": "text/html",
-    "etag": "\"2dcbc0525a3a59d3\"",
+    "etag": "\"6ed081a2ee8079ee\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-153_153/index.html": {
-    "blob": "9e1dac19c92a40fd06cacbb3692a24cf4b94e5413b4c7f6bc1b9ea086426bc2a.html.gz",
+    "blob": "a70758d45c472ff4a97e4ecedf958e1bbc1fdbbd936424b32f0560bdc44de8ac.html.gz",
     "content_type": "text/html",
-    "etag": "\"9e1dac19c92a40fd\"",
+    "etag": "\"a70758d45c472ff4\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-154_154/index.html": {
-    "blob": "7eb0b84d03b131f6e2ebbecd2d64e43b8837d1f4074b65a1ced9ea5db7de9308.html.gz",
+    "blob": "be01a97caef6863601469e48b97cb3237db732b659011749cdc707395d6de8c0.html.gz",
     "content_type": "text/html",
-    "etag": "\"7eb0b84d03b131f6\"",
+    "etag": "\"be01a97caef68636\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-155_155/index.html": {
-    "blob": "14623ba7b6ebc875b51b06c9d71386e9a12b81f730d05598926dc172b14a469b.html.gz",
+    "blob": "a36ad6648246c49ca881eed139f68943c527faaaea249e31bd33e6ec35508042.html.gz",
     "content_type": "text/html",
-    "etag": "\"14623ba7b6ebc875\"",
+    "etag": "\"a36ad6648246c49c\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-156_156/index.html": {
-    "blob": "74765ccad81d85d69062058a90da5667b52dfa2c5e17b56f810022fe3fa9fc1f.html.gz",
+    "blob": "516f2295779c19100f98761cbf8634a67df42ad763d59bf3bbe3f6e12a95d79d.html.gz",
     "content_type": "text/html",
-    "etag": "\"74765ccad81d85d6\"",
+    "etag": "\"516f2295779c1910\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-157_157/index.html": {
-    "blob": "8978b00a4d203c75f6a21ebd4ffecbdfd8cba75a15641d36d57cffd36a8c206c.html.gz",
+    "blob": "c188cce0818032a18ec93b6ff9b68627a48c03ce8f9f4ef7e7cd8c6d725e3646.html.gz",
     "content_type": "text/html",
-    "etag": "\"8978b00a4d203c75\"",
+    "etag": "\"c188cce0818032a1\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-158_158/index.html": {
-    "blob": "d112fc97aeb256aca81fa9697b558945bc0c0cf27b8a8fb4d63fca90c33b126d.html.gz",
+    "blob": "b752e45e8a9b85b224796b350b314ff174e33c40f7676206fdf9575a81201d67.html.gz",
     "content_type": "text/html",
-    "etag": "\"d112fc97aeb256ac\"",
+    "etag": "\"b752e45e8a9b85b2\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-159_159/index.html": {
-    "blob": "ba9714abf5031341d4358d811dd7597e5bd76960fd7fc6530c5278c4c43a0b1b.html.gz",
+    "blob": "3b9584fee11c0bbc816350c5686ec6e10fdf1d4d2e89759838d4ee8737656562.html.gz",
     "content_type": "text/html",
-    "etag": "\"ba9714abf5031341\"",
+    "etag": "\"3b9584fee11c0bbc\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-160_160/index.html": {
-    "blob": "aad5ef4d3f99c5e3ac15380a009b712ec86433102e8e7c954929bae71dcf4bbe.html.gz",
+    "blob": "0d95e6ad63cdeada1b4e2a06eb69c48083847875ab684ec536b60ff0b773a942.html.gz",
     "content_type": "text/html",
-    "etag": "\"aad5ef4d3f99c5e3\"",
+    "etag": "\"0d95e6ad63cdeada\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-161_161/index.html": {
-    "blob": "18ec536e77c48af4cd60b191e31c5e9a5a75a6bd263e495b3d13e73b7a81489e.html.gz",
+    "blob": "5a3e1b53da4dc7778d3934d90844a98af52484e194de1838629b82b5b3cf8bad.html.gz",
     "content_type": "text/html",
-    "etag": "\"18ec536e77c48af4\"",
+    "etag": "\"5a3e1b53da4dc777\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-162_162/index.html": {
-    "blob": "222d2bda0f4dd6533f48359e04a9165c754c28023332a93978c6103a95b6bf47.html.gz",
+    "blob": "a35cb1998ccee6f4a9eb6f3a43605844e0a9b6ee4b67e1289e16ecdd1150c1fe.html.gz",
     "content_type": "text/html",
-    "etag": "\"222d2bda0f4dd653\"",
+    "etag": "\"a35cb1998ccee6f4\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-163_163/index.html": {
-    "blob": "009410d4d3d2436bddfcd4b5730c17bd17ae08a78a49a649e3e9465e0b3e5a0c.html.gz",
+    "blob": "1418c2609adb4ac609587476a1b9e17764e4d435eea9b46a855977a4a01796fd.html.gz",
     "content_type": "text/html",
-    "etag": "\"009410d4d3d2436b\"",
+    "etag": "\"1418c2609adb4ac6\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-164_164/index.html": {
-    "blob": "9acdd89170b47d8ec1ad59b9db9931d61f4a365190c2987e3bcee99307499279.html.gz",
+    "blob": "8b4f43f4e5860ffdcf00c207973e73126f324cd436e3e9a43589e91fbafffec3.html.gz",
     "content_type": "text/html",
-    "etag": "\"9acdd89170b47d8e\"",
+    "etag": "\"8b4f43f4e5860ffd\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-165_165/index.html": {
-    "blob": "e7fdf6ae02879c1a168d0420c1d3ab7b5eaf0ecd2cf98646a5a05aac3404f1ec.html.gz",
+    "blob": "d871acebcb368516ecc6a5e33161f60bed32c1412978a47cf94d20a9b7daded0.html.gz",
     "content_type": "text/html",
-    "etag": "\"e7fdf6ae02879c1a\"",
+    "etag": "\"d871acebcb368516\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-166_166/index.html": {
-    "blob": "736957148196a8f2d29d0ceae5cd3a00ea849079dfc192ba3183bbe8a631280a.html.gz",
+    "blob": "e0753b716fa1fdf05ca76b4108e4bf3d276f7e0a0ddd0a8fd0ca2b0fb1234e62.html.gz",
     "content_type": "text/html",
-    "etag": "\"736957148196a8f2\"",
+    "etag": "\"e0753b716fa1fdf0\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-167_167/index.html": {
-    "blob": "0a03f8c19d0f49d5046484841b317bb08df6ac7a0938e1d9aea536ad86603efc.html.gz",
+    "blob": "604b6a12a4d50bc4ba2563a0c992f8e191a5727e5ff8b2545105f4332363de9a.html.gz",
     "content_type": "text/html",
-    "etag": "\"0a03f8c19d0f49d5\"",
+    "etag": "\"604b6a12a4d50bc4\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-168_168/index.html": {
-    "blob": "0b49f5879818400e8d8662b4131607c83c9be1a001d75c1f34e47013a299205a.html.gz",
+    "blob": "ac3a08d1ed066f79844be67ca1c2f7a8df139fd2c1f9ed3da9aa96e613424e6e.html.gz",
     "content_type": "text/html",
-    "etag": "\"0b49f5879818400e\"",
+    "etag": "\"ac3a08d1ed066f79\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-169_169/index.html": {
-    "blob": "38f824e5749dc0051433c8ea2f21273ab1ca6b6534b77464956994c013d1a3e4.html.gz",
+    "blob": "2c307f9069c58b76fd38c2497c6d81d85c45d85675155f78cef09c0e574a8234.html.gz",
     "content_type": "text/html",
-    "etag": "\"38f824e5749dc005\"",
+    "etag": "\"2c307f9069c58b76\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-170_170/index.html": {
-    "blob": "b38a7aa4bb55e111bc8c9c84a5b6ebb9bc579d5b0d5652924badd3e38610b3eb.html.gz",
+    "blob": "76a615cbb253d7da4005d42d2dbedfad02ee4f84a565e2a308b270c4603631a4.html.gz",
     "content_type": "text/html",
-    "etag": "\"b38a7aa4bb55e111\"",
+    "etag": "\"76a615cbb253d7da\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-171_171/index.html": {
-    "blob": "8ef97fcc6c06ad7bf50f2a25ae907c152c894abc91c1910e6b35b82612dd900b.html.gz",
+    "blob": "936e6a207213a34a1a7fef8ea02d84e3b14ddedb282317563c582511b002a73b.html.gz",
     "content_type": "text/html",
-    "etag": "\"8ef97fcc6c06ad7b\"",
+    "etag": "\"936e6a207213a34a\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-172_172/index.html": {
-    "blob": "3b54d4a511f33a6f2ddf39f7970f59658d785b77940d17c17c72e24da6719c86.html.gz",
+    "blob": "c3588ffeaf41a1c4c4a53fa7e5d330dc810c748c209652de77abd74ae072c22f.html.gz",
     "content_type": "text/html",
-    "etag": "\"3b54d4a511f33a6f\"",
+    "etag": "\"c3588ffeaf41a1c4\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-173_173/index.html": {
-    "blob": "3c25f57e69ec55dafb2d030852bb5d589049c5b2e4c50d3b10568b3a628d0d83.html.gz",
+    "blob": "d6e78ef1cce783b68254cb18c49cfb749222756cb3e628e8e57413bd2b88cf5d.html.gz",
     "content_type": "text/html",
-    "etag": "\"3c25f57e69ec55da\"",
+    "etag": "\"d6e78ef1cce783b6\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-174_174/index.html": {
-    "blob": "48fc42b8e7fbb9c75c30f1ba353e4b57179844cf81e8b9b6c7c6288dc8e4562d.html.gz",
+    "blob": "4b4c4c8dc021a64b8cb5efd7bb8360922ccd97556fba87bf950c6ad1817d6f2f.html.gz",
     "content_type": "text/html",
-    "etag": "\"48fc42b8e7fbb9c7\"",
+    "etag": "\"4b4c4c8dc021a64b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-175_175/index.html": {
-    "blob": "d2944183aa7c428338061c6ab438492f36c47509a9a32252817af5bf8e6a28b1.html.gz",
+    "blob": "12fa2d6cf39b2dcdddfaf05e9b3bf129376bcd25a442e43fdb8e405e9a1fca5f.html.gz",
     "content_type": "text/html",
-    "etag": "\"d2944183aa7c4283\"",
+    "etag": "\"12fa2d6cf39b2dcd\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-176_176/index.html": {
-    "blob": "16e0f41722dfe5ca5f4f8831c71c3577cd647e4902854e8b9f58cfffbf7eac75.html.gz",
+    "blob": "0fc1c9386dd37b5161ebc9d0c504b063aa463631da54a356afa98e68ef4da4a1.html.gz",
     "content_type": "text/html",
-    "etag": "\"16e0f41722dfe5ca\"",
+    "etag": "\"0fc1c9386dd37b51\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-177_177/index.html": {
-    "blob": "2b9547ca4153ee2394c8535445bb3ee08da353f5d9bad3dfe80ed3c0d6db4900.html.gz",
+    "blob": "2f0265331c2b9b5b437ad22f7e4066ceb754076d8b3f53c9f24f5982d1b1c0a0.html.gz",
     "content_type": "text/html",
-    "etag": "\"2b9547ca4153ee23\"",
+    "etag": "\"2f0265331c2b9b5b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-178_178/index.html": {
-    "blob": "af8d9342c9de5c0176cb84fb99dc36edf6c17653a7d72b82256194fe7605bfaf.html.gz",
+    "blob": "f66d95a22ea5e80adee44527813e66bb355c71380cc25dc49667837c12a752dc.html.gz",
     "content_type": "text/html",
-    "etag": "\"af8d9342c9de5c01\"",
+    "etag": "\"f66d95a22ea5e80a\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-179_179/index.html": {
-    "blob": "301d9ee70c7b89dba546ee51770038d072e199bebfcc6a7ac0218372b37c052e.html.gz",
+    "blob": "88c4b85229b1ddbe9653be65b8805dcb460d23a76501df8388b3982c4f8b307c.html.gz",
     "content_type": "text/html",
-    "etag": "\"301d9ee70c7b89db\"",
+    "etag": "\"88c4b85229b1ddbe\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-180_180/index.html": {
-    "blob": "596fe47a4ee7d52ece732adb1d2d357fc38b3ac96788d174ebdcb188ac1e81cc.html.gz",
+    "blob": "a2d6a1b07bf871f92bca11dd9f313ef308138ea49fed0d9f958ceb44a07431bd.html.gz",
     "content_type": "text/html",
-    "etag": "\"596fe47a4ee7d52e\"",
+    "etag": "\"a2d6a1b07bf871f9\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-181_181/index.html": {
-    "blob": "5445785ff31d14c7c1ec9788a433f16e6fca9b976126aa4ab9de134af8c94f4c.html.gz",
+    "blob": "4f9f141f885650c009a28590aed980b892137e8bf706fd6bebfa1fd373fa9400.html.gz",
     "content_type": "text/html",
-    "etag": "\"5445785ff31d14c7\"",
+    "etag": "\"4f9f141f885650c0\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-182_182/index.html": {
-    "blob": "250937c3fd22d52b09ca49b956702f34bc5ec8ecf8ee85a57ef7c119b3cc1909.html.gz",
+    "blob": "fa635c3101bdf833da3fd2e4975770435d5c1ce753d3c07383621e7dedbe4bc9.html.gz",
     "content_type": "text/html",
-    "etag": "\"250937c3fd22d52b\"",
+    "etag": "\"fa635c3101bdf833\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-183_183/index.html": {
-    "blob": "1200b0f88d8ba38727b6fa3896a06176aa44881a3ab5e3c4d12764987ceb0ca1.html.gz",
+    "blob": "ce88cb0708773b676368341ae6c5b6253fb9557ee7314d000b9867f91c0496d2.html.gz",
     "content_type": "text/html",
-    "etag": "\"1200b0f88d8ba387\"",
+    "etag": "\"ce88cb0708773b67\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-184_184/index.html": {
-    "blob": "af067906f3d544ad32ac0d8ca5d16a651a75d551f0216c69088fca798082532d.html.gz",
+    "blob": "e560cb6501f1731df7f3a8e24097fbbe100ba59132b4d8adfda3acd45632842f.html.gz",
     "content_type": "text/html",
-    "etag": "\"af067906f3d544ad\"",
+    "etag": "\"e560cb6501f1731d\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-185_185/index.html": {
-    "blob": "1af8e7ecce5e104946b62ec6ca252a607ab94bd47daa8fc970712fe26b516a0b.html.gz",
+    "blob": "b822a8103f3191c6a00e6a78e8dc58b1d609a4d43720ced7f086bce7ce2813d9.html.gz",
     "content_type": "text/html",
-    "etag": "\"1af8e7ecce5e1049\"",
+    "etag": "\"b822a8103f3191c6\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-186_186/index.html": {
-    "blob": "b42745e2120fa2bc6bcd6529749fc9b8ec8eeb573efb00257387979a3faa0cca.html.gz",
+    "blob": "60fb32e5b766f760e54d7b43c099e75c576240ed0d465fea1f2849f7c2f29443.html.gz",
     "content_type": "text/html",
-    "etag": "\"b42745e2120fa2bc\"",
+    "etag": "\"60fb32e5b766f760\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-187_187/index.html": {
-    "blob": "8bb35c3a2d924ce849465380ec98782e9bf36ef4530d8bfbf60f7fcae96e76f4.html.gz",
+    "blob": "e8be47666414ce3892809b631282bab6a6618bb7396888a3e540217bb528fc14.html.gz",
     "content_type": "text/html",
-    "etag": "\"8bb35c3a2d924ce8\"",
+    "etag": "\"e8be47666414ce38\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-188_188/index.html": {
-    "blob": "0ddcd5010909989a8f5a52a7f110299424bf1854651b28eeb181bdfd401b0c36.html.gz",
+    "blob": "bd1051b882f651a7588a61b83a97957c8aa1dc67879a571c23a7e281268685a9.html.gz",
     "content_type": "text/html",
-    "etag": "\"0ddcd5010909989a\"",
+    "etag": "\"bd1051b882f651a7\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-189_189/index.html": {
-    "blob": "51397537e754c34117bca92e750f2e4aa3bdbb26d9424841341fd16c3ca847de.html.gz",
+    "blob": "c71444046db67ed243b67a90b42a8937d0b1d50194c11168cd83464f5964c9b4.html.gz",
     "content_type": "text/html",
-    "etag": "\"51397537e754c341\"",
+    "etag": "\"c71444046db67ed2\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-190_190/index.html": {
-    "blob": "da1b9e35ae305dce26cd76de4f84b4873fe992274601468ca9f1e882fc84dc27.html.gz",
+    "blob": "298934c581bfcf75d1d88a6fd857c1df151e93ee4ff3eb160ad0327a397aad25.html.gz",
     "content_type": "text/html",
-    "etag": "\"da1b9e35ae305dce\"",
+    "etag": "\"298934c581bfcf75\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-191_191/index.html": {
-    "blob": "7ebd1ec4999e6e404d7ee2b503575d1526075aa169c3680a34cc513221dca1e0.html.gz",
+    "blob": "b466ddc08b275c564d881876ad37b1bf4c1ffd9281289e1d599669bb5e86daab.html.gz",
     "content_type": "text/html",
-    "etag": "\"7ebd1ec4999e6e40\"",
+    "etag": "\"b466ddc08b275c56\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-192_192/index.html": {
-    "blob": "f5f8f0cbc3381057d97a3e1eb3badfd8efc8ba595aaebef205021ee5660bf0b2.html.gz",
+    "blob": "f89850805b468c6b910b3ab0c95cc6faa802169fb0887409e281fe9454b55d15.html.gz",
     "content_type": "text/html",
-    "etag": "\"f5f8f0cbc3381057\"",
+    "etag": "\"f89850805b468c6b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-193_193/index.html": {
-    "blob": "665c6ffeab3d6d7cb6b3966d930a9bce847ced6e79b0a658950b3d584f40c16a.html.gz",
+    "blob": "a9b90bf6766027c66a24659b57d5a53660083cfa5b880b3509bde11d28c51b77.html.gz",
     "content_type": "text/html",
-    "etag": "\"665c6ffeab3d6d7c\"",
+    "etag": "\"a9b90bf6766027c6\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-194_194/index.html": {
-    "blob": "22311c0817c9fd365bd18e284923dfdf7f802c8b138d346fe368881e3c22a05e.html.gz",
+    "blob": "5b1c511e012adc26ebfe4228ac2f693aeb5c0f7758ed2a810b5015625aaeb328.html.gz",
     "content_type": "text/html",
-    "etag": "\"22311c0817c9fd36\"",
+    "etag": "\"5b1c511e012adc26\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-195_195/index.html": {
-    "blob": "9396ac7b7decbaa3fb3f32e2b5bd22920014fc6955abf29c3d6c1125c9172fd5.html.gz",
+    "blob": "06a373bd8e4fd52e2b3eab07b28ca5a0286ca64a5f254eadca87b3514fa9da21.html.gz",
     "content_type": "text/html",
-    "etag": "\"9396ac7b7decbaa3\"",
+    "etag": "\"06a373bd8e4fd52e\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-196_196/index.html": {
-    "blob": "5e7efedbc2c0b3967e2b4b990dfdee93b533f9d2fcc6871d9a40363e05bc95d8.html.gz",
+    "blob": "e4be1fe87c1cb5c947aa740a2dfd3cde24b703f2265c2ae4fb66a863f8c019da.html.gz",
     "content_type": "text/html",
-    "etag": "\"5e7efedbc2c0b396\"",
+    "etag": "\"e4be1fe87c1cb5c9\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-197_197/index.html": {
-    "blob": "f72a7c5976140547470cb23eb5ea9f34ee0f76f26db2b4bf0e1e2bbe83fa8fbf.html.gz",
+    "blob": "2e7265ea976d5ce2552b68be606afd49bafe818c6706b263cc61cb3b3d711cdb.html.gz",
     "content_type": "text/html",
-    "etag": "\"f72a7c5976140547\"",
+    "etag": "\"2e7265ea976d5ce2\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-198_198/index.html": {
-    "blob": "2f036b157623476427fbd7a2a4663cdb6f84962050f57701b3171a841cc4c928.html.gz",
+    "blob": "ba0fb8408b2ecfdba931410eb7a8becebac078141bbe225c53c4eeac388ee0e1.html.gz",
     "content_type": "text/html",
-    "etag": "\"2f036b1576234764\"",
+    "etag": "\"ba0fb8408b2ecfdb\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-199_199/index.html": {
-    "blob": "d7455096e48bc9079ad76068db33b0a91da466945db0f9727329e4721b9ddce8.html.gz",
+    "blob": "6ea10957747901abcb3ace6d8f5eddffa69fb0b2ed1b72f874da29a0c7285c58.html.gz",
     "content_type": "text/html",
-    "etag": "\"d7455096e48bc907\"",
+    "etag": "\"6ea10957747901ab\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-200_200/index.html": {
-    "blob": "b377a59726dd0d27a47dec02c58e1a710d8f0ee611bca6b0ec2402778ebd8b39.html.gz",
+    "blob": "e542e4c76ec6db4ef601b084c70f776f9f5e83431f6be823c100765692ebeeba.html.gz",
     "content_type": "text/html",
-    "etag": "\"b377a59726dd0d27\"",
+    "etag": "\"e542e4c76ec6db4e\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-201_201/index.html": {
-    "blob": "ef8909abcf80f15d7bf4d849e64e76a08e34232989508d5250ef7a538a1b638f.html.gz",
+    "blob": "6851771bdcb16ba08730bdb94a3c0373afdc12d8afaa70f8e7d4cf62e0a4ef8a.html.gz",
     "content_type": "text/html",
-    "etag": "\"ef8909abcf80f15d\"",
+    "etag": "\"6851771bdcb16ba0\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-202_202/index.html": {
-    "blob": "9668463e5418ac12015950398d7928b71806d82383b1b3e925bd161180290062.html.gz",
+    "blob": "23d671831394f68c8772cbf4a33c59ef314d13ef4cea9c071df1edeafd9493a3.html.gz",
     "content_type": "text/html",
-    "etag": "\"9668463e5418ac12\"",
+    "etag": "\"23d671831394f68c\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-203_203/index.html": {
-    "blob": "74219871a389696ad2bb4d8b6f99255057a39279a7113e33090be0336302b4a7.html.gz",
+    "blob": "4f130277d036acadb6216791ce2445853f7b93e3e7842a6720967fa44f5e2835.html.gz",
     "content_type": "text/html",
-    "etag": "\"74219871a389696a\"",
+    "etag": "\"4f130277d036acad\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-204_204/index.html": {
-    "blob": "2ce0551012c3db323b951cc57152caddbefff83becddc02e1734906015b676eb.html.gz",
+    "blob": "9673e2986777cad9121652ab7ef5023d47d98fdc196cd22459e6854513762453.html.gz",
     "content_type": "text/html",
-    "etag": "\"2ce0551012c3db32\"",
+    "etag": "\"9673e2986777cad9\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-205_205/index.html": {
-    "blob": "01d8d1963589cc848ee6d27291335c389b3b1963af3253db49a7c251ba42f876.html.gz",
+    "blob": "c9dee01c8b77788d626858871cfa6df66b01fbdbb4e7450341a9714af74723ac.html.gz",
     "content_type": "text/html",
-    "etag": "\"01d8d1963589cc84\"",
+    "etag": "\"c9dee01c8b77788d\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-206_206/index.html": {
-    "blob": "0bce0fc98c7a52bda455b283dd11c7966dea3bcb25f6dd9be0b65c7a8802b2b2.html.gz",
+    "blob": "15d834bfd9bab03612277b786267b87933bc5bf3a5ffe8d476b800d9ac30c269.html.gz",
     "content_type": "text/html",
-    "etag": "\"0bce0fc98c7a52bd\"",
+    "etag": "\"15d834bfd9bab036\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-207_207/index.html": {
-    "blob": "4ee6167b9032a17a91e2696cbe2651f59f95331dc2029de158d12a47be557b03.html.gz",
+    "blob": "290f049465da70822942ae72167b8b808020c653b0d357d950e9f899a0f03059.html.gz",
     "content_type": "text/html",
-    "etag": "\"4ee6167b9032a17a\"",
+    "etag": "\"290f049465da7082\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-208_208/index.html": {
-    "blob": "b90c069e151f5b8ed8d638307f7bb7031488ebb3d1f8c4da756eb1fe57ef02df.html.gz",
+    "blob": "1b87028eb610799bb2dc32b7f37bb6babaa961492822eb2bd843c98d362df69a.html.gz",
     "content_type": "text/html",
-    "etag": "\"b90c069e151f5b8e\"",
+    "etag": "\"1b87028eb610799b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-209_209/index.html": {
-    "blob": "4c355b3d42b05b183649883e0a81c8cd6643202c75ce048c85c5f4e10ce4ffdc.html.gz",
+    "blob": "b8ce230a83768f33247aa15b8563345212725e6d4cc06a839d2db1c8ccdc4262.html.gz",
     "content_type": "text/html",
-    "etag": "\"4c355b3d42b05b18\"",
+    "etag": "\"b8ce230a83768f33\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-210_210/index.html": {
-    "blob": "75301756d1a1184344efe6c8e919c1f56d97398c1ece11f0b0af82e62d307c51.html.gz",
+    "blob": "0b9e8e94d8ccad17c2239e6f8f8ca73e388979a39a9458e475a756e098df18e2.html.gz",
     "content_type": "text/html",
-    "etag": "\"75301756d1a11843\"",
+    "etag": "\"0b9e8e94d8ccad17\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-211_211/index.html": {
-    "blob": "f8eba0b0fdc89ddf2fd3affc52ee07435ec97b0ee87628969bd3cc7df124a0ee.html.gz",
+    "blob": "0cafe5d5cf9798364a0519e6e41842d322c88906ed78dd44eb8b75cc04512c06.html.gz",
     "content_type": "text/html",
-    "etag": "\"f8eba0b0fdc89ddf\"",
+    "etag": "\"0cafe5d5cf979836\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-212_212/index.html": {
-    "blob": "eb30af9a9123879136956a98620ed678fe856856a220635c0885d1b46388ca00.html.gz",
+    "blob": "b6d1129a68fc330f250ef2178501f1003eda104e9e56a829c05ad86b485b5291.html.gz",
     "content_type": "text/html",
-    "etag": "\"eb30af9a91238791\"",
+    "etag": "\"b6d1129a68fc330f\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-213_213/index.html": {
-    "blob": "af127a2d69b17df0b55d04c395a194dbcc41c73f6db6e7915a968ae2c469a873.html.gz",
+    "blob": "b611125b029407db25a215b74ef44d477ffef09c3b2978b73cc3834379443b78.html.gz",
     "content_type": "text/html",
-    "etag": "\"af127a2d69b17df0\"",
+    "etag": "\"b611125b029407db\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-214_214/index.html": {
-    "blob": "3c2b2b3a52d9ef81779745190ebedc72c17cf2b87d59584e1ee6de27cc824fd5.html.gz",
+    "blob": "0f408363faf7b4b557925508f2728a78d0f867f07ee3c9efcea052b2b66c8ff9.html.gz",
     "content_type": "text/html",
-    "etag": "\"3c2b2b3a52d9ef81\"",
+    "etag": "\"0f408363faf7b4b5\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-215_215/index.html": {
-    "blob": "ca13c600df64dd886e750aaf3b986f6a13343cfc4126820193ee4a62b0bb0847.html.gz",
+    "blob": "67db8efdb33d87192a58b52667ef0f7e5e266b3322e566c94e731390c233f2b6.html.gz",
     "content_type": "text/html",
-    "etag": "\"ca13c600df64dd88\"",
+    "etag": "\"67db8efdb33d8719\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-216_216/index.html": {
-    "blob": "c0cf49098eb48dadf838eee5b92c1cba275825506c4a29df01eff68298b6b8bc.html.gz",
+    "blob": "9060d7ae8b4e348455a817bc0bd6c7075e96975251c7e8e3dfcad722f7fab95a.html.gz",
     "content_type": "text/html",
-    "etag": "\"c0cf49098eb48dad\"",
+    "etag": "\"9060d7ae8b4e3484\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-217_217/index.html": {
-    "blob": "c0bc6060475d74e6cfdd40a73c7abdfbda4c99246445cf7ac4464ebbce547ead.html.gz",
+    "blob": "9469a91f93e174a65398f430852e5353b766fd91b06876422cf2c3fbfa95c632.html.gz",
     "content_type": "text/html",
-    "etag": "\"c0bc6060475d74e6\"",
+    "etag": "\"9469a91f93e174a6\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-218_218/index.html": {
-    "blob": "5b3e0db91dfe50a0a7874ebb6ce754e4f148672af8bd59c51f56c81a3b98ad10.html.gz",
+    "blob": "cb233ac6129a96ea54fe6501433f719c99e044dc85b9599b759d88256f46f646.html.gz",
     "content_type": "text/html",
-    "etag": "\"5b3e0db91dfe50a0\"",
+    "etag": "\"cb233ac6129a96ea\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-219_219/index.html": {
-    "blob": "ba9cb59bc24ad04a81293494f66e150162698aef7056ae5cbf1f8b202852b5df.html.gz",
+    "blob": "f7632de416240081e9c3ce527003f3003f8e6a007678f03fd297f4108fc8bc25.html.gz",
     "content_type": "text/html",
-    "etag": "\"ba9cb59bc24ad04a\"",
+    "etag": "\"f7632de416240081\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-220_220/index.html": {
-    "blob": "fcf3f194437593c2cad4cb44e9700f9cf140effee5e82d030b0924ccfeb4da38.html.gz",
+    "blob": "802de26edfa7847e7e0d9600dd97c1ae3b0e9eeee311a1c3f97946d6e5c7dbb4.html.gz",
     "content_type": "text/html",
-    "etag": "\"fcf3f194437593c2\"",
+    "etag": "\"802de26edfa7847e\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-221_221/index.html": {
-    "blob": "ee97069bdd30c8656649d56948d9bfed24d6d91a66d7c8cc788734e59dc41a43.html.gz",
+    "blob": "2960f13970c79c873be1652623c7dbd26af67fe6373c72d26acb643133b1c011.html.gz",
     "content_type": "text/html",
-    "etag": "\"ee97069bdd30c865\"",
+    "etag": "\"2960f13970c79c87\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-222_222/index.html": {
-    "blob": "5c5a1b74d26310bc55aec0b10f39cccf658e16a6055ffb6c402161b8527d93f5.html.gz",
+    "blob": "3193e302291d61b03fb63a54b9c180077061b0c396a9659c8ab17755218b3e54.html.gz",
     "content_type": "text/html",
-    "etag": "\"5c5a1b74d26310bc\"",
+    "etag": "\"3193e302291d61b0\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-223_223/index.html": {
-    "blob": "1712d85916c79018749ea858e76de30771ed087606bff92f4feb9bb94f98ad99.html.gz",
+    "blob": "2957f208fa10805c631bb97de7f26275a21c7498b2de325b7c314f9b42cecec0.html.gz",
     "content_type": "text/html",
-    "etag": "\"1712d85916c79018\"",
+    "etag": "\"2957f208fa10805c\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-224_224/index.html": {
-    "blob": "2d9825d9454f0f6e8f7d82373d4cd26924f3b163f327a97c06787fcad36658ad.html.gz",
+    "blob": "bf8349e88df827dcd5c0eebd59037fd7a492b0584cf046907440aba4174575ac.html.gz",
     "content_type": "text/html",
-    "etag": "\"2d9825d9454f0f6e\"",
+    "etag": "\"bf8349e88df827dc\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-225_225/index.html": {
-    "blob": "8748c754a6c3d3aec2b87b3acc1b02e962fd3c09359cc446908475f5f03db0cd.html.gz",
+    "blob": "ef3d2153d5e688fd01ed4ba36965d9334f82a7d3ca80d0ef76cc01ce6e668511.html.gz",
     "content_type": "text/html",
-    "etag": "\"8748c754a6c3d3ae\"",
+    "etag": "\"ef3d2153d5e688fd\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-226_226/index.html": {
-    "blob": "9463697454669289e0dd517b939573dd2d1d521b2506bb9279a252e8af2dcab5.html.gz",
+    "blob": "1ddb099a3fd9c8eaf189eb2bbbeb9d2cfddbe9f1d95e99f5b4ac31109ed860e5.html.gz",
     "content_type": "text/html",
-    "etag": "\"9463697454669289\"",
+    "etag": "\"1ddb099a3fd9c8ea\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-227_227/index.html": {
-    "blob": "56307e91a69a746eae57e989057e79689a1e0e0dc41fe377dc456c0be8372f83.html.gz",
+    "blob": "801e01a6168348e0ce5492b266043e63e58282339d8cb9a628574cda2962cb9d.html.gz",
     "content_type": "text/html",
-    "etag": "\"56307e91a69a746e\"",
+    "etag": "\"801e01a6168348e0\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-228_228/index.html": {
-    "blob": "fee4ee8355933ebdebbdd4f4797dd73e0672a4623652cf7f5a8830c5107ffeb5.html.gz",
+    "blob": "bfeac5a1bb827fc86fab6702feb03e7c918604d84c4cbc4c9eaf04db7083e724.html.gz",
     "content_type": "text/html",
-    "etag": "\"fee4ee8355933ebd\"",
+    "etag": "\"bfeac5a1bb827fc8\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-229_229/index.html": {
-    "blob": "2f4ad3e39d67523421722960f9abb7ae4f9f53a6c62e1f0aa0652324a02b1965.html.gz",
+    "blob": "fb3609ec6559facf459ca8c82f0d70d5382124886db3a6e98dba526741bf455c.html.gz",
     "content_type": "text/html",
-    "etag": "\"2f4ad3e39d675234\"",
+    "etag": "\"fb3609ec6559facf\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-230_230/index.html": {
-    "blob": "ebe3340f31ede5aa7783993c3acb70df0069d2d4c6256dd1c067bb1202be8cc5.html.gz",
+    "blob": "ec7519903f7736458e8654babb9799357a1661bedafe8cd800ba1108ca3e2536.html.gz",
     "content_type": "text/html",
-    "etag": "\"ebe3340f31ede5aa\"",
+    "etag": "\"ec7519903f773645\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-231_231/index.html": {
-    "blob": "b06c4083f4bbf9f61bf56f63a472b881284ce62a106d48e790b012ca2ab783cc.html.gz",
+    "blob": "7dcbae48f7664677e7ed1ff4bca34d1b03d3dbb35fe457d98a523cf3fee13a92.html.gz",
     "content_type": "text/html",
-    "etag": "\"b06c4083f4bbf9f6\"",
+    "etag": "\"7dcbae48f7664677\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-232_232/index.html": {
-    "blob": "de469b006af640b6c1617a4048fbbacd3b61943ec57cd6f00850bc4e53bc1956.html.gz",
+    "blob": "35e38a6521360203056bdf268bcfa493699bea216bdbdc2731159f89c9178ce3.html.gz",
     "content_type": "text/html",
-    "etag": "\"de469b006af640b6\"",
+    "etag": "\"35e38a6521360203\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-233_233/index.html": {
-    "blob": "e85225101b210568637c504b9c36ef4cfd8464dfcedc41c5c5f437c7661bac37.html.gz",
+    "blob": "2cb503ea8f1536fbd0d4db99dce520db595525ed934ad30e60dd07891847c08b.html.gz",
     "content_type": "text/html",
-    "etag": "\"e85225101b210568\"",
+    "etag": "\"2cb503ea8f1536fb\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-234_234/index.html": {
-    "blob": "3a583558a51479bc571bc69c1bbf957c709bb6cf47a4301695bf262939198057.html.gz",
+    "blob": "60d5a3062989d117182f25687013b5fe231d06cefc903ec4c685d401dc1c89e3.html.gz",
     "content_type": "text/html",
-    "etag": "\"3a583558a51479bc\"",
+    "etag": "\"60d5a3062989d117\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-235_235/index.html": {
-    "blob": "72d97a2ea86f3903ad6d199d253ab12e7cd4cef4249903cfa9a3b6548cb10b40.html.gz",
+    "blob": "a9ea15da407ae9d5b972b34a8264107dafe8bd9648d823e6b8889722fc30f842.html.gz",
     "content_type": "text/html",
-    "etag": "\"72d97a2ea86f3903\"",
+    "etag": "\"a9ea15da407ae9d5\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-236_236/index.html": {
-    "blob": "0bb30d8ca546a5c7e55c98e9ac136eaf62ee93f264868fa6e89dab3bae3136ed.html.gz",
+    "blob": "342fb403b442e59f8fb026081231e72dcf2ffea0831f58c15caae2d986dca31a.html.gz",
     "content_type": "text/html",
-    "etag": "\"0bb30d8ca546a5c7\"",
+    "etag": "\"342fb403b442e59f\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-237_237/index.html": {
-    "blob": "4e4561fc4f5d6748d749f545a2a76b41f5f36db69dd0e9bda3388f1bdfe35603.html.gz",
+    "blob": "4a81321f2fccfc3ffc471bf2876cff16740ff3543b298503d6eb4c668d1855aa.html.gz",
     "content_type": "text/html",
-    "etag": "\"4e4561fc4f5d6748\"",
+    "etag": "\"4a81321f2fccfc3f\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-238_238/index.html": {
-    "blob": "44d81c2438edba1f561144be2e7a28d1ffb9a75d9d15d4d52f080155f6580982.html.gz",
+    "blob": "79bb78c2a1818ec5737b08e4df74fa0cae13f5bb955f9526f57fb4134e8b4424.html.gz",
     "content_type": "text/html",
-    "etag": "\"44d81c2438edba1f\"",
+    "etag": "\"79bb78c2a1818ec5\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-239_239/index.html": {
-    "blob": "b0bdf0f1604caf8eb6af778da4387aca96b4a31811570c3260fd567e8101c3c2.html.gz",
+    "blob": "fe5d4b43597e5bd0d31bb0099b7d3ae137ddee9febef81987e07610028c9213f.html.gz",
     "content_type": "text/html",
-    "etag": "\"b0bdf0f1604caf8e\"",
+    "etag": "\"fe5d4b43597e5bd0\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/book-240_240/index.html": {
-    "blob": "e61a789b6cb4c7a25f4c311dce65e6f2cfce8aced9a351d2021476131d1fabf3.html.gz",
+    "blob": "45c8aac975eb0a8be3885d9a7560534ae5d33dc4549c68564a5d83d877080e77.html.gz",
     "content_type": "text/html",
-    "etag": "\"e61a789b6cb4c7a2\"",
+    "etag": "\"45c8aac975eb0a8b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
@@ -1687,23 +1687,23 @@
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/page-10.html": {
-    "blob": "d4a4b6f2c3b9cf5ed737ee090741907fa5bef5541a09a458cc0b45acc19a0e00.html.gz",
+    "blob": "b3abd05e142f491bf287b7c8661c51b63664dfae50b3c46aa782bb8b42e1c26b.html.gz",
     "content_type": "text/html",
-    "etag": "\"d4a4b6f2c3b9cf5e\"",
+    "etag": "\"b3abd05e142f491b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/page-11.html": {
-    "blob": "fa72fb215aebc0ab32b2df1b856d97fa7225d1df3962cfbe285496018ce7c4ac.html.gz",
+    "blob": "e85bab3b480960a8411b5a212a3f009a268a30cc7402daf161a415853af3073c.html.gz",
     "content_type": "text/html",
-    "etag": "\"fa72fb215aebc0ab\"",
+    "etag": "\"e85bab3b480960a8\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/page-12.html": {
-    "blob": "0e1c76be1839a7120a05fd6b250e834db55d799df1bf05d1127cb023610cca51.html.gz",
+    "blob": "5aee8cec6bc0c3d309dc736393dd07d9559d284c310b144631c6c659bb2ffd7f.html.gz",
     "content_type": "text/html",
-    "etag": "\"0e1c76be1839a712\"",
+    "etag": "\"5aee8cec6bc0c3d3\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
@@ -1715,51 +1715,51 @@
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/page-3.html": {
-    "blob": "f4d8c8620d88c51c72c788b8aa8a288a9121ab283c69d1144a6ddea5ff0eebae.html.gz",
+    "blob": "e062d1370263f192bed34e93e596fddad2c4b8a772bfb4cd1c698c592b054d54.html.gz",
     "content_type": "text/html",
-    "etag": "\"f4d8c8620d88c51c\"",
+    "etag": "\"e062d1370263f192\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/page-4.html": {
-    "blob": "5621501e50621dafe76477c7d9a5ced114ef31207a14252956803a4473bf0e7a.html.gz",
+    "blob": "eee18f6aa943d30748987dafcfa99961e5bfdf217a14415c0bf18a728051c539.html.gz",
     "content_type": "text/html",
-    "etag": "\"5621501e50621daf\"",
+    "etag": "\"eee18f6aa943d307\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/page-5.html": {
-    "blob": "7bd1420893bd90a2e8865cb45162bd9c146a5d588f09e484cbbccb5b4cd7ab0d.html.gz",
+    "blob": "b4223687186319cf0d6bfc4ef51595f25dbe85b74d266c89e5baf25d6bf0baa3.html.gz",
     "content_type": "text/html",
-    "etag": "\"7bd1420893bd90a2\"",
+    "etag": "\"b4223687186319cf\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/page-6.html": {
-    "blob": "bed6106a996aa4fc55fd6fbbda7c7da39cca0431748b988a6342c90d13c4677a.html.gz",
+    "blob": "bff2ec999e924d520115fa22ac7dd924c65f68676170b9825de52a42b39093a8.html.gz",
     "content_type": "text/html",
-    "etag": "\"bed6106a996aa4fc\"",
+    "etag": "\"bff2ec999e924d52\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/page-7.html": {
-    "blob": "dac82f0802f6d4557c9c45fd4ccd7759b528a1c6039737fa6af86a48adb49525.html.gz",
+    "blob": "82503b70b78ee82a949f442ca0833605786c5e8d0557e8530955b0383d93d374.html.gz",
     "content_type": "text/html",
-    "etag": "\"dac82f0802f6d455\"",
+    "etag": "\"82503b70b78ee82a\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/page-8.html": {
-    "blob": "5783ff9d5cc02593b7909263dac74ab57e04c3491ab533eee01fb731021bbd88.html.gz",
+    "blob": "fa7bc04f0ddc9f1c2b256aa71cf4c8830490a3ce95cb0e979acd3a889865d1f0.html.gz",
     "content_type": "text/html",
-    "etag": "\"5783ff9d5cc02593\"",
+    "etag": "\"fa7bc04f0ddc9f1c\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   },
   "/catalogue/page-9.html": {
-    "blob": "5606448b5ac58b680e80ecbce77a830f00fe7e95b61e5735cda04274d3728103.html.gz",
+    "blob": "fdd2eaa46cc9134b9ff5769880de5fe81cfbe57481c1fc50280f13064d17cc6c.html.gz",
     "content_type": "text/html",
-    "etag": "\"5606448b5ac58b68\"",
+    "etag": "\"fdd2eaa46cc9134b\"",
     "http_status": 200,
     "last_modified": "Mon, 20 Jul 2026 00:00:00 GMT"
   }
