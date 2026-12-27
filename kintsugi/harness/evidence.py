@@ -181,7 +181,13 @@ def structural_evidence(reference: Observation, mutated: Observation) -> list[Si
         )
 
     # --- value_drift: gefuellt, aber anders als in der Basis -----------------------
-    drift = _drift(reference, mutated, fields)
+    # Ein Wert ausserhalb der Enum-Deklaration hat schon sein eigenes, schaerferes
+    # Signal; dieselbe Zeile zusaetzlich als Drift zu melden, verdoppelte es nur.
+    drift = {
+        name: count
+        for name, count in _drift(reference, mutated, fields).items()
+        if name not in mutated.profile.enum_violations
+    }
     for name in fields:
         if name in drift:
             signals.append(

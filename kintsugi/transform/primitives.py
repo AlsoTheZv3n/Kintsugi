@@ -22,16 +22,25 @@ from kintsugi.transform.registry import register
 # NBSP, schmales NBSP, Figure Space, Thin Space, Word Joiner.
 _NBSP = (chr(0x00A0), chr(0x202F), chr(0x2007), chr(0x2009), chr(0x2060))
 
-# Symbol bzw. ISO-Code -> ISO-4217. Der Wertebereich ist exakt der Pack-Enum
-# [GBP, CHF, EUR, USD] (docs/02 §Beispiel). Symbole zuerst, dann Codes.
+# Symbol bzw. ISO-Code -> ISO-4217. Symbole zuerst, dann Codes.
+#
+# Der Wertebereich ist bewusst **groesser** als der Pack-Enum [GBP, CHF, EUR, USD]
+# (docs/02 §Beispiel): „erkannt" und „zugelassen" sind zwei Fragen. Welche Waehrung
+# ein Pack annimmt, entscheidet sein ``enum`` — das kann aber nur verletzt werden,
+# wenn der Parser eine fremde Waehrung ueberhaupt benennt. Kennt er nur die vier
+# zugelassenen, wird aus `¥4,200` ein None (Fill-Rate-Miss) statt der
+# ``enum_violation``, die docs/04 „immer Eskalation, nie Heilung" nennt, und der
+# Enum-Check des Packs waere toter Code (M16).
 SYMBOL_TO_ISO: dict[str, str] = {
     "£": "GBP",
     "€": "EUR",
     "$": "USD",
+    "¥": "JPY",
     "GBP": "GBP",
     "EUR": "EUR",
     "USD": "USD",
     "CHF": "CHF",
+    "JPY": "JPY",
 }
 
 

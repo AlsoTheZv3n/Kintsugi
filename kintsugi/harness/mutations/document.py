@@ -34,8 +34,9 @@ genau diese Abhaengigkeit will M04 brechen.
 ``price``. M06 und M08 treffen deshalb ``currency`` mit, ohne dass irgendwo ein
 currency-Lokator nachgeschlagen wuerde — ``dependents`` liest ``derived_from``.
 
-M13-M16 und N01-N03 stehen hier noch als Identitaets-Stubs (#113, #114); M12 ist ein
-handgeschriebener Corpus und liegt in ``redesign.py``.
+M13-M16 sind die fachlichen Aenderungen (#113), die auch mit Heiler eskalieren.
+N01-N03 stehen hier noch als Identitaets-Stubs (#114); M12 ist ein handgeschriebener
+Corpus und liegt in ``redesign.py``.
 """
 
 from __future__ import annotations
@@ -780,6 +781,50 @@ def m09_attr_instead_of_text(pack: SitePack, page: Page, seed: int) -> MutationR
 
 
 # --- M13-M16: fachliche Aenderung, immer escalated (nie Reparatur) ----------------
+#
+# docs/04-self-healing.md §„Was niemals automatisch geheilt wird": das sind
+# Schemaentscheidungen, keine Reparaturen. Beide Erwartungsspalten stehen deshalb
+# auf ``escalated`` — auch mit Heiler.
+
+# Das Feld, das M14 neu auf die Seite setzt, und das Feld, das M16 auf Quellen ohne
+# Enum-Feld erst herstellt (Vorbedingung), samt Deklaration und Verletzung.
+M14_FIELD = "reference_code"
+M16_FIELD = "language"
+_M16_ENUM = ["en", "de", "fr"]
+_M16_FOREIGN = "ja"
+_M16_SYMBOL = "¥"  # parse_currency erkennt JPY; kein Phase-1-Pack laesst es zu
+
+
+def _optional_first(pack: SitePack) -> Target:
+    """Das erste optionale Nicht-Schluessel-Feld, sonst das erste ueberhaupt."""
+    located = locators(pack)
+    protected = key_fields(pack)
+    names = [n for n in pack.schema_.fields if n in located and n not in protected]
+    if not names:
+        raise MutationNotApplicable(f"{pack.domain}: kein Feld ausserhalb des Natural Keys")
+    optional = [n for n in names if not pack.schema_.fields[n].required]
+    return located[(optional or names)[0]]
+
+
+def _key_target(pack: SitePack) -> Target:
+    """Der Knoten, an dem der Natural Key haengt.
+
+    Ein extrahierter Schluessel (books: ``upc``) ist das Feld selbst. Ein
+    abgeleiteter (``quote_id`` aus ``[author_slug, text]``) hat keinen eigenen Knoten
+    — dort ist es die erste Quelle der Ableitung, die einen Lokator hat.
+    """
+    located = locators(pack)
+    for name in pack.schema_.natural_key:
+        if name in located:
+            return located[name]
+        schema = pack.schema_.fields[name]
+        if schema.derived_from is None:
+            continue
+        source = schema.derived_from.source
+        for part in [source] if isinstance(source, str) else source:
+            if part in located:
+                return located[part]
+    raise MutationNotApplicable(f"{pack.domain}: der Natural Key hat keinen Lokator")
 
 
 @mutation(
@@ -791,9 +836,19 @@ def m09_attr_instead_of_text(pack: SitePack, page: Page, seed: int) -> MutationR
     expected_signals=(IncidentKind.field_removed,),
 )
 def m13_remove_field(pack: SitePack, page: Page, seed: int) -> MutationResult:
-    """M13: Feld vollstaendig entfernt. Impl #113."""
+    """M13: Feld vollstaendig entfernt — der Knoten ist weg, nicht nur verschoben."""
     del seed
-    return _stub(pack, page, "#113")
+    doc = open_doc(pack, page)
+    target = _optional_first(pack)
+    if isinstance(doc, DomDoc):
+        for node in _need(doc.nodes(target.locator), target, page):
+            node.decompose()
+    else:
+        for parent, key in list(doc.matches(target)):
+            del parent[key]
+    return _result(
+        pack, page, doc, target, _affected(pack, target.field), (IncidentKind.field_removed,)
+    )
 
 
 @mutation(
@@ -805,9 +860,27 @@ def m13_remove_field(pack: SitePack, page: Page, seed: int) -> MutationResult:
     expected_signals=(IncidentKind.schema_change,),
 )
 def m14_new_required_field(pack: SitePack, page: Page, seed: int) -> MutationResult:
-    """M14: neues Pflichtfeld erschienen (Vertragserweiterung). Impl #113."""
-    del seed
-    return _stub(pack, page, "#113")
+    """M14: neues Pflichtfeld erschienen (Vertragserweiterung).
+
+    Die Quelle fuehrt auf jeder Entitaet einen Block, den das Pack nicht deklariert.
+    Kein Selektor bricht und kein Feld fehlt — der Vertrag ist zu klein geworden.
+    """
+    doc = open_doc(pack, page)
+    target = pick_target(pack, prefer=("decimal",))
+    if isinstance(doc, DomDoc):
+        for index, node in enumerate(_need(doc.nodes(target.locator), target, page)):
+            block = doc.tree.create_node("p")
+            block.attrs["class"] = M14_FIELD
+            code = _token(seed, page.url, str(index)).upper()
+            block.insert_child(f"Reference code: RC-{code}")
+            node.insert_after(block)
+    else:
+        for index, row in enumerate(doc.rows):
+            row[M14_FIELD] = "RC-" + _token(seed, page.url, str(index)).upper()
+    new_target = Target(
+        M14_FIELD, f"p.{M14_FIELD}" if isinstance(doc, DomDoc) else M14_FIELD, target.carrier
+    )
+    return _result(pack, page, doc, new_target, (M14_FIELD,), (IncidentKind.schema_change,))
 
 
 @mutation(
@@ -816,12 +889,52 @@ def m14_new_required_field(pack: SitePack, page: Page, seed: int) -> MutationRes
     expect_without_healer=_ESC,
     expect_with_healer=_ESC,
     applies_to=ALL_SOURCES,
-    expected_signals=(IncidentKind.natural_key_broken,),
+    expected_signals=(IncidentKind.natural_key_broken, IncidentKind.fill_rate_drop),
 )
 def m15_break_natural_key(pack: SitePack, page: Page, seed: int) -> MutationResult:
-    """M15: Natural Key nicht mehr extrahierbar (korrumpiert Bestand). Impl #113."""
+    """M15: Natural Key nicht mehr extrahierbar (korrumpiert Bestand).
+
+    Der Knoten bleibt, sein Inhalt ist leer. docs/04 §Ausloeser: „Natural Key nicht
+    extrahierbar, ueber 0" ist immer Eskalation, nie Heilung, Stufe ``critical``.
+    """
     del seed
-    return _stub(pack, page, "#113")
+    doc = open_doc(pack, page)
+    target = _key_target(pack)
+    if isinstance(doc, DomDoc):
+        for node in _need(doc.nodes(target.locator), target, page):
+            _set_text(node, "")
+    else:
+        for parent, key in list(doc.matches(target)):
+            parent[key] = None
+    fields = tuple(dict.fromkeys((*pack.schema_.natural_key, target.field)))
+    return _result(
+        pack,
+        page,
+        doc,
+        target,
+        fields,
+        (IncidentKind.natural_key_broken, IncidentKind.fill_rate_drop),
+    )
+
+
+def _enum_field(pack: SitePack) -> str | None:
+    for name, schema in pack.schema_.fields.items():
+        if schema.enum is not None:
+            return name
+    return None
+
+
+def _with_enum_field(pack: SitePack, path: str) -> SitePack:
+    """Das Pack um ein optionales, enum-beschraenktes Feld erweitert (Vorbedingung M16)."""
+    data = pack.model_dump(by_alias=True)
+    data["extract"]["sources"][0]["fields"][M16_FIELD] = path
+    data["schema"]["fields"][M16_FIELD] = {
+        "type": "string",
+        "required": False,
+        "min_fill_rate": 0.0,
+        "enum": list(_M16_ENUM),
+    }
+    return SitePack.model_validate(data)
 
 
 @mutation(
@@ -831,11 +944,70 @@ def m15_break_natural_key(pack: SitePack, page: Page, seed: int) -> MutationResu
     expect_with_healer=_ESC,
     applies_to=ALL_SOURCES,
     expected_signals=(IncidentKind.enum_violation,),
+    scope="single_row",
 )
 def m16_enum_out_of_declaration(pack: SitePack, page: Page, seed: int) -> MutationResult:
-    """M16: Enum-Wert ausserhalb der Deklaration (Semantikaenderung). Impl #113."""
+    """M16: Enum-Wert ausserhalb der Deklaration — ein einziger, kein Toleranzband.
+
+    **F3:** ``currency`` hat keine Extraktionsquelle, sie faellt aus dem Symbol im
+    Preisknoten. Die Mutation tauscht deshalb dort das Symbol (`£` -> `¥`); die
+    Verletzung muss trotzdem dem abgeleiteten Feld ``currency`` zugeschrieben werden.
+
+    Quellen ohne enum-beschraenktes Feld (quotes, scrapethissite) bekommen die
+    Vorbedingung hergestellt: jede Zeile traegt ein ``language`` aus der Deklaration,
+    das Fall-Pack deklariert das Enum — und genau eine Zeile verlaesst es.
+    """
     del seed
-    return _stub(pack, page, "#113")
+    doc = open_doc(pack, page)
+    name = _enum_field(pack)
+
+    if name is None:
+        if not isinstance(doc, JsonDoc):
+            raise MutationNotApplicable(f"{pack.domain}: kein Enum-Feld und kein JSON-Traeger")
+        anchor = pick_target(pack)
+        parent_path, _ = last_segment(anchor.locator)
+        target = Target(M16_FIELD, f"{parent_path}.{M16_FIELD}", "json")
+        for parent, _ in list(doc.matches(anchor)):
+            parent[M16_FIELD] = _M16_ENUM[0]
+        case_pack = _with_enum_field(pack, target.locator)
+        baseline = doc.render()
+        first = next(iter(doc.matches(target)), None)
+        if first is None:
+            raise MutationNotApplicable(f"{page.url}: keine Zeile fuer die Enum-Verletzung")
+        first[0][first[1]] = _M16_FOREIGN
+        return _result(
+            case_pack,
+            baseline,
+            doc,
+            target,
+            (M16_FIELD,),
+            (IncidentKind.enum_violation,),
+            value=_M16_FOREIGN,
+            synthesised=f"{M16_FIELD} in {_M16_ENUM}",
+        )
+
+    # Ein deklariertes Enum-Feld: direkt adressiert oder (F3) aus einem anderen abgeleitet.
+    schema = pack.schema_.fields[name]
+    located = locators(pack)
+    if name in located:
+        target, value = located[name], "__undeclared__"
+    elif schema.derived_from is not None and isinstance(schema.derived_from.source, str):
+        target, value = located[schema.derived_from.source], _M16_SYMBOL
+    else:
+        raise MutationNotApplicable(f"{pack.domain}: Enum-Feld {name!r} hat keinen Lokator")
+
+    if isinstance(doc, DomDoc):
+        node = _need(doc.nodes(target.locator), target, page)[0]
+        text = node.text(strip=True)
+        number = _NUMBER_RE.search(text)
+        derived = name not in located
+        _set_text(node, f"{value}{number.group()}" if derived and number else value)
+    else:
+        first = next(iter(doc.matches(target)), None)
+        if first is None:
+            raise MutationNotApplicable(f"{page.url}: keine Zeile fuer die Enum-Verletzung")
+        first[0][first[1]] = value
+    return _result(pack, page, doc, target, (name,), (IncidentKind.enum_violation,), value=value)
 
 
 # --- N01-N03: Negativfaelle, kein Handeln (no_action) -----------------------------
