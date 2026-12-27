@@ -121,11 +121,13 @@ def test_baseline_nach_einem_lauf_schreibt_thresholds_json(
 
     document = json.loads((out / DOMAIN / ENTITY / "thresholds.json").read_text("utf-8"))
     (only,) = _runs(conn)
-    assert document["sample"]["run_ids"] == [str(only.id)]
-    assert document["sample"]["rows"] == PAGES
-    assert document["sample"]["rows_considered"] == PAGES
-    assert document["observed"]["fields"]["upc"]["fill_rate"] == 1.0
-    assert document["observed"]["median_rows"] == PAGES
+    assert document["provenance"]["source_run_ids"] == [str(only.id)]
+    upc = document["fields"]["upc"]["min_fill_rate"]
+    assert upc == {**upc, "observed": 1.0, "sample_size": PAGES, "value": 0.98}
+    rows = document["quality"]["min_rows_per_run"]
+    assert rows["observed"] == PAGES
+    assert rows["sample_size"] == 1  # ein Lauf im Fenster
+    assert rows["value"] == 28  # floor(40 * (1 - 0.30))
     assert not (out / DOMAIN / ENTITY / "profile.html").exists()
 
 

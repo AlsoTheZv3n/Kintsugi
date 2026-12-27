@@ -315,11 +315,16 @@ def baseline_derive(
         bool, typer.Option("--profile", help="zusaetzlich profile.html (Profiling-Extra)")
     ] = False,
     out: Annotated[Path, typer.Option("--out", help="Wurzel der Baselines")] = Path("baselines"),
+    fixtures: Annotated[
+        Path, typer.Option("--fixtures", help="Golden-Fixtures fuer die Widerspruchspruefung")
+    ] = Path("fixtures"),
 ) -> None:
     """Schreibt ``baselines/<domain>/<entity>/thresholds.json`` aus dem juengsten ok-Lauf.
 
     Exit-Codes: 0 bei Erfolg, 1 wenn es keinen erfolgreichen Lauf gibt, 2 wenn
-    ``--profile`` verlangt ist und das Profiling-Extra fehlt.
+    ``--profile`` verlangt ist und das Profiling-Extra fehlt, 3 wenn ein
+    abgeleiteter Wert einem Golden-Sollwert widerspricht (dann wird nichts
+    geschrieben).
     """
     from kintsugi.quality import baseline
 
@@ -331,11 +336,17 @@ def baseline_derive(
 
     try:
         sample = baseline.collect(domain, entity)
+        document = baseline.derive(sample, fixtures_root=fixtures)
+    except baseline.ContradictionError as exc:
+        # Jedes betroffene Feld auf einer eigenen Zeile; geschrieben ist nichts.
+        for item in exc.contradictions:
+            typer.echo(f"WIDERSPRUCH {item.field}: {item.message}", err=True)
+        raise typer.Exit(3) from exc
     except baseline.BaselineError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc
 
-    path = baseline.write_thresholds(baseline.observe(sample), out)
+    path = baseline.write_thresholds(document, out)
     typer.echo(
         f"{sample.domain}/{sample.entity}: {path.as_posix()} "
         f"({sample.frame.height} Records aus Lauf {sample.run_ids[0]})"

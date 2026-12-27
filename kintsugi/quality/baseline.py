@@ -5,8 +5,23 @@ docs/02-site-packs.md §Feldsemantik: ``min_fill_rate`` „wird beim Anlegen aus
 Baseline-Lauf abgeleitet, nicht geraten". Dieses Modul liefert den Baseline-Lauf als
 Daten: ``load_sample`` liest die Records aus PostgreSQL (SQLAlchemy Core auf dem
 synchronen psycopg3-Treiber, ADR-008), ``observe`` rechnet die Beobachtungen aus dem
-Frame, ``write_thresholds`` schreibt sie nach
+Frame, ``derive`` macht daraus Schwellwerte, ``write_thresholds`` schreibt sie nach
 ``baselines/<domain>/<entity>/thresholds.json``.
+
+**Jede Zahl traegt ihre Herkunft** (I1.7.2). Ein Schwellwert ist ein Record
+``{value, rule, observed, sample_size}``: was gilt, nach welcher Regel, aus welcher
+Beobachtung, ueber wie viele Werte. Die fuenf Regeln stehen als reine Funktionen in
+diesem Modul (``min_fill_rate_rule`` bis ``max_duplicate_rate_rule``). Abgeleitet
+wird nur, was das Pack schon deklariert: eine Baseline ersetzt geschaetzte Zahlen,
+sie erfindet keine neuen Constraints. Ein Feld ohne ``sane_range`` bekommt keine,
+ein Feld ohne ``enum`` auch nicht.
+
+**Die Goldens haben das letzte Wort.** Liegt ein Sollwert einer Golden-Fixture
+ausserhalb eines abgeleiteten Bereichs oder Enums, bricht ``derive`` mit
+``ContradictionError`` ab und nennt jedes betroffene Feld; geschrieben wird dann
+nichts. Dasselbe gilt fuer ein Pflichtfeld, das seltener als in der Haelfte der
+Zeilen gefuellt ist: die Untergrenze 0.5 laege ueber der Beobachtung, der Schwellwert
+loeste beim naechsten Lauf aus.
 
 **Der Weg zu ``thresholds.json`` importiert nichts aus dem Profiling-Extra.**
 ydata-profiling zieht rund 50 Pakete (pandas, matplotlib, scipy, numba) und lebt
@@ -31,11 +46,15 @@ beim ersten Lauf aus oder nie.
 
 from __future__ import annotations
 
+import hashlib
+import importlib.metadata
 import importlib.util
 import json
+import math
+import platform
 import statistics
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
@@ -43,6 +62,8 @@ from uuid import UUID
 import polars as pl
 from sqlalchemy import and_, or_, select
 
+from kintsugi import __version__
+from kintsugi.harness.expected_model import ExpectedFixture
 from kintsugi.packs.model import SitePack
 from kintsugi.storage.tables import record, run, site_pack, snapshot
 
@@ -55,14 +76,23 @@ __all__ = [
     "PROFILING_HINT",
     "BaselineError",
     "BaselineSample",
+    "Contradiction",
+    "ContradictionError",
     "NoSuccessfulRunError",
     "ProfilingUnavailableError",
     "collect",
+    "derive",
+    "enum_rule",
+    "fixture_corpus_hash",
     "frame_from_payloads",
     "load_sample",
+    "max_duplicate_rate_rule",
+    "min_fill_rate_rule",
+    "min_rows_rule",
     "observe",
     "profiling_available",
     "render",
+    "sane_range_rule",
     "thresholds_path",
     "write_profile_html",
     "write_thresholds",
@@ -90,6 +120,23 @@ class NoSuccessfulRunError(BaselineError):
 
 class ProfilingUnavailableError(BaselineError):
     """``profile.html`` verlangt das Profiling-Extra, und es ist nicht installiert."""
+
+
+@dataclass(frozen=True)
+class Contradiction:
+    """Ein abgeleiteter Wert, der einem Golden-Sollwert oder sich selbst widerspricht."""
+
+    field: str
+    message: str
+
+
+class ContradictionError(BaselineError):
+    """Die Ableitung widerspricht den Goldens. Traegt jedes betroffene Feld."""
+
+    def __init__(self, contradictions: Sequence[Contradiction]) -> None:
+        self.contradictions = tuple(contradictions)
+        lines = [f"{item.field}: {item.message}" for item in self.contradictions]
+        super().__init__("Ableitung widerspricht den Golden-Fixtures:\n" + "\n".join(lines))
 
 
 @dataclass(frozen=True)
@@ -298,6 +345,270 @@ def observe(sample: BaselineSample) -> dict[str, object]:
             "fields": fields,
             "duplicate_rate": _num(sample.duplicate_rate),
             "median_rows": _num(statistics.median(sample.run_rows)) if sample.run_rows else 0.0,
+        },
+    }
+
+
+# --------------------------------------------------------------------------
+# Die fuenf Ableitungsregeln. Rein, ohne Frame: jede ist einzeln pruefbar.
+# --------------------------------------------------------------------------
+
+FILL_RATE_MARGIN = 0.02
+REQUIRED_FILL_RATE_FLOOR = 0.5  # docs/02: ein Pflichtfeld darf nicht unter 0.5 liegen
+RANGE_SPREAD_FACTOR = 0.5
+DUPLICATE_RATE_FLOOR = 0.01
+
+RULE_MIN_FILL_RATE_REQUIRED = "round(observed - 0.02, 2), never above observed, floor 0.5"
+RULE_MIN_FILL_RATE_OPTIONAL = "round(observed - 0.02, 2), never above observed, floor 0.0"
+RULE_SANE_RANGE = "[p01 - 0.5*(p99-p01), p99 + 0.5*(p99-p01)], rounded outward"
+RULE_SANE_RANGE_CLAMPED = RULE_SANE_RANGE + ", clamped at 0"
+RULE_ENUM = "union(declared, observed), never a narrowing"
+RULE_MIN_ROWS = (
+    "floor(median_rows * (1 - row_count_deviation)), capped at discovery.max_urls_per_run"
+)
+RULE_MAX_DUPLICATE_RATE = "max(2 * observed, 0.01), 3 decimals"
+
+
+def min_fill_rate_rule(observed: float, *, required: bool) -> float:
+    """``round(observed - 0.02, 2)`` mit Untergrenze 0.5 (Pflichtfeld) bzw. 0.0.
+
+    Die Untergrenze kann ein Pflichtfeld ueber seine Beobachtung heben (beobachtet
+    0.4, abgeleitet 0.5). Das ist kein Schwellwert, sondern ein Widerspruch; ihn zu
+    melden ist Sache von ``derive``.
+    """
+    floor = REQUIRED_FILL_RATE_FLOOR if required else 0.0
+    return max(round(observed - FILL_RATE_MARGIN, 2), floor)
+
+
+def _outward(value: float, *, digits: int, up: bool) -> float:
+    """Rundet vom Bereich weg. Vorher auf 9 Stellen, damit 84.50000000000001 nicht 84.51 wird."""
+    scale = float(10**digits)
+    scaled = round(value * scale, 9 - digits)
+    return (math.ceil(scaled) if up else math.floor(scaled)) / scale
+
+
+def sane_range_rule(
+    p01: float, p99: float, *, integer: bool, non_negative: bool
+) -> tuple[float, float]:
+    """Der 1-%-bis-99-%-Kern, je Seite um seine halbe Breite geweitet, nach aussen gerundet.
+
+    Ganzzahlfelder runden auf ganze Zahlen, Dezimalfelder auf zwei Stellen. Ein Feld,
+    dessen deklarierter Bereich nicht unter null beginnt, bekommt auch abgeleitet
+    keine negative Untergrenze.
+    """
+    spread = p99 - p01
+    digits = 0 if integer else 2
+    low = _outward(p01 - RANGE_SPREAD_FACTOR * spread, digits=digits, up=False)
+    high = _outward(p99 + RANGE_SPREAD_FACTOR * spread, digits=digits, up=True)
+    if non_negative:
+        low = max(low, 0.0)
+    return (low, high)
+
+
+def enum_rule(declared: Sequence[str], observed: Sequence[str]) -> list[str]:
+    """Deklariert plus neu beobachtet. Die deklarierte Reihenfolge bleibt, Neues folgt sortiert.
+
+    Nie eine Verengung (F3): books beobachtet nur ``GBP``, weil ``currency`` aus dem
+    Pfundzeichen stammt. ``[GBP, CHF, EUR, USD]`` auf ``[GBP]`` zu kuerzen machte
+    jeden kuenftigen Nicht-GBP-Wert zu einer falschen ``enum_violation`` (M16).
+    """
+    known = set(declared)
+    return [*declared, *sorted(value for value in set(observed) if value not in known)]
+
+
+def min_rows_rule(median_rows: float, *, row_count_deviation: float, max_urls_per_run: int) -> int:
+    """``floor(median * (1 - deviation))``, hoechstens ``discovery.max_urls_per_run``."""
+    floor_rows = math.floor(round(median_rows * (1 - row_count_deviation), 9))
+    return max(min(floor_rows, max_urls_per_run), 0)
+
+
+def max_duplicate_rate_rule(observed: float) -> float:
+    """Das Doppelte der Beobachtung, mindestens 0.01, auf drei Stellen."""
+    return min(round(max(2 * observed, DUPLICATE_RATE_FLOOR), 3), 1.0)
+
+
+def _threshold(value: object, rule: str, observed: object, sample_size: int) -> dict[str, object]:
+    return {"value": value, "rule": rule, "observed": observed, "sample_size": sample_size}
+
+
+def _as_number(value: float, *, integer: bool) -> float | int:
+    return int(value) if integer else _num(value)
+
+
+# --------------------------------------------------------------------------
+# Golden-Fixtures: Herkunfts-Hash und Sollwerte fuer die Widerspruchspruefung.
+# --------------------------------------------------------------------------
+
+
+def _golden_dirs(fixtures_root: Path, domain: str, entity: str) -> list[tuple[str, Path]]:
+    """``(content_hash, Verzeichnis)`` je Golden-Fixture, in Pfadreihenfolge."""
+    golden = fixtures_root / domain / entity / "golden"
+    found: list[tuple[str, Path]] = []
+    for meta_path in sorted(golden.glob("*/meta.json")):
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        # Ohne golden_label ist es ein Fremdformat (CssExtractor-Baseline), dieselbe
+        # Abgrenzung wie im Replay-Harness.
+        if "golden_label" in meta and (meta_path.parent / "expected.json").is_file():
+            found.append((str(meta["content_hash"]), meta_path.parent))
+    if not found:
+        raise BaselineError(f"keine Golden-Fixtures unter {golden.as_posix()}")
+    return found
+
+
+def fixture_corpus_hash(fixtures_root: Path, domain: str, entity: str) -> str:
+    """sha256 ueber die sortierten Inhalts-Hashes der Golden-Fixtures von (domain, entity).
+
+    Haelt fest, gegen welchen Golden-Bestand die Widerspruchspruefung lief: aendert
+    sich eine Fixture, passt der Hash in ``thresholds.json`` nicht mehr.
+    """
+    hashes = sorted(content_hash for content_hash, _ in _golden_dirs(fixtures_root, domain, entity))
+    return hashlib.sha256("\n".join(hashes).encode("ascii")).hexdigest()
+
+
+def _golden_contradictions(
+    fields: Mapping[str, Mapping[str, Mapping[str, Any]]],
+    fixtures_root: Path,
+    domain: str,
+    entity: str,
+) -> list[Contradiction]:
+    out: list[Contradiction] = []
+    for _, directory in _golden_dirs(fixtures_root, domain, entity):
+        expected = ExpectedFixture.model_validate_json(
+            (directory / "expected.json").read_text(encoding="utf-8")
+        )
+        for row in expected.expected_rows():
+            for name, cell in row.items():
+                derived = fields.get(name)
+                if derived is None or cell.value is None:
+                    continue
+                if "sane_range" in derived and not isinstance(cell.value, bool):
+                    low, high = derived["sane_range"]["value"]
+                    try:
+                        number = float(str(cell.value))
+                    except ValueError:
+                        continue
+                    if number < low or number > high:
+                        out.append(
+                            Contradiction(
+                                name,
+                                f"Golden {directory.name} erwartet {cell.value}, ausserhalb "
+                                f"der abgeleiteten sane_range [{low}, {high}]",
+                            )
+                        )
+                if "enum" in derived and str(cell.value) not in derived["enum"]["value"]:
+                    out.append(
+                        Contradiction(
+                            name,
+                            f"Golden {directory.name} erwartet {cell.value!r}, nicht im "
+                            f"abgeleiteten enum {derived['enum']['value']}",
+                        )
+                    )
+    return out
+
+
+def _tool_versions() -> dict[str, str]:
+    return {
+        "python": platform.python_version(),
+        "kintsugi": __version__,
+        "polars": pl.__version__,
+        "pandera": importlib.metadata.version("pandera"),
+    }
+
+
+def derive(
+    sample: BaselineSample, *, fixtures_root: Path, now: datetime | None = None
+) -> dict[str, object]:
+    """Das ``thresholds.json``-Dokument: Schwellwerte mit Regel, Beobachtung und Herkunft.
+
+    Wirft ``ContradictionError``, sobald ein abgeleiteter Wert einem Golden-Sollwert
+    widerspricht. Bis auf ``provenance.derived_at`` ist das Ergebnis eine reine
+    Funktion der Stichprobe und der Fixtures.
+    """
+    pack = sample.pack
+    observation = observe(sample)
+    sample_block: Mapping[str, Any] = observation["sample"]  # type: ignore[assignment]
+    observed: Mapping[str, Any] = observation["observed"]  # type: ignore[assignment]
+    considered = int(sample_block["rows_considered"])
+    contradictions: list[Contradiction] = []
+
+    fields: dict[str, dict[str, dict[str, object]]] = {}
+    for name, fschema in pack.schema_.fields.items():
+        seen: Mapping[str, Any] = observed["fields"][name]
+        fill_rate = float(seen["fill_rate"])
+        min_fill_rate = min_fill_rate_rule(fill_rate, required=fschema.required)
+        if min_fill_rate > fill_rate:
+            contradictions.append(
+                Contradiction(
+                    name,
+                    f"Pflichtfeld mit beobachteter Fill-Rate {fill_rate} unter der "
+                    f"Untergrenze {REQUIRED_FILL_RATE_FLOOR}",
+                )
+            )
+        entry: dict[str, dict[str, object]] = {
+            "min_fill_rate": _threshold(
+                min_fill_rate,
+                RULE_MIN_FILL_RATE_REQUIRED if fschema.required else RULE_MIN_FILL_RATE_OPTIONAL,
+                fill_rate,
+                considered,
+            )
+        }
+        if fschema.sane_range is not None and "p01" in seen:
+            integer = fschema.type == "integer"
+            non_negative = fschema.sane_range[0] >= 0
+            low, high = sane_range_rule(
+                float(seen["p01"]), float(seen["p99"]), integer=integer, non_negative=non_negative
+            )
+            entry["sane_range"] = _threshold(
+                [_as_number(low, integer=integer), _as_number(high, integer=integer)],
+                RULE_SANE_RANGE_CLAMPED if non_negative else RULE_SANE_RANGE,
+                {"p01": seen["p01"], "p99": seen["p99"]},
+                int(seen["filled"]),
+            )
+        if fschema.enum is not None:
+            entry["enum"] = _threshold(
+                enum_rule(fschema.enum, seen["distinct"]),
+                RULE_ENUM,
+                list(seen["distinct"]),
+                int(seen["filled"]),
+            )
+        fields[name] = entry
+
+    median_rows = float(observed["median_rows"])
+    quality = {
+        "min_rows_per_run": _threshold(
+            min_rows_rule(
+                median_rows,
+                row_count_deviation=pack.quality.row_count_deviation,
+                max_urls_per_run=pack.discovery.max_urls_per_run,
+            ),
+            RULE_MIN_ROWS,
+            _num(median_rows),
+            len(sample.run_rows),
+        ),
+        "max_duplicate_rate": _threshold(
+            max_duplicate_rate_rule(float(observed["duplicate_rate"])),
+            RULE_MAX_DUPLICATE_RATE,
+            observed["duplicate_rate"],
+            considered,
+        ),
+    }
+
+    contradictions += _golden_contradictions(fields, fixtures_root, sample.domain, sample.entity)
+    if contradictions:
+        raise ContradictionError(contradictions)
+
+    stamp = (now or datetime.now(UTC)).astimezone(UTC)
+    return {
+        "domain": sample.domain,
+        "entity": sample.entity,
+        "fields": fields,
+        "quality": quality,
+        "provenance": {
+            "source_run_ids": [str(run_id) for run_id in sample.run_ids],
+            "derived_at": stamp.isoformat(timespec="seconds").replace("+00:00", "Z"),
+            "pack_version": pack.version,
+            "tool_versions": _tool_versions(),
+            "fixture_corpus_hash": fixture_corpus_hash(fixtures_root, sample.domain, sample.entity),
         },
     }
 
