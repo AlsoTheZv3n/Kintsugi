@@ -29,9 +29,7 @@ import json
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from jsonpath_ng import parse as jsonpath_parse
-
-from kintsugi.extract.jsonpath_fields import apply_field_map, compile_field_map
+from kintsugi.extract.jsonpath_fields import apply_field_map, compile_field_map, compile_path
 from kintsugi.fetch.robots import RobotsDenied
 from kintsugi.packs.model import XhrSource
 
@@ -82,7 +80,7 @@ def _is_json(content_type: str | None) -> bool:
 def _rows(payload: object, row_root: str | None) -> list[dict[str, object]]:
     """Die Zeilen unter ``row_root`` (bare Array: ``$[*]``); nur dict-Zeilen zaehlen."""
     if row_root:
-        found = [match.value for match in jsonpath_parse(row_root).find(payload)]
+        found = [match.value for match in compile_path(row_root).find(payload)]
     elif isinstance(payload, list):
         found = list(payload)
     else:

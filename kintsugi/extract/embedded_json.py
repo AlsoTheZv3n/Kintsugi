@@ -32,11 +32,10 @@ import json
 import re
 from typing import TYPE_CHECKING, cast
 
-from jsonpath_ng import parse as jsonpath_parse
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
 from kintsugi.extract.base import register
-from kintsugi.extract.jsonpath_fields import apply_field_map, compile_field_map
+from kintsugi.extract.jsonpath_fields import apply_field_map, compile_field_map, compile_path
 from kintsugi.packs.model import EmbeddedJsonSource
 
 if TYPE_CHECKING:
@@ -154,7 +153,7 @@ def _load(doc: LexborHTMLParser, source: EmbeddedJsonSource) -> object | None:
 def _navigate(payload: object, root: str | None) -> object:
     if not root:
         return payload
-    expr = jsonpath_parse(root if root.startswith("$") else "$." + root)
+    expr = compile_path(root)
     found: list[object] = [match.value for match in expr.find(payload)]
     if not found:
         return None

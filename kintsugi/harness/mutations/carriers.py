@@ -28,10 +28,10 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, cast
 
-from jsonpath_ng import parse as jsonpath_parse
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
 from kintsugi.extract.embedded_json import slice_literal, var_assignment_pattern
+from kintsugi.extract.jsonpath_fields import compile_path
 from kintsugi.packs.model import CssSource, EmbeddedJsonSource, SitePack, XhrSource
 
 if TYPE_CHECKING:
@@ -226,8 +226,7 @@ class DomDoc:
 
 def _find(path: str, obj: object) -> list[Any]:
     """Die jsonpath-Treffer (fuehrendes ``$`` optional, wie in ``jsonpath_fields``)."""
-    expr = jsonpath_parse(path if path.startswith("$") else "$." + path)
-    return list(expr.find(obj))
+    return list(compile_path(path).find(obj))
 
 
 def _flatten(prefix: str, value: object, out: Counter[Leaf]) -> None:
