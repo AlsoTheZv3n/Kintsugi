@@ -108,8 +108,9 @@ quality:
 
 baseline:
   source_run_ids:
+    - 58b540ca-6972-4ef2-86d4-bb7e77ecd1c3
     - f85e50ff-a34e-479b-84e0-a3ed090cb529
-  derived_at: '2026-12-27T14:08:51Z'
+  derived_at: '2026-12-27T15:16:48Z'
 
 healing:
   enabled: false

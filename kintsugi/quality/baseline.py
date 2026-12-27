@@ -373,9 +373,7 @@ RULE_MIN_FILL_RATE_OPTIONAL = "round(observed - 0.02, 2), never above observed, 
 RULE_SANE_RANGE = "[p01 - 0.5*(p99-p01), p99 + 0.5*(p99-p01)], rounded outward"
 RULE_SANE_RANGE_CLAMPED = RULE_SANE_RANGE + ", clamped at 0"
 RULE_ENUM = "union(declared, observed), never a narrowing"
-RULE_MIN_ROWS = (
-    "floor(median_rows * (1 - row_count_deviation)), capped at discovery.max_urls_per_run"
-)
+RULE_MIN_ROWS = "floor(median_rows * (1 - row_count_deviation))"
 RULE_MAX_DUPLICATE_RATE = "max(2 * observed, 0.01), 3 decimals"
 
 SKIP_KEY_COMPONENT = "natural key component: an identifier, not a measurement"
@@ -428,10 +426,16 @@ def enum_rule(declared: Sequence[str], observed: Sequence[str]) -> list[str]:
     return [*declared, *sorted(value for value in set(observed) if value not in known)]
 
 
-def min_rows_rule(median_rows: float, *, row_count_deviation: float, max_urls_per_run: int) -> int:
-    """``floor(median * (1 - deviation))``, hoechstens ``discovery.max_urls_per_run``."""
-    floor_rows = math.floor(round(median_rows * (1 - row_count_deviation), 9))
-    return max(min(floor_rows, max_urls_per_run), 0)
+def min_rows_rule(median_rows: float, *, row_count_deviation: float) -> int:
+    """``floor(median * (1 - deviation))``: der Median der Laeufe, um die Toleranz gesenkt.
+
+    Kein Deckel bei ``discovery.max_urls_per_run`` (#146). Der verglich Zeilen mit
+    URLs: bei einer Entitaet je Seite griff er nie, weil der Boden unter dem Median
+    liegt und der Median unter der URL-Zahl; bei mehreren Entitaeten je Seite
+    drueckte er den Boden weit unter das Beobachtete (scrapethissite: 87 Filme aus
+    6 Seeds, Boden 60, gedeckelt auf 20).
+    """
+    return max(math.floor(round(median_rows * (1 - row_count_deviation), 9)), 0)
 
 
 def max_duplicate_rate_rule(observed: float) -> float:
@@ -613,11 +617,7 @@ def derive(
     median_rows = float(observed["median_rows"])
     quality = {
         "min_rows_per_run": _threshold(
-            min_rows_rule(
-                median_rows,
-                row_count_deviation=pack.quality.row_count_deviation,
-                max_urls_per_run=pack.discovery.max_urls_per_run,
-            ),
+            min_rows_rule(median_rows, row_count_deviation=pack.quality.row_count_deviation),
             RULE_MIN_ROWS,
             _num(median_rows),
             len(sample.run_rows),

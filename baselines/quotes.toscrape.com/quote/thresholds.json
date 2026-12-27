@@ -36,11 +36,12 @@
     }
   },
   "provenance": {
-    "derived_at": "2026-12-27T14:08:51Z",
+    "derived_at": "2026-12-27T15:16:48Z",
     "fixture_corpus_hash": "28f0031b9f1c9d9a6b0455d9eedfb166fc8fce3fbb97e20f65017472ff603147",
-    "pack_version": 1,
+    "pack_version": 2,
     "skipped": [],
     "source_run_ids": [
+      "58b540ca-6972-4ef2-86d4-bb7e77ecd1c3",
       "f85e50ff-a34e-479b-84e0-a3ed090cb529"
     ],
     "tool_versions": {
@@ -59,8 +60,8 @@
     },
     "min_rows_per_run": {
       "observed": 100.0,
-      "rule": "floor(median_rows * (1 - row_count_deviation)), capped at discovery.max_urls_per_run",
-      "sample_size": 1,
+      "rule": "floor(median_rows * (1 - row_count_deviation))",
+      "sample_size": 2,
       "value": 70
     }
   }

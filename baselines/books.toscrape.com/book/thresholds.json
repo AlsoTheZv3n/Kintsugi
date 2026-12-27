@@ -81,7 +81,7 @@
     }
   },
   "provenance": {
-    "derived_at": "2026-12-27T14:43:34Z",
+    "derived_at": "2026-12-27T15:16:47Z",
     "fixture_corpus_hash": "767eb76531ee37f434d977be864abb52c7fb386e7ea778a70ca7a50d6894f7da",
     "pack_version": 1,
     "skipped": [],
@@ -104,7 +104,7 @@
     },
     "min_rows_per_run": {
       "observed": 1000.0,
-      "rule": "floor(median_rows * (1 - row_count_deviation)), capped at discovery.max_urls_per_run",
+      "rule": "floor(median_rows * (1 - row_count_deviation))",
       "sample_size": 1,
       "value": 700
     }
