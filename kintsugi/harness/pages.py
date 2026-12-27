@@ -18,6 +18,8 @@ sind neue Dokumente und entstehen erst bei der Mutation.
 
 from __future__ import annotations
 
+import gzip
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -34,7 +36,15 @@ if TYPE_CHECKING:
     from kintsugi.harness.expected_model import ExpectedFixture
     from kintsugi.packs.model import SitePack
 
-__all__ = ["PACK_DIRS", "BaselineRun", "GoldenPage", "Page", "is_json", "load_baseline"]
+__all__ = [
+    "PACK_DIRS",
+    "BaselineRun",
+    "GoldenPage",
+    "Page",
+    "is_json",
+    "load_baseline",
+    "load_site",
+]
 
 # Quellen-Key -> (Pack-Verzeichnis, Entitaet). Das Pack-Verzeichnis ist die
 # ``domain`` des Packs und weicht bei scrapethissite vom Host der Eintritts-URL ab
@@ -140,3 +150,33 @@ def load_baseline(
         parse_count=corpus.parse_count,
         trees=trees,
     )
+
+
+def load_site(source_key: str, *, fixtures_root: Path = Path("fixtures")) -> dict[str, Page]:
+    """Was die Quelle offline unter welcher URL ausliefert (fuer die Discovery, M10).
+
+    books traegt dafuer einen eigenen Corpus mit Index- **und** Detailseiten
+    (``corpus/manifest.json``, derselbe Bestand wie der lokale Fixture-Server der
+    Phase-0-DoD) — die Paginierung laeuft ueber die Index-Seiten. Bei quotes und
+    scrapethissite sind die Listen-/Seed-URLs selbst die Datenseiten; dort ist die
+    „Site" der Basislauf, nach URL geschluesselt.
+    """
+    if source_key not in PHASE1_SOURCES:
+        raise KeyError(f"unbekannter Quellen-Key: {source_key!r}")
+    domain, entity = PACK_DIRS[source_key]
+    corpus = fixtures_root / domain / entity / "corpus"
+    manifest_path = corpus / "manifest.json"
+    if manifest_path.exists():
+        origin = PHASE1_SOURCES[source_key].entry_url.rstrip("/")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        return {
+            origin + path: Page(
+                url=origin + path,
+                body=gzip.decompress((corpus / entry["blob"]).read_bytes()),
+                content_type=entry.get("content_type", "text/html"),
+                http_status=entry.get("http_status", 200),
+            )
+            for path, entry in manifest.items()
+        }
+    base = load_baseline(source_key, fixtures_root=fixtures_root)
+    return {page.url: page for page in base.pages}

@@ -24,13 +24,16 @@ Die Schwelle prueft die Menge einer echten Quelle, nicht die des Testbestands.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from functools import cache
 from typing import TYPE_CHECKING
 
 from kintsugi.classify.enums import HarnessOutcome
-from kintsugi.harness.evidence import structural_evidence
-from kintsugi.harness.mutations import Mutation, MutationKind, MutationResult
-from kintsugi.harness.simulate import Assessment, assess, observe
+from kintsugi.harness.evidence import discovery_evidence, structural_evidence
+from kintsugi.harness.mutations import Mutation, MutationKind, MutationResult, RunContext
+from kintsugi.harness.mutations.discovery import discover_offline
+from kintsugi.harness.pages import Page, load_site
+from kintsugi.harness.simulate import NO_HISTORY, Assessment, Observation, assess, observe
 from kintsugi.heal_protocol import HealerCapabilities
 
 if TYPE_CHECKING:
@@ -41,7 +44,7 @@ if TYPE_CHECKING:
     from kintsugi.harness.pages import BaselineRun
     from kintsugi.packs.model import SitePack
 
-__all__ = ["DEFAULT_SEED", "CaseResult", "CatalogError", "evaluate", "harness_pack"]
+__all__ = ["DEFAULT_SEED", "CaseResult", "CatalogError", "evaluate", "harness_pack", "site_for"]
 
 DEFAULT_SEED = 1337
 
@@ -119,22 +122,125 @@ def _evaluate_document(
         for name in result.affected_fields:
             if name not in affected:
                 affected.append(name)
+    return _case(
+        entry,
+        base,
+        reference,
+        assessment,
+        affected=tuple(affected),
+        detail=results[0].detail,
+        applicable=all(result.applicable for result in results),
+    )
+
+
+def _case(
+    entry: Mutation,
+    base: BaselineRun,
+    reference: Assessment,
+    assessment: Assessment,
+    *,
+    affected: tuple[str, ...],
+    detail: Mapping[str, str],
+    applicable: bool = True,
+) -> CaseResult:
     classification = assessment.classification
     return CaseResult(
         mutation_id=entry.id,
         source_key=base.source_key,
-        applicable=all(result.applicable for result in results),
+        applicable=applicable,
         outcome=classification.outcome,
         incident_kinds=classification.incident_kinds,
         signals=classification.signals,
-        affected_fields=tuple(affected),
+        affected_fields=affected,
         severity=_severity(classification.signals),
         status=assessment.status,
         heal_attempts=assessment.heal_attempts,
         reference_clean=_is_clean(reference),
         reference=reference,
         assessment=assessment,
-        detail=dict(results[0].detail),
+        detail=dict(detail),
+    )
+
+
+def _signal_fields(assessment: Assessment) -> tuple[str, ...]:
+    """Die Felder, an denen die Signale des Falls haengen (in Signal-Reihenfolge)."""
+    out: list[str] = []
+    for signal in assessment.classification.signals:
+        if signal.field is not None and signal.field not in out:
+            out.append(signal.field)
+    return tuple(out)
+
+
+@cache
+def site_for(source_key: str) -> dict[str, Page]:
+    """Die Site einer Quelle — einmal je Prozess gelesen (der Bestand ist unveraenderlich)."""
+    return load_site(source_key)
+
+
+def _fetch(site: Mapping[str, Page], urls: list[str]) -> list[Page]:
+    """Die Seiten zu den entdeckten URLs; was die Site nicht kennt, ist ein 404."""
+    return [site.get(url) or Page(url=url, body=b"", http_status=404) for url in urls]
+
+
+def _served(observation: Observation) -> int:
+    return sum(1 for outcome in observation.outcomes if outcome.page.http_status == 200)
+
+
+def _evaluate_discovery(
+    entry: Mutation, base: BaselineRun, seed: int, capabilities: HealerCapabilities
+) -> CaseResult:
+    site = site_for(base.source_key)
+    mutated_site = entry.fn(base.pack, site, seed)
+    if not isinstance(mutated_site, dict):
+        raise CatalogError(f"{entry.id}: DiscoveryMutation lieferte keine Site-Abbildung")
+
+    reference_urls = discover_offline(base.pack, site)
+    mutated_urls = discover_offline(base.pack, mutated_site)
+    reference_raw = observe(base.pack, _fetch(site, reference_urls))
+    pack = harness_pack(base.pack, len(reference_raw.records))
+    reference_obs = replace(reference_raw, pack=pack)  # nur die Mindestzeilenzahl aendert sich
+    mutated_obs = observe(pack, _fetch(mutated_site, mutated_urls))
+
+    reference = assess(reference_obs, capabilities=capabilities)
+    assessment = assess(
+        mutated_obs,
+        capabilities=capabilities,
+        evidence=discovery_evidence(_served(reference_obs), _served(mutated_obs)),
+    )
+    detail = {
+        "urls_before": str(len(reference_urls)),
+        "urls_after": str(len(mutated_urls)),
+        "pages_after": str(_served(mutated_obs)),
+    }
+    return _case(entry, base, reference, assessment, affected=(), detail=detail)
+
+
+def _evaluate_run(
+    entry: Mutation, base: BaselineRun, seed: int, capabilities: HealerCapabilities
+) -> CaseResult:
+    expected_rows = sum(item.expected.expected_row_count for item in base.golden)
+    pack = harness_pack(base.pack, expected_rows)
+    context = RunContext(pack=pack, pages=base.pages, history=NO_HISTORY)
+    mutated = entry.fn(context, seed)
+    if not isinstance(mutated, RunContext):
+        raise CatalogError(f"{entry.id}: RunMutation lieferte keinen RunContext")
+
+    reference_obs = observe(pack, context.pages, history=mutated.history)
+    mutated_obs = observe(mutated.pack, mutated.pages, history=mutated.history)
+    reference = assess(reference_obs, capabilities=capabilities)
+    assessment = assess(
+        mutated_obs,
+        capabilities=capabilities,
+        evidence=structural_evidence(reference_obs, mutated_obs),
+    )
+    return _case(
+        entry,
+        base,
+        reference,
+        assessment,
+        affected=_signal_fields(assessment),
+        detail=mutated.detail,
+        applicable="stub" not in mutated.detail,
     )
 
 
@@ -150,4 +256,6 @@ def evaluate(
         raise CatalogError(f"{entry.id} ist fuer {base.source_key!r} nicht deklariert")
     if entry.kind is MutationKind.DocumentMutation:
         return _evaluate_document(entry, base, seed, capabilities)
-    raise CatalogError(f"{entry.id}: Art {entry.kind.value} wird noch nicht ausgewertet")
+    if entry.kind is MutationKind.DiscoveryMutation:
+        return _evaluate_discovery(entry, base, seed, capabilities)
+    return _evaluate_run(entry, base, seed, capabilities)
