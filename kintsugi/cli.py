@@ -235,6 +235,52 @@ def run(
     raise typer.Exit(0)
 
 
+harness_app = typer.Typer(
+    name="harness",
+    help="Mutations-Harness: Bewertungstabelle ausgeben und Berichte schreiben.",
+    no_args_is_help=True,
+)
+app.add_typer(harness_app)
+
+
+@harness_app.command("report")
+def harness_report(
+    out: Annotated[Path, typer.Option("--out", help="Zielverzeichnis der Berichte")] = Path(
+        "reports"
+    ),
+    check: Annotated[
+        bool, typer.Option("--check/--no-check", help="Exit 1 bei Abweichung vom Soll")
+    ] = True,
+    as_json: Annotated[bool, typer.Option("--json")] = False,
+) -> None:
+    """Wertet den Mutationskatalog aus und schreibt ``harness.json`` und ``harness.md``.
+
+    Offline, ohne Datenbank. Exit 1, wenn ein Fall von seinem deklarierten Outcome
+    (``expect_without_healer``) abweicht — der Bericht wird trotzdem geschrieben.
+    """
+    from kintsugi.harness.report import (
+        build_report,
+        evaluate_catalog,
+        render_terminal,
+        write_reports,
+    )
+
+    report = build_report(evaluate_catalog())
+    json_path, markdown_path = write_reports(report, out)
+    if as_json:
+        typer.echo(report.model_dump_json(indent=2))
+    else:
+        for line in render_terminal(report):
+            typer.echo(line)
+        typer.echo("")
+        typer.echo(f"Berichte: {json_path} · {markdown_path}")
+    if report.deviations:
+        ids = ", ".join(f"{row.mutation_id}-{row.source}" for row in report.deviations)
+        typer.echo(f"Abweichung vom deklarierten Outcome: {ids}", err=True)
+        if check:
+            raise typer.Exit(1)
+
+
 @app.command()
 def replay(
     domain: Annotated[str, typer.Argument(help="Quelle mit einem Pack unter packs/")],

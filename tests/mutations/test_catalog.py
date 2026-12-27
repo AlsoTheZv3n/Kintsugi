@@ -12,6 +12,9 @@ ausloesen *darf*. Ohne Heiler ist das erwartete Ergebnis ueberall ``escalated``
 beziehungsweise ``no_action``.
 
 Kein Fall wird uebersprungen: Mutationen stellen ihre Vorbedingung selbst her.
+
+Jeder Fall meldet sein Ergebnis an ``harness/report.py``; nach dem Lauf steht daraus
+die Bewertungstabelle im Terminal und in ``reports/harness.{json,md}``.
 """
 
 from __future__ import annotations
@@ -19,8 +22,9 @@ from __future__ import annotations
 import pytest
 from kintsugi.classify.enums import HarnessOutcome
 from kintsugi.classify.outcome import INCIDENT_SEVERITY
-from kintsugi.harness.catalog import evaluate
+from kintsugi.harness.catalog import CaseResult, evaluate
 from kintsugi.harness.mutations import VALID_IDS, registry
+from kintsugi.harness.report import record_case
 from tests.mutations.conftest import SEED, SOURCE_KEYS, baseline_for, load_matrix
 
 CASES = [(mid, key) for mid in VALID_IDS for key in SOURCE_KEYS]
@@ -29,11 +33,11 @@ CASE_IDS = [f"{mid}-{key}" for mid, key in CASES]
 _PHASE1_OUTCOMES = (HarnessOutcome.escalated, HarnessOutcome.no_action)
 
 
-def check_case(mid: str, key: str) -> None:
-    """Wertet einen Fall aus und haelt ihn gegen Registry und Matrix."""
+def check_case(case: CaseResult) -> None:
+    """Haelt einen ausgewerteten Fall gegen Registry und Matrix."""
+    mid, key = case.mutation_id, case.source_key
     entry = registry.get(mid)
     expected = load_matrix()[f"{mid}-{key}"]
-    case = evaluate(entry, baseline_for(key), seed=SEED)
 
     # Der Fall laeuft wirklich (keine Identitaet, keine unerfuellte Vorbedingung),
     # und sein Vergleichslauf ist sauber — sonst mass er seine eigene Vorbedingung.
@@ -64,5 +68,8 @@ def check_case(mid: str, key: str) -> None:
 
 
 @pytest.mark.parametrize(("mid", "key"), CASES, ids=CASE_IDS)
-def test_katalog(mid: str, key: str) -> None:
-    check_case(mid, key)
+def test_katalog(mid: str, key: str, request: pytest.FixtureRequest) -> None:
+    case = evaluate(registry.get(mid), baseline_for(key), seed=SEED)
+    # Erst merken, dann pruefen: auch ein abweichender Fall gehoert in den Bericht.
+    record_case(request.config, case)
+    check_case(case)

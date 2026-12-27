@@ -36,10 +36,11 @@ if TYPE_CHECKING:
 
 __all__ = ["KNOWN_GAP", "m12_full_redesign", "redesign_root", "templates"]
 
+# Steht woertlich im Bericht (reports/harness.{json,md}), deshalb mit Umlauten.
 KNOWN_GAP = (
-    "Vollstaendiges Redesign: Wertanker und DOM-Diff finden keinen Halt, die Reparatur "
-    "braucht die LLM-Vorschlagsstufe (docs/04 Stufe 3) — geplant fuer Phase 4. Der eine "
-    "Fall hinter der veroeffentlichten Heilungsrate 11/12."
+    "Vollständiges Redesign: Wertanker und DOM-Diff finden keinen Halt, die Reparatur "
+    "braucht die LLM-Vorschlagsstufe (docs/04 Stufe 3) — geplant für Phase 4. Der eine "
+    "Fall hinter der veröffentlichten Heilungsrate 11/12."
 )
 
 

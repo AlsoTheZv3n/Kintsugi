@@ -31,6 +31,12 @@ data/
 snapshots/
 *.log
 
+# Erzeugte Berichte des Mutations-Harness (reports/harness.{json,md}). Das
+# Verzeichnis bleibt getrackt, sein Inhalt entsteht bei jedem Lauf neu und wird in
+# CI als Artefakt hochgeladen.
+reports/*
+!reports/.gitkeep
+
 # OS / editor
 .DS_Store
 Thumbs.db
