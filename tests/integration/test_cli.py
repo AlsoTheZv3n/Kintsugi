@@ -14,12 +14,13 @@ from alembic import command
 from alembic.config import Config
 from kintsugi.cli import app
 from kintsugi.config import get_settings
-from kintsugi.packs.loader import load_pack
 from kintsugi.storage.db import get_engine
 from kintsugi.storage.tables import run as run_table
 from kintsugi.storage.tables import site_pack
 from sqlalchemy import Connection, func, insert, select, text
 from typer.testing import CliRunner
+
+from tests.corpus_packs import corpus_pack
 
 pytestmark = pytest.mark.integration
 
@@ -68,7 +69,7 @@ def cli_env(tmp_path, monkeypatch) -> Iterator[dict[str, str]]:
 
 
 def _activate_pack(conn: Connection, base: str, *, min_rows: int = 200) -> None:
-    pack = load_pack("books.toscrape.com", "book", root=Path("packs"))
+    pack = corpus_pack("books.toscrape.com", "book")
     disc = pack.discovery.model_copy(
         update={
             "url_template": f"{base}/catalogue/page-{{n}}.html",

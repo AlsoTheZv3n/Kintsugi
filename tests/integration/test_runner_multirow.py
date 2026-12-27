@@ -19,7 +19,6 @@ from kintsugi.config import Settings
 from kintsugi.fetch.http import HttpFetcher
 from kintsugi.fetch.ratelimit import DomainLimiter
 from kintsugi.harness.pages import load_baseline
-from kintsugi.packs.loader import load_pack
 from kintsugi.packs.model import SitePack
 from kintsugi.runner import RunResult, run
 from kintsugi.storage.db import get_engine
@@ -27,6 +26,7 @@ from kintsugi.storage.tables import record, site_pack, snapshot
 from kintsugi.storage.tables import run as run_table
 from sqlalchemy import Connection, func, insert, select, text
 
+from tests.corpus_packs import corpus_pack
 from tests.fixture_server import Route, SiteServer, quotes_routes, scrapethissite_routes
 
 pytestmark = pytest.mark.integration
@@ -100,7 +100,7 @@ def _activate(conn: Connection, pack: SitePack) -> UUID:
 
 
 def _quotes_pack(base: str) -> SitePack:
-    pack = load_pack("quotes.toscrape.com", "quote", root=Path("packs"))
+    pack = corpus_pack("quotes.toscrape.com", "quote")
     pages = len(load_baseline("quotes_js").pages)
     return pack.model_copy(
         update={
@@ -113,7 +113,7 @@ def _quotes_pack(base: str) -> SitePack:
 
 
 def _films_pack(base: str) -> SitePack:
-    pack = load_pack("scrapethissite.com", "oscar_film", root=Path("packs"))
+    pack = corpus_pack("scrapethissite.com", "oscar_film")
     years = [page.url.rsplit("=", 1)[1] for page in load_baseline("scrapethissite_ajax").pages]
     xhr, *rest = pack.extract.sources
     endpoint = f"{base}{AJAX}?ajax=true&year={{year}}"

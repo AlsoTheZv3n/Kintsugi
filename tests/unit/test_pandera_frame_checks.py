@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pandera.polars as pa
 import polars as pl
-from kintsugi.packs.loader import load_pack
 from kintsugi.quality.pandera_gen import schema_from_sitepack
+
+from tests.corpus_packs import corpus_pack
 
 
 def _pack():
-    return load_pack("books.toscrape.com", "book", root=Path("packs"))
+    # Die Grenzen unten (200 Zeilen, 2 % Duplikate, 5 % Bereichsverletzungen) sind die
+    # des Stands vor der Baseline. Geprueft wird, dass der Generator die Zahlen des
+    # quality-Blocks trifft — nicht, welche Zahlen das ausgelieferte Pack gerade traegt.
+    return corpus_pack("books.toscrape.com", "book")
 
 
 def _frame(n: int, *, bad_price: int = 0, dup: int = 0) -> pl.DataFrame:

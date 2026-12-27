@@ -17,13 +17,14 @@ from kintsugi.config import Settings
 from kintsugi.fetch.base import FetchOutcome, FetchResult
 from kintsugi.fetch.http import HttpFetcher
 from kintsugi.fetch.ratelimit import DomainLimiter
-from kintsugi.packs.loader import load_pack
 from kintsugi.quality.run_metrics import RunMetrics
 from kintsugi.runner import run
 from kintsugi.storage.db import get_engine
 from kintsugi.storage.tables import incident, record, site_pack
 from kintsugi.storage.tables import run as run_table
 from sqlalchemy import Connection, func, insert, select, text
+
+from tests.corpus_packs import corpus_pack
 
 pytestmark = pytest.mark.integration
 
@@ -78,7 +79,7 @@ def _activate_pack(
     min_rows: int = 5,
     conditional: bool = True,
 ) -> UUID:
-    pack = load_pack("books.toscrape.com", "book", root=Path("packs"))
+    pack = corpus_pack("books.toscrape.com", "book")
     disc = pack.discovery.model_copy(
         update={
             "url_template": f"{base}/catalogue/page-{{n}}.html",

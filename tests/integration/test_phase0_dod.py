@@ -29,6 +29,8 @@ from kintsugi.storage.db import get_engine
 from kintsugi.storage.tables import record, site_pack, snapshot
 from sqlalchemy import Connection, func, insert, select, text
 
+from tests.corpus_packs import corpus_pack
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CONTACT = "kintsugi-bot (+mailto:ops@example.com)"
 
@@ -63,7 +65,7 @@ def _migrated_engine():
 
 
 def _activate_books_pack(conn: Connection, base: str) -> None:
-    pack = load_pack("books.toscrape.com", "book", root=Path("packs"))
+    pack = corpus_pack("books.toscrape.com", "book")
     disc = pack.discovery.model_copy(
         update={
             "url_template": f"{base}/catalogue/page-{{n}}.html",
