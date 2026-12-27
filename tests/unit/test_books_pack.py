@@ -26,8 +26,11 @@ def test_pack_besteht_die_statischen_pruefungen():
 
 def test_pack_kernwerte():
     pack = _pack()
-    assert pack.quality.min_rows_per_run == 200
-    assert pack.quality.thresholds_source == "provisional"
+    # Aus der Baseline abgeleitet (I1.7.2): der Boden liegt ueber der Phase-0-DoD von
+    # 200 Records und nie ueber dem, was die Discovery je Lauf hoechstens liefert.
+    assert 200 <= pack.quality.min_rows_per_run <= pack.discovery.max_urls_per_run
+    assert pack.quality.thresholds_source == "baseline"
+    assert pack.baseline is not None
     assert pack.healing.enabled is False
     assert pack.schema_.natural_key == ["upc"]
 

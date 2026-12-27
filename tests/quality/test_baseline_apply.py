@@ -3,7 +3,8 @@
 Kein Netz, keine Datenbank. Gearbeitet wird auf Kopien der drei Packs im Stand vor
 der Baseline (``tests/packs_provisional``); die Schwellwerte dazu stammen aus den
 Golden-Sollzeilen (``samples.golden_sample``). Die Packs unter ``packs/`` selbst fasst
-kein Test an.
+kein Test an; fuer sie gilt der Abschnitt am Ende: sie tragen genau das, was ``apply``
+aus den committeten ``thresholds.json`` schreibt.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from kintsugi.packs.validate import validate_pack
 from kintsugi.quality import baseline, baseline_apply
 from pydantic import ValidationError
 from tests.corpus_packs import PROVISIONAL_PACKS
-from tests.quality.samples import FIXTURES, PACKS, SOURCES, golden_sample
+from tests.quality.samples import FIXTURES, PACKS, PROJECT_ROOT, SOURCES, golden_sample
 from typer.testing import CliRunner
 
 runner = CliRunner()
@@ -460,3 +461,67 @@ def test_herkunftsblock_verlangt_mindestens_eine_lauf_id():
     raw["baseline"] = {"source_run_ids": [], "derived_at": "2026-12-27T12:00:00Z"}
     with pytest.raises(ValidationError, match="source_run_ids"):
         SitePack.model_validate(raw)
+
+
+# --------------------------------------------------------------------------
+# Die ausgelieferten Packs: Endzustand von I1.7.3
+# --------------------------------------------------------------------------
+
+BASELINES = PROJECT_ROOT / "baselines"
+SHIPPED = [
+    (domain, entity)
+    for domain, entity in SOURCES
+    if (BASELINES / domain / entity / "thresholds.json").is_file()
+]
+
+
+def test_jede_committete_baseline_gehoert_zu_einem_ausgelieferten_pack():
+    committed = {
+        (path.parent.parent.name, path.parent.name)
+        for path in BASELINES.glob("*/*/thresholds.json")
+    }
+    assert committed == set(SHIPPED)
+    assert SHIPPED, "keine Baseline committet — die Tests unten pruefen dann nichts"
+
+
+@pytest.mark.parametrize(("domain", "entity"), SHIPPED)
+def test_ausgeliefertes_pack_traegt_baseline_und_besteht_die_statische_pruefung(
+    domain: str, entity: str
+):
+    pack = load_pack(domain, entity, root=PACKS)
+    assert pack.quality.thresholds_source == "baseline"
+    assert "provisional" not in (PACKS / domain / f"{entity}.yaml").read_text("utf-8")
+    assert validate_pack(pack) == []
+
+
+@pytest.mark.parametrize(("domain", "entity"), SHIPPED)
+def test_ausgeliefertes_pack_ist_genau_das_was_apply_aus_der_baseline_schreibt(
+    domain: str, entity: str
+):
+    """Pack und ``thresholds.json`` gehoeren zusammen: ein erneutes apply aendert nichts.
+
+    Faengt beides: ein von Hand nachgezogener Schwellwert im Pack und eine neu
+    abgeleitete Baseline, die nie uebernommen wurde.
+    """
+    result = baseline_apply.plan(domain, entity, packs_root=PACKS, baselines_root=BASELINES)
+    assert result.diff == ""
+    assert result.changed_thresholds == ()
+
+    pack = load_pack(domain, entity, root=PACKS)
+    provenance = json.loads((BASELINES / domain / entity / "thresholds.json").read_text("utf-8"))[
+        "provenance"
+    ]
+    assert pack.baseline is not None
+    assert [str(run_id) for run_id in pack.baseline.source_run_ids] == provenance["source_run_ids"]
+    assert pack.baseline.derived_at == datetime.fromisoformat(
+        provenance["derived_at"].replace("Z", "+00:00")
+    )
+
+
+def test_der_provisorische_stand_ist_wirklich_provisorisch():
+    """Die Eingabe der Tests oben: ohne sie waere jedes --write dort ein No-op."""
+    for domain, entity in SOURCES:
+        pack = load_pack(domain, entity, root=PROVISIONAL_PACKS)
+        assert pack.quality.thresholds_source == "provisional"
+        assert pack.baseline is None
+        assert pack.version == 1

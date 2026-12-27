@@ -10,7 +10,7 @@
 apiVersion: kintsugi/v1
 domain: books.toscrape.com
 entity: book
-version: 1
+version: 2
 # UPC-Eindeutigkeit belegt, nicht angenommen: am 2026-07-21 ueber alle 1000
 # Detailseiten geprueft — 1000 Produkte, 1000 verschiedene UPCs, null Duplikate,
 # alle im Muster ^[a-f0-9]{16}$. natural_key: [upc] ist damit tragfaehig.
@@ -60,16 +60,16 @@ schema:
     title:
       type: string
       required: true
-      min_fill_rate: 0.99
+      min_fill_rate: 0.98
     price:
       type: decimal
       required: true
       min_fill_rate: 0.98
-      sane_range: [0.01, 10000]
+      sane_range: [0.0, 83.43]
     currency:
       type: string
       required: true
-      min_fill_rate: 1.0
+      min_fill_rate: 0.98
       enum: [GBP, CHF, EUR, USD]
       derived_from:
         source: price
@@ -77,20 +77,25 @@ schema:
     availability:
       type: integer
       required: false
-      min_fill_rate: 0.80
-      sane_range: [0, 100000]
+      min_fill_rate: 0.98
+      sane_range: [0, 28]
     upc:
       type: string
       required: true
-      min_fill_rate: 1.0
+      min_fill_rate: 0.98
       pattern: '^[a-f0-9]{16}$'
 
 quality:
-  min_rows_per_run: 200
+  min_rows_per_run: 700
   row_count_deviation: 0.30
-  max_duplicate_rate: 0.02
+  max_duplicate_rate: 0.01
   max_range_violation_rate: 0.05
-  thresholds_source: provisional
+  thresholds_source: baseline
+
+baseline:
+  source_run_ids:
+    - cadbe77c-159b-4684-9d6e-5e48a09b168b
+  derived_at: '2026-12-27T14:43:34Z'
 
 healing:
   enabled: false                 # kein Heiler in Phase 0; aktiviert ab Phase 2

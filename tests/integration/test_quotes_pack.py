@@ -159,13 +159,14 @@ def test_natural_key_aus_slug_nicht_anzeigename():
     )
 
 
-# --- AC5: fetch.strategy http, kein Browser, provisional, Compliance -----------
+# --- AC5: fetch.strategy http, kein Browser, Baseline-Schwellwerte, Compliance --
 
 
-def test_pack_deklariert_http_ohne_browser_und_provisional():
+def test_pack_deklariert_http_ohne_browser_und_baseline_schwellwerte():
     pack = _pack()
     assert pack.fetch.strategy == "http"
     assert pack.fetch.browser is None
-    assert pack.quality.thresholds_source == "provisional"
+    assert pack.quality.thresholds_source == "baseline"
+    assert pack.baseline is not None
     assert pack.compliance.tos_verdict == "permits"
     assert pack.compliance.reviewed_by
