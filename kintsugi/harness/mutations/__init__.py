@@ -3,8 +3,9 @@
 docs/07-test-targets.md §Mutationskatalog und §Umsetzung. Zweiundzwanzig
 Bruchszenarien (M01-M16 plus N01-N06) werden **an einem geparsten selectolax-Baum**
 gebrochen, nie per Regex, mit festem Seed fuer Reproduzierbarkeit. Diese Datei ist
-das Fundament, in das jedes andere Epic-Issue einsteckt; die konkreten Mutations-
-**Koerper** liefern #109-#115 (hier stehen deterministische Identitaets-Stubs).
+das Fundament, in das jedes andere Epic-Issue einsteckt; die Mutations-**Koerper**
+stehen in den Untermodulen (``document``, ``discovery``, ``redesign``, ``negative``,
+``run_level``).
 
 Drei Arten, weil vier Eintraege keine Baum-Edits sind (docs/07): ``DocumentMutation``
 ``(pack, page, seed) -> MutationResult``, ``DiscoveryMutation`` ``(pack, site, seed)
@@ -124,12 +125,20 @@ class RunContext:
     Lauf-Historie, gegen die das Profil gemessen wird. Die Historie ist ein
     hereingereichtes ``HistoryStats``-Literal, kein Datenbank-Lesen — der Katalog
     laeuft hinter einem Socket-Riegel und oeffnet nie eine Verbindung.
+
+    ``rows`` ist die Soll-Zeilenzahl je Seite (aus ``expected.json``, in der
+    Reihenfolge von ``pages``): N06 baut daraus den Median, gegen den der Lauf
+    „weniger" liefert. ``baseline`` sind die Seiten des Vergleichslaufs, wenn die
+    Mutation die Seitenmenge selbst zuschneidet (N05 nimmt zwanzig der Basisseiten,
+    damit 30 % exakt aufgeht); ``None`` heisst: die Seiten, die hereinkamen.
     """
 
     pack: SitePack
     pages: tuple[Page, ...]
     history: HistoryStats
     detail: Mapping[str, str] = field(default_factory=dict)
+    rows: tuple[int, ...] = ()
+    baseline: tuple[Page, ...] | None = None
 
 
 @dataclass(frozen=True)

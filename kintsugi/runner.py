@@ -369,7 +369,11 @@ def run(
             ),
             evidence=fetch_evidence,
         )
-        classification = classify(profile, precheck, pack, HealerCapabilities.NONE)
+        # fetch_failures: ein Fill-Rate-Einbruch, den ausgefallene Abrufe erklaeren,
+        # ist ein Teilausfall (N05) und kein Bruch — Incident ja, Eskalation nein.
+        classification = classify(
+            profile, precheck, pack, HealerCapabilities.NONE, fetch_failures=partial_failures
+        )
         # Ein reiner unchanged-Lauf hat ein degeneriertes Profil (nichts neu
         # extrahiert -> fill_rate 0 fuer alles) und bleibt ok: bei ``ok``-Verdikt
         # und null Extraktionen werden die Profil-Signale unterdrueckt. Die

@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING
 
 from kintsugi.classify.enums import HarnessOutcome
 from kintsugi.harness.evidence import discovery_evidence, structural_evidence
+from kintsugi.harness.fetch_replay import replay_fetch
 from kintsugi.harness.mutations import Mutation, MutationKind, MutationResult, RunContext
 from kintsugi.harness.mutations.discovery import discover_offline
 from kintsugi.harness.pages import Page, load_site
@@ -44,7 +45,15 @@ if TYPE_CHECKING:
     from kintsugi.harness.pages import BaselineRun
     from kintsugi.packs.model import SitePack
 
-__all__ = ["DEFAULT_SEED", "CaseResult", "CatalogError", "evaluate", "harness_pack", "site_for"]
+__all__ = [
+    "DEFAULT_SEED",
+    "CaseResult",
+    "CatalogError",
+    "evaluate",
+    "harness_pack",
+    "run_context",
+    "site_for",
+]
 
 DEFAULT_SEED = 1337
 
@@ -73,6 +82,10 @@ class CaseResult:
     reference: Assessment
     assessment: Assessment
     detail: Mapping[str, str] = field(default_factory=dict)
+    # Nur Lauf-Mutationen: das Mindestintervall des Domain-Limiters vor und nach dem
+    # Lauf durch den echten Fetcher (``harness/fetch_replay.py``).
+    backoff_before: float | None = None
+    backoff_after: float | None = None
 
 
 def harness_pack(pack: SitePack, expected_rows: int) -> SitePack:
@@ -151,6 +164,7 @@ def _case(
     affected: tuple[str, ...],
     detail: Mapping[str, str],
     applicable: bool = True,
+    backoff: tuple[float, float] | None = None,
 ) -> CaseResult:
     classification = assessment.classification
     return CaseResult(
@@ -168,6 +182,8 @@ def _case(
         reference=reference,
         assessment=assessment,
         detail=dict(detail),
+        backoff_before=None if backoff is None else backoff[0],
+        backoff_after=None if backoff is None else backoff[1],
     )
 
 
@@ -224,18 +240,28 @@ def _evaluate_discovery(
     return _case(entry, base, reference, assessment, affected=(), detail=detail)
 
 
+def run_context(base: BaselineRun) -> RunContext:
+    """Der ungebrochene Lauf einer Quelle, wie ihn eine ``RunMutation`` hereinbekommt."""
+    rows = tuple(item.expected.expected_row_count for item in base.golden)
+    return RunContext(
+        pack=harness_pack(base.pack, sum(rows)), pages=base.pages, history=NO_HISTORY, rows=rows
+    )
+
+
 def _evaluate_run(
     entry: Mutation, base: BaselineRun, seed: int, capabilities: HealerCapabilities
 ) -> CaseResult:
-    expected_rows = sum(item.expected.expected_row_count for item in base.golden)
-    pack = harness_pack(base.pack, expected_rows)
-    context = RunContext(pack=pack, pages=base.pages, history=NO_HISTORY)
+    context = run_context(base)
     mutated = entry.fn(context, seed)
     if not isinstance(mutated, RunContext):
         raise CatalogError(f"{entry.id}: RunMutation lieferte keinen RunContext")
 
-    reference_obs = observe(pack, context.pages, history=mutated.history)
-    mutated_obs = observe(mutated.pack, mutated.pages, history=mutated.history)
+    # Die Mutation sagt, was die Quelle antwortet; was der Lauf davon sieht,
+    # entscheidet der echte Fetcher (Retry-After, Abkuehlung, 5xx-Wiederholung).
+    replay = replay_fetch(mutated.pack, mutated.pages)
+    reference_pages = context.pages if mutated.baseline is None else mutated.baseline
+    reference_obs = observe(mutated.pack, reference_pages, history=mutated.history)
+    mutated_obs = observe(mutated.pack, replay.pages, history=mutated.history)
     reference = assess(reference_obs, capabilities=capabilities)
     assessment = assess(
         mutated_obs,
@@ -249,7 +275,7 @@ def _evaluate_run(
         assessment,
         affected=_signal_fields(assessment),
         detail=mutated.detail,
-        applicable="stub" not in mutated.detail,
+        backoff=(replay.backoff_before, replay.backoff_after),
     )
 
 

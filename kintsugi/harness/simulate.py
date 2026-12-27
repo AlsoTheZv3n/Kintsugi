@@ -267,7 +267,12 @@ def assess(
     """Klassifiziert den beobachteten Lauf und leitet ``run.status`` ab."""
     pack = observation.pack
     classification = classify(
-        observation.profile, observation.precheck, pack, capabilities, evidence=evidence
+        observation.profile,
+        observation.precheck,
+        pack,
+        capabilities,
+        evidence=evidence,
+        fetch_failures=observation.partial_failures,
     )
     fired = any(signal.severity != "info" for signal in classification.signals)
     status = final_status(
