@@ -37,6 +37,10 @@ snapshots/
 reports/*
 !reports/.gitkeep
 
+# Baselines: die abgeleiteten Schwellwerte (thresholds.json) werden committet,
+# das ydata-profiling-Profil daneben ist gross und jederzeit neu erzeugbar.
+baselines/**/profile.html
+
 # OS / editor
 .DS_Store
 Thumbs.db

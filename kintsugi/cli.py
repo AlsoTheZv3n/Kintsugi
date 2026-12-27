@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from typer.core import TyperGroup
 
 from kintsugi import __version__
 
@@ -279,6 +280,74 @@ def harness_report(
         typer.echo(f"Abweichung vom deklarierten Outcome: {ids}", err=True)
         if check:
             raise typer.Exit(1)
+
+
+class _BaselineGroup(TyperGroup):
+    """``kintsugi baseline <domain>`` ist die Kurzform von ``kintsugi baseline derive <domain>``.
+
+    Die Roadmap nennt den Befehl ohne Unterkommando, I1.7.3 haengt ``apply`` daneben.
+    Eine Gruppe mit eigenem Positionsargument laese ``apply`` als Domain; deshalb
+    wird das Standard-Unterkommando eingesetzt, sobald das erste Wort keines ist.
+    """
+
+    default_command = "derive"
+
+    def parse_args(self, ctx: object, args: list[str]) -> list[str]:
+        if args and args[0] not in self.commands and args[0] not in ("--help", "-h"):
+            args = [self.default_command, *args]
+        return super().parse_args(ctx, args)  # type: ignore[arg-type]
+
+
+baseline_app = typer.Typer(
+    name="baseline",
+    cls=_BaselineGroup,
+    help="Schwellwerte aus einem Baseline-Lauf ableiten.",
+    no_args_is_help=True,
+)
+app.add_typer(baseline_app)
+
+
+@baseline_app.command("derive")
+def baseline_derive(
+    domain: Annotated[str, typer.Argument(help="Domain der Quelle, z. B. books.toscrape.com")],
+    entity: Annotated[str | None, typer.Option("--entity")] = None,
+    profile: Annotated[
+        bool, typer.Option("--profile", help="zusaetzlich profile.html (Profiling-Extra)")
+    ] = False,
+    out: Annotated[Path, typer.Option("--out", help="Wurzel der Baselines")] = Path("baselines"),
+) -> None:
+    """Schreibt ``baselines/<domain>/<entity>/thresholds.json`` aus dem juengsten ok-Lauf.
+
+    Exit-Codes: 0 bei Erfolg, 1 wenn es keinen erfolgreichen Lauf gibt, 2 wenn
+    ``--profile`` verlangt ist und das Profiling-Extra fehlt.
+    """
+    from kintsugi.quality import baseline
+
+    # Vor jeder Datenbankarbeit: wer --profile verlangt und das Extra nicht hat,
+    # soll das erfahren, bevor irgendetwas geschrieben ist.
+    if profile and not baseline.profiling_available():
+        typer.echo(f"--profile braucht das Profiling-Extra: {baseline.PROFILING_HINT}", err=True)
+        raise typer.Exit(2)
+
+    try:
+        sample = baseline.collect(domain, entity)
+    except baseline.BaselineError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+
+    path = baseline.write_thresholds(baseline.observe(sample), out)
+    typer.echo(
+        f"{sample.domain}/{sample.entity}: {path.as_posix()} "
+        f"({sample.frame.height} Records aus Lauf {sample.run_ids[0]})"
+    )
+    if profile:
+        html = baseline.write_profile_html(sample, path.with_name("profile.html"))
+        typer.echo(f"Profil: {html.as_posix()}")
+    else:
+        typer.echo(
+            f"profile.html uebersprungen: nur mit --profile (und {baseline.PROFILING_HINT}).",
+            err=True,
+        )
 
 
 @app.command()
