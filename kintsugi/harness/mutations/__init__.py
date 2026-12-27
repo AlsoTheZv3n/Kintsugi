@@ -7,8 +7,13 @@ das Fundament, in das jedes andere Epic-Issue einsteckt; die konkreten Mutations
 **Koerper** liefern #109-#115 (hier stehen deterministische Identitaets-Stubs).
 
 Drei Arten, weil vier Eintraege keine Baum-Edits sind (docs/07): ``DocumentMutation``
-``(HTMLParser, seed) -> HTMLParser``, ``DiscoveryMutation`` (M10, auf der URL-Menge)
-und ``RunMutation`` (M11, N04-N06, auf Fetch-Ausgaengen und Lauf-Historie).
+``(pack, page, seed) -> MutationResult``, ``DiscoveryMutation`` (M10, auf der
+URL-Menge) und ``RunMutation`` (M11, N04-N06, auf Fetch-Ausgaengen und Lauf-Historie).
+
+Eine ``DocumentMutation`` bekommt das **Pack** mit herein, weil ihre Ziele aus dessen
+eigenen Lokatoren stammen (I1.6.2), und liefert neben der gebrochenen Seite das
+betroffene Feld, die erwarteten Signalarten und — wo sie ihre Vorbedingung selbst
+herstellt — das Pack und die Seite **nach** der Vorbedingung (``MutationResult``).
 
 **Zwei Erwartungsspalten**, weil Phase 1 keinen Heiler hat (docs/08 DoD):
 ``expect_without_healer`` ist ueberall ``escalated`` (M01-M16) oder ``no_action``
@@ -23,7 +28,7 @@ unmutierten Fixture) verglichen, weil selectolax das Markup normalisiert.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING
 
@@ -33,7 +38,11 @@ from kintsugi.classify.enums import HarnessOutcome, IncidentKind
 from kintsugi.harness.sources import PHASE1_SOURCES
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
+
+    from kintsugi.harness.mutations.carriers import Target
+    from kintsugi.harness.pages import Page
+    from kintsugi.packs.model import SitePack
 
 __all__ = [
     "ALL_SOURCES",
@@ -41,6 +50,7 @@ __all__ = [
     "Mutation",
     "MutationKind",
     "MutationRegistryError",
+    "MutationResult",
     "mutation",
     "registry",
     "round_trip",
@@ -68,8 +78,43 @@ class MutationRegistryError(Exception):
 
 
 @dataclass(frozen=True)
+class MutationResult:
+    """Was eine ``DocumentMutation`` an **einer** Seite angerichtet hat.
+
+    ``page`` ist die gebrochene Seite. ``pack`` und ``baseline`` sind Pack und Seite
+    **nach** der Vorbedingung, vor dem Bruch: die meisten Mutationen lassen beide
+    unveraendert, M02 aber stellt erst her, was es danach bricht (eine Hash-Klasse,
+    die das Pack adressiert), und M16 deklariert auf Quellen ohne Enum-Feld erst das
+    Enum, das es dann verletzt. Der Fall wird gegen ``pack`` gewertet, und
+    ``(pack, baseline)`` muss ein sauberer Lauf sein — sonst misst der Fall seine
+    eigene Vorbedingung statt des Bruchs.
+    """
+
+    page: Page
+    pack: SitePack
+    baseline: Page
+    target: Target | None
+    affected_fields: tuple[str, ...]
+    expected_signals: tuple[IncidentKind, ...]
+    applicable: bool = True
+    detail: Mapping[str, str] = field(default_factory=dict)
+
+    @property
+    def html(self) -> str:
+        """Der gebrochene Koerper als Text (Determinismus-Vergleich)."""
+        return self.page.text
+
+
+@dataclass(frozen=True)
 class Mutation:
-    """Ein Katalog-Eintrag: die id, ihre Art, beide Erwartungen und der Bruch."""
+    """Ein Katalog-Eintrag: die id, ihre Art, beide Erwartungen und der Bruch.
+
+    ``expected_signals`` ist die Menge der Incident-Arten, die der Fall ausloesen
+    **darf**; mindestens eine davon muss feuern, keine andere darf. Welche Art je
+    Quelle genau feuert, haelt ``tests/mutations/applicability_matrix.json`` fest.
+    ``variants`` benennt die Teil-Mutationen eines mehrteiligen Eintrags (M08),
+    ``known_gap`` den Grund, aus dem ein Eintrag bewusst (noch) nicht geheilt wird.
+    """
 
     id: str
     kind: MutationKind
@@ -78,6 +123,8 @@ class Mutation:
     applies_to: frozenset[str]
     expected_signals: tuple[IncidentKind, ...]
     fn: Callable[..., object]
+    variants: tuple[str, ...] = ()
+    known_gap: str | None = None
 
 
 _REGISTRY: dict[str, Mutation] = {}
@@ -103,6 +150,8 @@ def mutation(
     expect_with_healer: HarnessOutcome,
     applies_to: frozenset[str],
     expected_signals: tuple[IncidentKind, ...],
+    variants: tuple[str, ...] = (),
+    known_gap: str | None = None,
 ) -> Callable[[Callable[..., object]], Callable[..., object]]:
     """Registriert die dekorierte Funktion als Katalog-Eintrag (docs/07 §Umsetzung)."""
 
@@ -116,6 +165,8 @@ def mutation(
                 applies_to=applies_to,
                 expected_signals=expected_signals,
                 fn=fn,
+                variants=variants,
+                known_gap=known_gap,
             )
         )
         return fn
