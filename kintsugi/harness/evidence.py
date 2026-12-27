@@ -1,0 +1,200 @@
+"""Strukturbelege aus dem Vergleich von Basis- und mutiertem Lauf (E1.6).
+
+docs/04-self-healing.md §Ausloeser und §„Was niemals automatisch geheilt wird",
+docs/07-test-targets.md §Mutationskatalog. Das Qualitaetsprofil sieht einen Lauf
+fuer sich; vier Bruchbilder des Katalogs sind so nicht zu unterscheiden oder gar
+nicht zu sehen. Der Harness kennt aber die **Basis** — denselben Lauf ueber die
+ungebrochenen Seiten — und leitet aus dem Vergleich vier Belege ab, die er an
+``classify`` weiterreicht:
+
+``fill_rate_below_baseline`` (-> ``fill_rate_drop``)
+    Ein Feld faellt unter sein Basisniveau, ohne dass sein ``min_fill_rate`` reisst.
+    Solange ein Pack ``thresholds_source: provisional`` traegt, steht ``min_fill_rate``
+    bei optionalen Feldern auf 0.0 und der deklarative Detektor ist blind. Das ist die
+    docs/04-Gate-Regel „optionale Felder mindestens auf altem Niveau", als Signal.
+
+``value_drift`` (-> ``range_violation``)
+    Ein Feld ist gefuellt, traegt aber einen anderen Wert als in der Basis — der
+    stille Formatwechsel (M08) und der Geschwistertausch (M04). Kein Fill-Rate-Signal
+    kann das sehen, nur der Vergleich mit dem bekannten Soll.
+
+``field_removed`` (-> ``field_removed``)
+    Der Lokator eines Felds trifft nichts mehr **und** das Dokument hat nur Inhalt
+    verloren, keinen gewonnen (M13). Wandert der Wert nur (M01-M09), taucht er als
+    neues Blatt wieder auf — dann ist es ein Selektorbruch, kein entferntes Feld.
+
+``undeclared_content`` (-> ``schema_change``)
+    Auf jeder Seite ist ein neues, inhaltstragendes Blatt erschienen, nichts ging
+    verloren und kein Feld leidet (M14): die Quelle fuehrt etwas, das der Vertrag
+    nicht kennt.
+
+Die letzten beiden sind ein bewusst grober DOM-/Nutzlast-Diff ueber Blaetter
+(``carriers.leaves``). Der echte DOM-Diff mit Teilbaum-Eingrenzung ist Phase 4; hier
+genuegt, was der Katalog braucht, und nichts davon laeuft im Runner.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from decimal import Decimal
+from typing import TYPE_CHECKING
+
+from kintsugi.classify.enums import IncidentKind
+from kintsugi.classify.outcome import evidence_signal
+from kintsugi.harness.mutations.carriers import (
+    MutationNotApplicable,
+    key_fields,
+    locators,
+    open_doc,
+    resolve,
+)
+
+if TYPE_CHECKING:
+    from kintsugi.classify.outcome import Signal
+    from kintsugi.harness.mutations.carriers import Leaf
+    from kintsugi.harness.pages import Page
+    from kintsugi.harness.simulate import Observation
+    from kintsugi.packs.model import SitePack
+
+__all__ = [
+    "FIELD_REMOVED",
+    "FILL_RATE_BELOW_BASELINE",
+    "UNDECLARED_CONTENT",
+    "VALUE_DRIFT",
+    "structural_evidence",
+]
+
+FILL_RATE_BELOW_BASELINE = "fill_rate_below_baseline"
+VALUE_DRIFT = "value_drift"
+FIELD_REMOVED = "field_removed"
+UNDECLARED_CONTENT = "undeclared_content"
+
+_EPSILON = 1e-9
+
+
+def _empty(value: object) -> bool:
+    return value is None or value == ""
+
+
+def _norm(value: object) -> object:
+    """Vergleichsform eines extrahierten Werts (Decimal/datetime als Text, wie im Replay)."""
+    if isinstance(value, Decimal) or not isinstance(value, (str, int, float, bool)):
+        return str(value)
+    return value
+
+
+def _leaves(pack: SitePack, page: Page) -> Counter[Leaf] | None:
+    try:
+        return open_doc(pack, page).leaves()
+    except (MutationNotApplicable, ValueError):
+        return None  # Koerper nicht (mehr) als Dokument dieser Quelle lesbar
+
+
+def _drift(reference: Observation, mutated: Observation, fields: list[str]) -> dict[str, int]:
+    """Je Feld die Zahl der **gueltigen** Zeilen, die gefuellt sind, aber abweichen."""
+    out: dict[str, int] = {}
+    for ref, mut in zip(reference.outcomes, mutated.outcomes, strict=False):
+        if len(ref.entities) != len(mut.entities):
+            continue  # andere Zeilenmenge: kein zeilenweiser Vergleich moeglich
+        for index, (before, after) in enumerate(zip(ref.entities, mut.entities, strict=True)):
+            if not mut.accepted[index]:
+                continue  # verworfene Zeile: der Fill-Rate-Einbruch meldet sie schon
+            for name in fields:
+                old, new = before.get(name), after.get(name)
+                if _empty(old) or _empty(new):
+                    continue
+                if _norm(old) != _norm(new):
+                    out[name] = out.get(name, 0) + 1
+    return out
+
+
+def structural_evidence(reference: Observation, mutated: Observation) -> list[Signal]:
+    """Die Belege aus dem Vergleich zweier Laeufe ueber **dieselben** Seiten.
+
+    ``reference`` ist der Lauf ueber die ungebrochenen Seiten, ``mutated`` der ueber
+    die gebrochenen — gleiche Laenge, gleiche Reihenfolge, gleiches Pack. Bei
+    ungleicher Seitenmenge (Lauf-Mutationen) gibt es keinen seitenweisen Vergleich
+    und damit keine Belege.
+    """
+    if len(reference.outcomes) != len(mutated.outcomes):
+        return []
+    pack = mutated.pack
+    schema = pack.schema_
+    fields = list(schema.fields)
+    protected = key_fields(pack)
+    signals: list[Signal] = []
+
+    # --- Blatt-Diff je Seite ------------------------------------------------------
+    only_loss = True
+    only_gain = True
+    gained_signatures: Counter[str] = Counter()
+    compared = 0
+    for ref, mut in zip(reference.outcomes, mutated.outcomes, strict=True):
+        before, after = _leaves(pack, ref.page), _leaves(pack, mut.page)
+        if before is None or after is None:
+            only_loss = only_gain = False
+            continue
+        compared += 1
+        lost, gained = before - after, after - before
+        only_loss = only_loss and bool(lost) and not gained
+        only_gain = only_gain and bool(gained) and not lost
+        for signature, _ in gained:
+            gained_signatures[signature] += 1
+    if compared == 0:
+        only_loss = only_gain = False
+
+    ref_fill, mut_fill = reference.profile.fill_rate, mutated.profile.fill_rate
+
+    # --- field_removed: Lokator trifft nichts mehr, das Dokument hat nur verloren --
+    removed: set[str] = set()
+    if only_loss:
+        located = locators(pack)
+        for name in fields:
+            if name in protected or name not in located:
+                continue
+            had = any(resolve(pack, o.page, name) for o in reference.outcomes)
+            has = any(resolve(pack, o.page, name) for o in mutated.outcomes)
+            if had and not has:
+                removed.add(name)
+                signals.append(
+                    evidence_signal(FIELD_REMOVED, name, 0.0, 0.0, IncidentKind.field_removed)
+                )
+
+    # --- fill_rate_below_baseline: unter Basisniveau, aber ueber min_fill_rate -----
+    regressed = False
+    for name in fields:
+        before_rate, after_rate = ref_fill.get(name, 0.0), mut_fill.get(name, 0.0)
+        if after_rate >= before_rate - _EPSILON:
+            continue
+        regressed = True
+        if name in removed or after_rate < schema.fields[name].min_fill_rate:
+            continue  # field_removed bzw. der deklarative Detektor meldet es schon
+        signals.append(
+            evidence_signal(
+                FILL_RATE_BELOW_BASELINE, name, after_rate, before_rate, IncidentKind.fill_rate_drop
+            )
+        )
+
+    # --- value_drift: gefuellt, aber anders als in der Basis -----------------------
+    drift = _drift(reference, mutated, fields)
+    for name in fields:
+        if name in drift:
+            signals.append(
+                evidence_signal(
+                    VALUE_DRIFT, name, float(drift[name]), 0.0, IncidentKind.range_violation
+                )
+            )
+
+    # --- undeclared_content: nur Zugewinn, auf jeder Seite, kein Feld leidet -------
+    if only_gain and not regressed and not drift:
+        signature = min(
+            (s for s, n in gained_signatures.items() if n >= compared),
+            default=min(gained_signatures),
+        )
+        signals.append(
+            evidence_signal(
+                UNDECLARED_CONTENT, signature, float(compared), 0.0, IncidentKind.schema_change
+            )
+        )
+
+    return signals

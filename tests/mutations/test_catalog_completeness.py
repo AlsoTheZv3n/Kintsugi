@@ -16,8 +16,8 @@ from kintsugi.harness.mutations import (
     registry,
     round_trip,
 )
-from kintsugi.harness.pages import load_baseline
 from kintsugi.harness.sources import PHASE1_SOURCES
+from tests.mutations.conftest import baseline_for
 
 _EXPECTED_IDS = [f"M{i:02d}" for i in range(1, 17)] + [f"N{i:02d}" for i in range(1, 7)]
 _GOLDEN = sorted(Path("fixtures").rglob("page.html.gz"))
@@ -105,7 +105,7 @@ def test_webscraper_in_keinem_eintrag_und_keiner_entry_url():
 @pytest.mark.parametrize("entry", _DOC_MUTATIONS, ids=[m.id for m in _DOC_MUTATIONS])
 def test_document_mutation_deterministisch(entry):
     for key in PHASE1_SOURCES:
-        base = load_baseline(key)
+        base = baseline_for(key)
         first = entry.fn(base.pack, base.pages[0], 1337)
         second = entry.fn(base.pack, base.pages[0], 1337)
         assert first.html == second.html  # zweimal mit Seed 1337 -> byte-identisch

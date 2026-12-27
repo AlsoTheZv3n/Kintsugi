@@ -29,17 +29,22 @@ In Phase 1 ist der Input immer 0 — der Pfad ist trotzdem testbar.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict
 
 from kintsugi.classify.enums import HarnessOutcome, IncidentKind, PrecheckVerdict
 from kintsugi.fetch.block_detect import SignatureHit
 
+if TYPE_CHECKING:
+    from kintsugi.quality.counters import RunCounters
+
 __all__ = [
     "PRECHECK_VERDICT_TO_INCIDENT",
     "GateDecision",
     "PrecheckResult",
     "evaluate_precheck",
+    "precheck_for_run",
     "precheck_gate",
 ]
 
@@ -116,6 +121,40 @@ def evaluate_precheck(
             },
         )
     return PrecheckResult(verdict=PrecheckVerdict.ok, evidence=base)
+
+
+def precheck_for_run(
+    counters: RunCounters,
+    *,
+    max_auto_versions_per_window: int,
+    block_hit: SignatureHit | None = None,
+    soft_404_hit: SignatureHit | None = None,
+    auto_versions_in_window: int = 0,
+    evidence: dict[str, object] | None = None,
+) -> PrecheckResult:
+    """Das Verdikt eines Laufs aus seinen Fetch-Zaehlern (Runner **und** Harness).
+
+    Zwei Schwellen stecken hier und nirgends sonst:
+
+    - ``rate_limited`` nur bei *gehaeuften* 429/403 (docs/04): der Mehrheit der
+      tatsaechlich abgerufenen Seiten. Ein einzelnes transientes 403/429 darf das
+      Verdikt nicht kippen — sonst maskiert es einen echten Bruch im selben Lauf
+      (die Vorpruefung unterdrueckt dann alle Profil-Signale).
+    - ``unreachable`` nur, wenn ueberhaupt gefetcht werden *durfte* und keine
+      Antwort kam. Ein reiner robots-Deny-Lauf (Seiten gar nicht abgerufen) ist
+      nicht „Quelle down" — die Domain ist erreichbar, nur nicht erlaubt.
+    """
+    throttled = counters.http.get(429, 0) + counters.http.get(403, 0)
+    attempted = counters.rows_considered - counters.pages_skipped_robots
+    return evaluate_precheck(
+        max_auto_versions_per_window=max_auto_versions_per_window,
+        unreachable=attempted > 0 and not counters.http,
+        block_hit=block_hit,
+        rate_limited=counters.pages_fetched > 0 and throttled * 2 > counters.pages_fetched,
+        soft_404_hit=soft_404_hit,
+        auto_versions_in_window=auto_versions_in_window,
+        evidence=evidence,
+    )
 
 
 def precheck_gate(precheck: PrecheckResult, *, natural_key_missing: bool) -> GateDecision | None:

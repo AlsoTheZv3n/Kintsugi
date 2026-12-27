@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from kintsugi.classify.enums import HarnessOutcome, IncidentKind
@@ -50,6 +51,7 @@ from kintsugi.harness.mutations.carriers import (
     JsonDoc,
     MutationNotApplicable,
     Target,
+    carrier_of,
     dependents,
     key_fields,
     last_segment,
@@ -583,16 +585,110 @@ def m07_merge_fields(pack: SitePack, page: Page, seed: int) -> MutationResult:
     return _result(pack, page, doc, target, fields, merged_with=merged_with or "")
 
 
+# Das Feld, das die Datumsvariante auf einer Quelle ohne eigenes Datumsfeld
+# herstellt, und der Zeitpunkt, den sie rendert: ein Abendtermin mit Offset. Die
+# gepunktete Schreibweise verliert Uhrzeit **und** Offset — der geparste Wert
+# weicht damit vom Soll ab, obwohl ``parse_date`` beide Schreibweisen liest.
+M08_DATE_FIELD = "released_at"
+_M08_ISO = "{year:04d}-02-28T20:30:00-08:00"
+
+
+def _datetime_target(pack: SitePack) -> Target | None:
+    """Das erste deklarierte ``datetime``-Feld mit Lokator, falls das Pack eines hat."""
+    located = locators(pack)
+    for name, schema in pack.schema_.fields.items():
+        if schema.type == "datetime" and name in located:
+            return located[name]
+    return None
+
+
+def _year_anchor(pack: SitePack) -> Target | None:
+    """Ein Integer-Feld, dessen ``sane_range`` ein Kalenderjahr ist (1000..3000).
+
+    Keine der drei Phase-1-Quellen rendert ein Datum; die einzige Zeitangabe ist das
+    ``year`` der Oscar-Filme. Die Datumsvariante leitet ihr ISO-Datum daraus ab — und
+    stellt damit ihre Vorbedingung selbst her, statt auf den Quellen ohne Datum
+    uebersprungen zu werden.
+    """
+    if carrier_of(pack) != "json":
+        return None
+    located = locators(pack)
+    for name, schema in pack.schema_.fields.items():
+        bounds = schema.sane_range
+        if schema.type != "integer" or name not in located or bounds is None:
+            continue
+        if bounds[0] >= 1000 and bounds[1] <= 3000:
+            return located[name]
+    return None
+
+
 def m08_variant(pack: SitePack) -> str:
     """Welche Teil-Mutation von M08 auf dem Pack greift (im Katalog festgehalten).
 
-    Ein Pack mit ``decimal``-Feld bekommt den Dezimaltrenner-Wechsel; sonst greift
-    er auf ein Zahlenfeld der Nutzlast, und wo es gar kein Zahlenfeld gibt (quotes),
-    wechselt das Textlayout des Zielfelds.
+    - ``iso_to_dotted``: das Pack deklariert ein ``datetime``-Feld — oder traegt
+      ein Kalenderjahr, aus dem die Mutation ein ISO-Datum herstellt.
+    - ``decimal_separator``: sonst, wenn das Zielfeld eine Zahl rendert.
+    - ``text_layout``: wo es weder Datum noch Zahl gibt (quotes).
     """
+    if _datetime_target(pack) is not None or _year_anchor(pack) is not None:
+        return M08_DATE
     target = pick_target(pack, prefer=("decimal", "integer"))
     kind = pack.schema_.fields[target.field].type
     return M08_DECIMAL if kind in ("decimal", "integer") else M08_TEXT
+
+
+def _iso_to_dotted(text: str) -> str:
+    """`2026-03-04T10:00:00+01:00` -> `04.03.2026` (TT.MM.JJJJ)."""
+    moment = datetime.fromisoformat(text.strip())
+    return f"{moment.day:02d}.{moment.month:02d}.{moment.year:04d}"
+
+
+def _with_datetime_field(pack: SitePack, path: str) -> SitePack:
+    """Das Pack um ein optionales ``datetime``-Feld erweitert (``[strip, parse_date]``)."""
+    data = pack.model_dump(by_alias=True)
+    source = data["extract"]["sources"][0]
+    source["fields"][M08_DATE_FIELD] = path
+    source["transforms"][M08_DATE_FIELD] = ["strip", "parse_date"]
+    data["schema"]["fields"][M08_DATE_FIELD] = {
+        "type": "datetime",
+        "required": False,
+        "min_fill_rate": 0.0,
+    }
+    return SitePack.model_validate(data)
+
+
+def _m08_date(pack: SitePack, page: Page) -> MutationResult:
+    """Die Datumsvariante: ISO-Datum -> ``TT.MM.JJJJ``."""
+    doc = open_doc(pack, page)
+    target = _datetime_target(pack)
+    case_pack, baseline, synthesised = pack, page, ""
+    if target is None:
+        anchor = _year_anchor(pack)
+        if anchor is None or not isinstance(doc, JsonDoc):
+            raise MutationNotApplicable(f"{pack.domain}: kein Datum und kein Kalenderjahr")
+        parent_path, _ = last_segment(anchor.locator)
+        target = Target(M08_DATE_FIELD, f"{parent_path}.{M08_DATE_FIELD}", "json")
+        for parent, key in list(doc.matches(anchor)):
+            parent[M08_DATE_FIELD] = _M08_ISO.format(year=int(str(parent[key])))
+        case_pack = _with_datetime_field(pack, target.locator)
+        baseline = doc.render()
+        synthesised = f"{M08_DATE_FIELD} aus {anchor.field}"
+    if isinstance(doc, DomDoc):
+        for node in _need(doc.nodes(target.locator), target, page):
+            _set_text(node, _iso_to_dotted(node.text(strip=True)))
+    else:
+        for parent, key in list(doc.matches(target)):
+            parent[key] = _iso_to_dotted(str(parent[key]))
+    return _result(
+        case_pack,
+        baseline,
+        doc,
+        target,
+        _affected(case_pack, target.field),
+        _DRIFT,
+        variant=M08_DATE,
+        synthesised=synthesised,
+    )
 
 
 def _decimal_comma(text: str) -> str | None:
@@ -619,12 +715,19 @@ def m08_change_format(pack: SitePack, page: Page, seed: int) -> MutationResult:
     Der Dezimaltrenner-Wechsel rendert den Wert im deutschen Zahlenformat **ohne**
     Waehrungszeichen (`£51.77` -> `51,77`) — so steht er im Katalog, und nur so trifft
     er auch ``currency`` (F3): ``parse_currency`` toleriert ein blosses Komma, findet
-    aber ohne Symbol keine Waehrung mehr. Die Datumsvariante kommt mit #110.
+    aber ohne Symbol keine Waehrung mehr.
+
+    Die Datumsvariante (#110) greift, wo das Pack ein ``datetime``-Feld deklariert —
+    oder ein Kalenderjahr traegt, aus dem sie ihr Datum selbst herstellt
+    (``m08_variant``). ``parse_date`` liest beide Schreibweisen; der Bruch ist, dass
+    die gepunktete Uhrzeit und Offset verliert und der Wert vom Soll wegdriftet.
     """
     del seed
+    variant = m08_variant(pack)
+    if variant == M08_DATE:
+        return _m08_date(pack, page)
     doc = open_doc(pack, page)
     target = pick_target(pack, prefer=("decimal", "integer"))
-    variant = m08_variant(pack)
     fields = _affected(pack, target.field)
     if isinstance(doc, DomDoc):
         for node in _need(doc.nodes(target.locator), target, page):

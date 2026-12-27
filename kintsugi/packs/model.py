@@ -143,6 +143,12 @@ class DiscoverySpec(_Model):
 # --------------------------------------------------------------------------
 
 
+# Lesart mehrdeutiger Datumsangaben (``03/04/2026``) einer Quelle. Eine Eigenschaft
+# der Quelle, nicht des einzelnen Felds: eine Seite schreibt ihre Daten in einer
+# Konvention. ``parse_date`` liest sie als Option; kein Wert wird beschnueffelt.
+DateOrder = Literal["dmy", "mdy"]
+
+
 class FieldExtract(_Model):
     """Wie ein einzelnes Feld aus dem DOM geholt wird (css-Source)."""
 
@@ -165,6 +171,7 @@ class JsonLdSource(_Model):
     fields: dict[str, str] | None = None
     # Optionale per-Feld-Transform-Kette (wie css), z. B. strip auf einen Rohwert.
     transforms: dict[str, list[str]] = Field(default_factory=dict)
+    date_order: DateOrder = "dmy"
 
 
 class EmbeddedJsonSource(_Model):
@@ -181,6 +188,7 @@ class EmbeddedJsonSource(_Model):
     fields: dict[str, str] | None = None
     # Optionale per-Feld-Transform-Kette (wie css), z. B. strip auf einen Rohwert.
     transforms: dict[str, list[str]] = Field(default_factory=dict)
+    date_order: DateOrder = "dmy"
 
     @model_validator(mode="after")
     def _exactly_one_locator(self) -> EmbeddedJsonSource:
@@ -207,12 +215,14 @@ class XhrSource(_Model):
     fields: dict[str, str] | None = None
     # Optionale per-Feld-Transform-Kette (wie css), z. B. strip auf title.
     transforms: dict[str, list[str]] = Field(default_factory=dict)
+    date_order: DateOrder = "dmy"
 
 
 class CssSource(_Model):
     kind: Literal["css"]
     row_selector: str | None = None  # None = eine Entitaet pro Seite
     fields: dict[str, FieldExtract]
+    date_order: DateOrder = "dmy"
 
 
 class LlmSource(_Model):

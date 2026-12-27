@@ -15,7 +15,7 @@ Money-Wert von price).
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import get_args
 
@@ -43,13 +43,21 @@ class Transform:
     in_type: TypeSpec
     out_type: TypeSpec
     failure_mode: str
+    # Namen der Quellen-Optionen, die diese Primitive als Keyword liest (etwa
+    # ``date_order``). Leer fuer alle, die allein vom Wert abhaengen.
+    options: tuple[str, ...] = ()
 
 
 REGISTRY: dict[str, Transform] = {}
 
 
 def register(
-    name: str, *, in_type: TypeSpec, out_type: TypeSpec, failure_mode: str
+    name: str,
+    *,
+    in_type: TypeSpec,
+    out_type: TypeSpec,
+    failure_mode: str,
+    options: tuple[str, ...] = (),
 ) -> Callable[[Callable[..., object]], Callable[..., object]]:
     """Registriert die dekorierte Funktion als Transform unter ``name``."""
 
@@ -57,7 +65,12 @@ def register(
         if name in REGISTRY:
             raise ValueError(f"Transform {name!r} ist bereits registriert")
         REGISTRY[name] = Transform(
-            name=name, fn=fn, in_type=in_type, out_type=out_type, failure_mode=failure_mode
+            name=name,
+            fn=fn,
+            in_type=in_type,
+            out_type=out_type,
+            failure_mode=failure_mode,
+            options=options,
         )
         return fn
 
@@ -69,17 +82,27 @@ def resolve(name: str) -> Transform | None:
     return REGISTRY.get(name)
 
 
-def apply_transforms(names: Sequence[str], value: object) -> object:
+def apply_transforms(
+    names: Sequence[str], value: object, options: Mapping[str, object] | None = None
+) -> object:
     """Wendet die Transform-Kette der Reihe nach auf ``value`` an.
 
     ``validate_chain`` (statisch, zur Pack-Ladezeit) garantiert, dass die Namen
     bekannt und typvertraeglich sind; zur Laufzeit reduziert diese Funktion den
     Rohwert durch die Kette. Ein unbekannter Name hier waere ein Programmierfehler
     (das Pack haette nicht laden duerfen) und fliegt als ``KeyError``.
+
+    ``options`` sind die Optionen der Extraktionsquelle (``date_order``). Eine
+    Primitive bekommt nur die, die sie in ``Transform.options`` deklariert — die
+    uebrigen bleiben reine Funktionen ihres Werts.
     """
     for name in names:
         transform = REGISTRY[name]
-        value = transform.fn(value)
+        if transform.options and options:
+            chosen = {key: options[key] for key in transform.options if key in options}
+            value = transform.fn(value, **chosen)
+        else:
+            value = transform.fn(value)
     return value
 
 

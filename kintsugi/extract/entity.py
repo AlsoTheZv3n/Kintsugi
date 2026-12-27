@@ -92,12 +92,13 @@ def _assemble(pack: SitePack, items: Sequence[tuple[SourceSpec, _Row | None]]) -
         # Feld-Specs je Quellen-Art unterschiedlich benannt; ueber getattr, damit
         # die Nicht-CSS-Quellen hier nicht per Typ stolpern.
         field_specs = getattr(source, "fields", {})
+        options = {"date_order": getattr(source, "date_order", "dmy")}
         for name, extracted in raw.items():
             value: object = extracted
             spec = field_specs.get(name) if isinstance(field_specs, dict) else None
             transforms = getattr(spec, "transform", None)
             if value is not None and transforms:
-                value = apply_transforms(transforms, value)
+                value = apply_transforms(transforms, value, options)
             if _empty(values.get(name)) and not _empty(value):
                 values[name] = value
                 provenance[name] = source.kind

@@ -18,6 +18,16 @@ Verdikt ``ok``, entscheiden die Profil-Signale: eine reine
 Zeilenzahl-Anomalie ist ``info`` und fuehrt zu ``no_action`` (docs/04-Negativfall
 N06, „legitime Mengenaenderung"); jedes andere Signal eskaliert. ``auto_healed``
 ist unter ``HealerCapabilities.NONE`` strukturell unerreichbar.
+
+**Strukturbelege** (``evidence``). Drei Bruchbilder aus docs/07 sind am Profil
+allein nicht zu unterscheiden: ein entferntes Feld (M13) sieht dort aus wie ein
+gebrochener Selektor (M01), neuer nicht deklarierter Inhalt (M14) und ein stiller
+Formatwechsel (M08) sehen aus wie gar nichts. Wer die Basis kennt — in Phase 1 der
+Mutations-Harness ueber die Golden-Fixtures, ab Phase 2 der DOM-Diff —, reicht die
+Befunde als fertige ``Signal``-Objekte herein. ``classify`` bleibt rein: es liest
+sie, es erzeugt sie nicht. Ein ``field_removed``-Beleg ersetzt das
+Fill-Rate-Signal desselben Felds (das entfernte Feld erklaert seinen Einbruch);
+unter einem Nicht-``ok``-Verdikt werden Belege wie Profil-Signale unterdrueckt.
 """
 
 from __future__ import annotations
@@ -39,6 +49,8 @@ from kintsugi.quality.metrics import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from kintsugi.packs.model import SitePack
     from kintsugi.quality.profile import QualityProfile
 
@@ -49,6 +61,7 @@ __all__ = [
     "Signal",
     "classify",
     "derive_signals",
+    "evidence_signal",
 ]
 
 Severity = Literal["info", "warn", "critical"]
@@ -130,6 +143,43 @@ def _signal(id_: str, field: str | None, observed: float, threshold: float) -> S
     )
 
 
+def evidence_signal(
+    id_: str, field: str | None, observed: float, threshold: float, kind: IncidentKind
+) -> Signal:
+    """Ein Strukturbeleg als ``Signal``; die Alarmstufe folgt allein aus der Art."""
+    return Signal(
+        id=id_,
+        field=field,
+        observed=observed,
+        threshold=threshold,
+        severity=INCIDENT_SEVERITY[kind],
+        incident_kind=kind,
+    )
+
+
+def _with_evidence(signals: list[Signal], evidence: Sequence[Signal]) -> list[Signal]:
+    """Mischt Strukturbelege unter die Profil-Signale.
+
+    Ein ``field_removed``-Beleg verdraengt die Fill-Rate-Signale desselben Felds;
+    ein Beleg, der ein Profil-Signal nur wiederholt (gleiche id, gleiches Feld),
+    faellt weg.
+    """
+    removed = {s.field for s in evidence if s.incident_kind is IncidentKind.field_removed}
+    out = [
+        s
+        for s in signals
+        if not (s.incident_kind is IncidentKind.fill_rate_drop and s.field in removed)
+    ]
+    seen = {(s.id, s.field) for s in out}
+    for sig in evidence:
+        if sig.incident_kind is IncidentKind.fill_rate_drop and sig.field in removed:
+            continue
+        if (sig.id, sig.field) not in seen:
+            seen.add((sig.id, sig.field))
+            out.append(sig)
+    return out
+
+
 def derive_signals(profile: QualityProfile, pack: SitePack) -> list[Signal]:
     """Die Profil-Signale (schwellwertbasiert, historie-frei).
 
@@ -194,9 +244,11 @@ def classify(
     precheck: PrecheckResult,
     pack: SitePack,
     capabilities: HealerCapabilities,
+    *,
+    evidence: Sequence[Signal] = (),
 ) -> Classification:
     """Der Outcome: ``no_action`` | ``escalated`` | ``auto_healed`` (Phase 1: nie)."""
-    signals = derive_signals(profile, pack)
+    signals = _with_evidence(derive_signals(profile, pack), evidence)
     nkey_signals = tuple(s for s in signals if s.incident_kind is IncidentKind.natural_key_broken)
 
     gate = precheck_gate(precheck, natural_key_missing=bool(nkey_signals))
@@ -229,9 +281,10 @@ def classify(
             reason="clean run, no signals",
         )
 
-    escalating = tuple(
-        s for s in signals_t if s.incident_kind is not IncidentKind.row_count_anomaly
-    )
+    # Info-only ist allein die Median-Abweichung (N06). Ein Strukturbeleg derselben
+    # Incident-Art — etwa eine Discovery, die gar keine URL mehr liefert (M10) — ist
+    # keine legitime Mengenaenderung und eskaliert.
+    escalating = tuple(s for s in signals_t if s.id != ROW_COUNT_ANOMALY)
     incident_kinds = _dedup_kinds(signals_t)
 
     if not escalating:

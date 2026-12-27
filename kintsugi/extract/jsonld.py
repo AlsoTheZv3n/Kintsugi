@@ -66,6 +66,10 @@ def _find(doc: LexborHTMLParser, type_: str) -> dict[str, object] | None:
     return None
 
 
+def _options(source: JsonLdSource) -> dict[str, object]:
+    return {"date_order": source.date_order}
+
+
 class JsonLdExtractor:
     """Zieht Felder aus ``application/ld+json`` (schema.org @type)."""
 
@@ -75,7 +79,11 @@ class JsonLdExtractor:
         obj = _find(doc, source.type)
         if obj is None:
             return {}  # typisierter Fehltreffer -> Kette faellt durch
-        return map_fields(obj, source.fields, source.transforms) if source.fields else dict(obj)
+        return (
+            map_fields(obj, source.fields, source.transforms, _options(source))
+            if source.fields
+            else dict(obj)
+        )
 
     def extract_all(self, doc: object, source: object) -> list[dict[str, object]]:
         """JSON-LD ist von Natur aus einzeilig: der erste ``@type``-Treffer.
@@ -92,7 +100,11 @@ class JsonLdExtractor:
         obj = _find(doc, source.type)
         if obj is None:
             return []
-        return [map_fields(obj, source.fields, source.transforms) if source.fields else dict(obj)]
+        return [
+            map_fields(obj, source.fields, source.transforms, _options(source))
+            if source.fields
+            else dict(obj)
+        ]
 
 
 register("jsonld", JsonLdExtractor())
