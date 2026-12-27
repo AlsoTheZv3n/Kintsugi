@@ -1,0 +1,14 @@
+{
+  "url": "https://www.scrapethissite.com/pages/ajax-javascript/?year=2001",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "content_hash": "2fe110ff42f1e5ef78fd6384e190a1e72b60b7187b10057d0c43d7994645dec6",
+  "byte_size": 2129,
+  "fetcher": "hand-authored",
+  "golden_label": "edge:soft_404",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; Fehlerseite (Fliesstext) statt der JSON-Antwort",
+  "edit": "Fehlerseite (Fliesstext) statt der JSON-Antwort",
+  "expected_precheck_verdict": "soft_404"
+}

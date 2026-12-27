@@ -139,6 +139,7 @@ class Mutation:
     ``expected_signals`` ist die Menge der Incident-Arten, die der Fall ausloesen
     **darf**; mindestens eine davon muss feuern, keine andere darf. Welche Art je
     Quelle genau feuert, haelt ``tests/mutations/applicability_matrix.json`` fest.
+    Leer ist sie nur bei einem Negativfall, der gar nichts ausloesen darf (N03).
     ``variants`` benennt die Teil-Mutationen eines mehrteiligen Eintrags (M08),
     ``known_gap`` den Grund, aus dem ein Eintrag bewusst (noch) nicht geheilt wird.
     """
@@ -163,10 +164,12 @@ _REGISTRY: dict[str, Mutation] = {}
 def _register(entry: Mutation) -> None:
     if entry.id not in VALID_IDS:
         raise MutationRegistryError(f"unbekannte Mutations-id: {entry.id!r}")
+    # Leer darf die Menge nur bei einem Negativfall sein, der gar nichts ausloesen
+    # soll (N03): ein Bruch ohne erwartetes Signal waere ein Katalog-Fehler.
+    if not entry.expected_signals and entry.expect_without_healer is not HarnessOutcome.no_action:
+        raise MutationRegistryError(f"{entry.id}: expected_signals darf nicht leer sein")
     if entry.id in _REGISTRY:
         raise MutationRegistryError(f"doppelte Mutations-id: {entry.id!r}")
-    if not entry.expected_signals:
-        raise MutationRegistryError(f"{entry.id}: expected_signals darf nicht leer sein")
     if not entry.applies_to <= ALL_SOURCES:
         raise MutationRegistryError(f"{entry.id}: applies_to ausserhalb der Quellen-Keys")
     _REGISTRY[entry.id] = entry
@@ -234,5 +237,6 @@ def round_trip(html: str) -> str:
 # ``from kintsugi.harness.mutations import mutation`` in ihnen aufloest).
 from kintsugi.harness.mutations import discovery as discovery  # noqa: E402
 from kintsugi.harness.mutations import document as document  # noqa: E402
+from kintsugi.harness.mutations import negative as negative  # noqa: E402
 from kintsugi.harness.mutations import redesign as redesign  # noqa: E402
 from kintsugi.harness.mutations import run_level as run_level  # noqa: E402

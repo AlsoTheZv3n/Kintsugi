@@ -1,0 +1,14 @@
+{
+  "url": "https://quotes.toscrape.com/js/page/1/",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "content_hash": "9a288e6f5d72831be9f861065a798dcf7e4008f627252209d25e1f4d189afc8b",
+  "byte_size": 2419,
+  "fetcher": "hand-authored",
+  "golden_label": "edge:consent_wall",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; hCaptcha-Abfrage statt Inhalt",
+  "edit": "hCaptcha-Abfrage statt Inhalt",
+  "expected_precheck_verdict": "blocked"
+}

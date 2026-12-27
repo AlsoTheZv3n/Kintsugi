@@ -1,0 +1,14 @@
+{
+  "url": "https://books.toscrape.com/catalogue/baseline-book-01_8001/index.html",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "content_hash": "13a2d77a819cb5e5ee6efe91ac75349b1b27df582879d314744f728a024e0d92",
+  "byte_size": 2575,
+  "fetcher": "hand-authored",
+  "golden_label": "edge:consent_wall",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; OneTrust-Consent-Wall statt Inhalt",
+  "edit": "OneTrust-Consent-Wall statt Inhalt",
+  "expected_precheck_verdict": "blocked"
+}

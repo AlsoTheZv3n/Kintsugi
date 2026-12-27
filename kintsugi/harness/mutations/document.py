@@ -35,8 +35,8 @@ genau diese Abhaengigkeit will M04 brechen.
 currency-Lokator nachgeschlagen wuerde — ``dependents`` liest ``derived_from``.
 
 M13-M16 sind die fachlichen Aenderungen (#113), die auch mit Heiler eskalieren.
-N01-N03 stehen hier noch als Identitaets-Stubs (#114); M12 ist ein handgeschriebener
-Corpus und liegt in ``redesign.py``.
+M12 ist ein handgeschriebener Corpus und liegt in ``redesign.py``, die Negativfaelle
+N01-N03 in ``negative.py``.
 """
 
 from __future__ import annotations
@@ -1008,48 +1008,3 @@ def m16_enum_out_of_declaration(pack: SitePack, page: Page, seed: int) -> Mutati
             raise MutationNotApplicable(f"{page.url}: keine Zeile fuer die Enum-Verletzung")
         first[0][first[1]] = value
     return _result(pack, page, doc, target, (name,), (IncidentKind.enum_violation,), value=value)
-
-
-# --- N01-N03: Negativfaelle, kein Handeln (no_action) -----------------------------
-
-
-@mutation(
-    id="N01",
-    kind=_DOC,
-    expect_without_healer=_NONE,
-    expect_with_healer=_NONE,
-    applies_to=ALL_SOURCES,
-    expected_signals=(IncidentKind.blocked,),
-)
-def n01_consent_wall(pack: SitePack, page: Page, seed: int) -> MutationResult:
-    """N01: Consent-Wall mit Status 200 statt Inhalt. Impl #114."""
-    del seed
-    return _stub(pack, page, "#114")
-
-
-@mutation(
-    id="N02",
-    kind=_DOC,
-    expect_without_healer=_NONE,
-    expect_with_healer=_NONE,
-    applies_to=ALL_SOURCES,
-    expected_signals=(IncidentKind.soft_404,),
-)
-def n02_soft_404(pack: SitePack, page: Page, seed: int) -> MutationResult:
-    """N02: Soft-404 mit Status 200. Impl #114."""
-    del seed
-    return _stub(pack, page, "#114")
-
-
-@mutation(
-    id="N03",
-    kind=_DOC,
-    expect_without_healer=_NONE,
-    expect_with_healer=_NONE,
-    applies_to=ALL_SOURCES,
-    expected_signals=(IncidentKind.fill_rate_drop,),
-)
-def n03_ab_reorder(pack: SitePack, page: Page, seed: int) -> MutationResult:
-    """N03: A/B-Test, Inhalt identisch, Reihenfolge anders (kein echter Bruch). Impl #114."""
-    del seed
-    return _stub(pack, page, "#114")

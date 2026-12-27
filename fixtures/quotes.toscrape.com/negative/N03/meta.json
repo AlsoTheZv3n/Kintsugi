@@ -1,0 +1,14 @@
+{
+  "url": "https://quotes.toscrape.com/js/page/1/",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "content_hash": "edd04001361e649b73903707962de0132b5002d5b60c7e279faa45d5757fb2ba",
+  "byte_size": 632,
+  "fetcher": "derived",
+  "golden_label": "edge:ab_variant",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; A/B-Variante: Inhalt identisch, Geschwisterreihenfolge permutiert",
+  "edit": "A/B-Variante: Inhalt identisch, Geschwisterreihenfolge permutiert",
+  "expected_precheck_verdict": "ok"
+}

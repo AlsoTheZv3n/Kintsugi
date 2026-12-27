@@ -1,0 +1,14 @@
+{
+  "url": "https://books.toscrape.com/catalogue/baseline-book-01_8001/index.html",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "content_hash": "22c4b26d7ca441ceb9d453c4b5368b11a49d9153ffdf6fb0fadc82d012e18cb4",
+  "byte_size": 2163,
+  "fetcher": "hand-authored",
+  "golden_label": "edge:soft_404",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; Fehlerseite, <title> nennt 404",
+  "edit": "Fehlerseite, <title> nennt 404",
+  "expected_precheck_verdict": "soft_404"
+}

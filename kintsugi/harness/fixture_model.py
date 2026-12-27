@@ -13,6 +13,8 @@ from datetime import UTC, datetime
 
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
+from kintsugi.classify.enums import PrecheckVerdict
+
 __all__ = ["FixtureMeta"]
 
 # baseline oder edge:<slug> mit slug aus [a-z0-9_].
@@ -35,6 +37,11 @@ class FixtureMeta(BaseModel):
     synthetic: bool = False
     derived_from: str | None = None
     edit: str | None = None
+    # Nur Negativ-Assets (I1.6.5): das Soll der Vorpruefung fuer diese Seite — das
+    # Gegenstueck zu ``expected.json`` fuer die Extraktion. docs/04: diese Zustaende
+    # werden an der Signatur des Koerpers erkannt, **nicht** am Statuscode; deshalb
+    # steht das erwartete Verdikt neben ``http_status: 200``.
+    expected_precheck_verdict: str | None = None
 
     @field_validator("fetched_at")
     @classmethod
@@ -55,6 +62,13 @@ class FixtureMeta(BaseModel):
     def _label_shape(cls, value: str) -> str:
         if not _LABEL_RE.match(value):
             raise ValueError("golden_label muss 'baseline' oder 'edge:<slug>' sein")
+        return value
+
+    @field_validator("expected_precheck_verdict")
+    @classmethod
+    def _known_verdict(cls, value: str | None) -> str | None:
+        if value is not None and value not in {verdict.value for verdict in PrecheckVerdict}:
+            raise ValueError(f"unbekanntes Vorpruefungs-Verdikt: {value!r}")
         return value
 
     @model_validator(mode="after")

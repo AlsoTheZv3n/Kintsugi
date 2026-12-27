@@ -1,0 +1,14 @@
+{
+  "url": "https://books.toscrape.com/catalogue/baseline-book-01_8001/index.html",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "content_hash": "bfeefe2cde20ae154b407c93b03b24640b81953ee664264b0b24cd53eac5c539",
+  "byte_size": 924,
+  "fetcher": "derived",
+  "golden_label": "edge:ab_variant",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; A/B-Variante: Inhalt identisch, Geschwisterreihenfolge permutiert",
+  "edit": "A/B-Variante: Inhalt identisch, Geschwisterreihenfolge permutiert",
+  "expected_precheck_verdict": "ok"
+}

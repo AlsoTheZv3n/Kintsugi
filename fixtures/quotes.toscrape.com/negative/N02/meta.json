@@ -1,0 +1,14 @@
+{
+  "url": "https://quotes.toscrape.com/js/page/1/",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "content_hash": "346f82b6245149fcce277ba333415c5738e91b6f2786321d780efcf85978d01d",
+  "byte_size": 2104,
+  "fetcher": "hand-authored",
+  "golden_label": "edge:soft_404",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; Fehlerseite im .error-404-Container",
+  "edit": "Fehlerseite im .error-404-Container",
+  "expected_precheck_verdict": "soft_404"
+}

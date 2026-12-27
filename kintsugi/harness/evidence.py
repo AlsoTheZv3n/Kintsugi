@@ -94,14 +94,29 @@ def _leaves(pack: SitePack, page: Page) -> Counter[Leaf] | None:
 
 
 def _drift(reference: Observation, mutated: Observation, fields: list[str]) -> dict[str, int]:
-    """Je Feld die Zahl der **gueltigen** Zeilen, die gefuellt sind, aber abweichen."""
+    """Je Feld die Zahl der **gueltigen** Zeilen, die gefuellt sind, aber abweichen.
+
+    Zeilen werden ueber ihren Natural Key gepaart, nicht ueber ihre Position: eine
+    Seite, die dieselben Entitaeten in anderer Reihenfolge traegt (N03, A/B-Variante),
+    ist kein Drift. Eine Zeile, deren Schluessel die Basis nicht kennt, hat kein
+    Gegenstueck und wird nicht verglichen.
+    """
+    key_names = mutated.pack.schema_.natural_key
     out: dict[str, int] = {}
+
+    def key_of(values: dict[str, object]) -> tuple[object, ...] | None:
+        key = tuple(_norm(values.get(name)) for name in key_names)
+        return None if any(_empty(part) for part in key) else key
+
     for ref, mut in zip(reference.outcomes, mutated.outcomes, strict=False):
-        if len(ref.entities) != len(mut.entities):
-            continue  # andere Zeilenmenge: kein zeilenweiser Vergleich moeglich
-        for index, (before, after) in enumerate(zip(ref.entities, mut.entities, strict=True)):
+        known = {key: row for row in ref.entities if (key := key_of(row)) is not None}
+        for index, after in enumerate(mut.entities):
             if not mut.accepted[index]:
                 continue  # verworfene Zeile: der Fill-Rate-Einbruch meldet sie schon
+            key = key_of(after)
+            before = known.get(key) if key is not None else None
+            if before is None:
+                continue
             for name in fields:
                 old, new = before.get(name), after.get(name)
                 if _empty(old) or _empty(new):
