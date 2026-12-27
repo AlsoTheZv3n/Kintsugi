@@ -27,6 +27,7 @@ from tests.quality.samples import (
     PROJECT_ROOT,
     SOURCES,
     books_payloads,
+    golden_payloads,
     golden_sample,
     make_sample,
 )
@@ -286,9 +287,75 @@ def test_abgeleitet_wird_nur_was_das_pack_deklariert():
         pack = load_pack(domain, entity, root=PACKS)
         fields = _derive(golden_sample(domain, entity))["fields"]
         assert set(fields) == set(pack.schema_.fields)
+        identifiers = baseline.key_components(pack)
         for name, fschema in pack.schema_.fields.items():
-            assert ("sane_range" in fields[name]) == (fschema.sane_range is not None), name
+            derivable = fschema.sane_range is not None and name not in identifiers
+            assert ("sane_range" in fields[name]) == derivable, name
             assert ("enum" in fields[name]) == (fschema.enum is not None), name
+
+
+# --------------------------------------------------------------------------
+# Schluesselbestandteile: Bezeichner, keine Messgroessen (#143)
+# --------------------------------------------------------------------------
+
+
+def test_schluesselbestandteile_folgen_derived_from():
+    def components(domain: str, entity: str) -> frozenset[str]:
+        return baseline.key_components(load_pack(domain, entity, root=PACKS))
+
+    assert components("books.toscrape.com", "book") == {"upc"}
+    assert components("quotes.toscrape.com", "quote") == {"quote_id", "author_slug", "text"}
+    assert components("scrapethissite.com", "oscar_film") == {"film_id", "title", "year"}
+
+
+def _seeded_films_sample():
+    """Was ein echter Lauf zeigt: nur Filme der sechs Seed-Jahre des Packs."""
+    pack = load_pack("scrapethissite.com", "oscar_film", root=PACKS)
+    seeded = {int(seed.rsplit("=", 1)[1]) for seed in pack.discovery.seeds}
+    assert seeded == set(range(2010, 2016))
+    payloads = [
+        payload
+        for payload in golden_payloads("scrapethissite.com", "oscar_film")
+        if payload["year"] in seeded
+    ]
+    assert payloads
+    return make_sample(pack, payloads)
+
+
+def test_baseline_ueber_die_seed_jahre_widerspricht_den_goldens_nicht():
+    """#143: die Goldens tragen Jahre von 1978 bis 2023, der Lauf sieht nur 2010 bis 2015.
+
+    Ein aus sechs Jahren abgeleiteter Bereich fuer ``year`` waere [2007, 2018] und
+    schloesse die meisten Goldens aus. ``year`` geht in ``film_id`` ein und wird
+    deshalb gar nicht abgeleitet: es gibt nichts, dem die Goldens widersprechen.
+    """
+    document = _derive(_seeded_films_sample())
+    assert set(document["fields"]["year"]) == {"min_fill_rate"}
+    assert document["provenance"]["skipped"] == [
+        {"field": "year", "threshold": "sane_range", "reason": baseline.SKIP_KEY_COMPONENT}
+    ]
+    # Die Messgroessen derselben Quelle werden weiter abgeleitet.
+    assert "sane_range" in document["fields"]["awards"]
+    assert "sane_range" in document["fields"]["nominations"]
+
+
+def test_ohne_die_regel_waere_der_bereich_fuer_year_ein_widerspruch():
+    """Gegenprobe: die Zahlen, die die Regel verhindert."""
+    years = _seeded_films_sample().frame["year"]
+    p01 = years.quantile(0.01, interpolation="linear")
+    p99 = years.quantile(0.99, interpolation="linear")
+    low, high = baseline.sane_range_rule(p01, p99, integer=True, non_negative=True)
+    assert (low, high) == (2007, 2018)
+    golden_years = {
+        payload["year"] for payload in golden_payloads("scrapethissite.com", "oscar_film")
+    }
+    assert min(golden_years) < low
+    assert max(golden_years) > high
+
+
+def test_packs_ohne_bereich_auf_einem_schluesselfeld_ueberspringen_nichts():
+    for domain, entity in (("books.toscrape.com", "book"), ("quotes.toscrape.com", "quote")):
+        assert _derive(golden_sample(domain, entity))["provenance"]["skipped"] == []
 
 
 # --------------------------------------------------------------------------

@@ -16,6 +16,15 @@ wird nur, was das Pack schon deklariert: eine Baseline ersetzt geschaetzte Zahle
 sie erfindet keine neuen Constraints. Ein Feld ohne ``sane_range`` bekommt keine,
 ein Feld ohne ``enum`` auch nicht.
 
+**Schluesselbestandteile bekommen keine abgeleitete ``sane_range``.** Ein Feld, das
+in den Natural Key eingeht (direkt oder als Quelle eines abgeleiteten Schluessels),
+ist ein Bezeichner und keine Messgroesse: neue Entitaeten bringen neue Werte, und
+welche Werte die Stichprobe zeigt, bestimmt die Discovery, nicht die Quelle. Bei
+scrapethissite ist das ``year``: sechs Seeds, 2010 bis 2015, also beobachtet der Lauf
+genau diese sechs Jahre. Ein daraus abgeleiteter Bereich meldete jeden Film eines
+siebten Seeds als Bereichsverletzung. Der deklarierte Bereich bleibt deshalb stehen;
+``provenance.skipped`` nennt das Feld und den Grund.
+
 **Die Goldens haben das letzte Wort.** Liegt ein Sollwert einer Golden-Fixture
 ausserhalb eines abgeleiteten Bereichs oder Enums, bricht ``derive`` mit
 ``ContradictionError`` ab und nennt jedes betroffene Feld; geschrieben wird dann
@@ -85,6 +94,7 @@ __all__ = [
     "enum_rule",
     "fixture_corpus_hash",
     "frame_from_payloads",
+    "key_components",
     "load_sample",
     "max_duplicate_rate_rule",
     "min_fill_rate_rule",
@@ -368,6 +378,8 @@ RULE_MIN_ROWS = (
 )
 RULE_MAX_DUPLICATE_RATE = "max(2 * observed, 0.01), 3 decimals"
 
+SKIP_KEY_COMPONENT = "natural key component: an identifier, not a measurement"
+
 
 def min_fill_rate_rule(observed: float, *, required: bool) -> float:
     """``round(observed - 0.02, 2)`` mit Untergrenze 0.5 (Pflichtfeld) bzw. 0.0.
@@ -506,6 +518,27 @@ def _golden_contradictions(
     return out
 
 
+def key_components(pack: SitePack) -> frozenset[str]:
+    """Die Felder, die den Natural Key bilden — direkt oder ueber ``derived_from``.
+
+    ``film_id`` entsteht aus ``[title, year]``: alle drei gehoeren dazu. Verfolgt
+    wird die ganze Kette, falls eine Quelle selbst abgeleitet ist.
+    """
+    fields = pack.schema_.fields
+    found: set[str] = set()
+    pending = list(pack.schema_.natural_key)
+    while pending:
+        name = pending.pop()
+        if name in found:
+            continue
+        found.add(name)
+        fschema = fields.get(name)
+        if fschema is not None and fschema.derived_from is not None:
+            source = fschema.derived_from.source
+            pending.extend([source] if isinstance(source, str) else source)
+    return frozenset(found)
+
+
 def _tool_versions() -> dict[str, str]:
     return {
         "python": platform.python_version(),
@@ -530,6 +563,8 @@ def derive(
     observed: Mapping[str, Any] = observation["observed"]  # type: ignore[assignment]
     considered = int(sample_block["rows_considered"])
     contradictions: list[Contradiction] = []
+    identifiers = key_components(pack)
+    skipped: list[dict[str, str]] = []
 
     fields: dict[str, dict[str, dict[str, object]]] = {}
     for name, fschema in pack.schema_.fields.items():
@@ -552,7 +587,9 @@ def derive(
                 considered,
             )
         }
-        if fschema.sane_range is not None and "p01" in seen:
+        if fschema.sane_range is not None and name in identifiers:
+            skipped.append({"field": name, "threshold": "sane_range", "reason": SKIP_KEY_COMPONENT})
+        elif fschema.sane_range is not None and "p01" in seen:
             integer = fschema.type == "integer"
             non_negative = fschema.sane_range[0] >= 0
             low, high = sane_range_rule(
@@ -607,6 +644,8 @@ def derive(
             "source_run_ids": [str(run_id) for run_id in sample.run_ids],
             "derived_at": stamp.isoformat(timespec="seconds").replace("+00:00", "Z"),
             "pack_version": pack.version,
+            # Was das Pack deklariert, die Baseline aber bewusst nicht ableitet.
+            "skipped": skipped,
             "tool_versions": _tool_versions(),
             "fixture_corpus_hash": fixture_corpus_hash(fixtures_root, sample.domain, sample.entity),
         },

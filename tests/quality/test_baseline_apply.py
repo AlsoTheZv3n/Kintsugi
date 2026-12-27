@@ -180,6 +180,15 @@ def test_write_uebernimmt_genau_die_werte_aus_thresholds_json(work):
     assert pack.quality.max_duplicate_rate == thresholds["quality"]["max_duplicate_rate"]["value"]
 
 
+def test_bereich_eines_schluesselbestandteils_bleibt_der_deklarierte(work):
+    """#143: ``year`` geht in ``film_id`` ein; sein Bereich kommt nicht aus der Baseline."""
+    result = _write(work, "scrapethissite.com", "oscar_film")
+    assert "schema.fields.year.sane_range" not in result.changed_thresholds
+    assert "schema.fields.awards.sane_range" in result.changed_thresholds
+    text = _pack_file(work, "scrapethissite.com", "oscar_film").read_text("utf-8")
+    assert "sane_range: [1927, 2100]" in text
+
+
 def _strip_allowed(document: dict) -> dict:
     """Das Pack ohne alles, was ``apply`` aendern darf."""
     document = json.loads(json.dumps(document, default=str))
