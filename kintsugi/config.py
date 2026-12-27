@@ -9,6 +9,7 @@ weder dokumentieren noch im Test kontrolliert setzen.
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote
@@ -123,3 +124,15 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     """Zwischengespeicherte Einstellungen. In Tests mit ``cache_clear()`` leeren."""
     return Settings()
+
+
+def running_in_ci() -> bool:
+    """Ob der Prozess in einer CI-Umgebung laeuft: die Variable ``CI`` ist gesetzt.
+
+    ``CI`` ist die Konvention der CI-Dienste (GitHub Actions setzt ``CI=true``) und
+    traegt deshalb kein ``KINTSUGI_``-Praefix; als Feld von ``Settings`` liesse sie
+    sich nicht fuehren. Sie wird trotzdem hier gelesen, weil dieses Modul der einzige
+    Ort ist, der die Prozessumgebung liest. Leer, ``0`` und ``false`` zaehlen als
+    nicht gesetzt.
+    """
+    return os.environ.get("CI", "").strip().lower() not in ("", "0", "false")

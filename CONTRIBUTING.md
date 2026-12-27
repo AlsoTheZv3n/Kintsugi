@@ -23,6 +23,23 @@ weitere Pakete. Das Extra pinnt zusaetzlich `setuptools>=75,<81`, weil `ydata-pr
 Laufzeit `pkg_resources` importiert. Das kommt seit Python 3.12 nicht mehr mit und wurde in
 setuptools 81 entfernt; ohne den Pin scheitert der Import, obwohl das Paket installiert ist.
 
+### Schwellwerte aus einer Baseline
+
+Nach einem erfolgreichen Lauf (`kintsugi run <domain>`, Status `ok`) ersetzt eine Baseline die
+geschaetzten Schwellwerte eines Packs:
+
+```
+uv run kintsugi baseline <domain> --entity <entity>         # baselines/<domain>/<entity>/thresholds.json
+uv run kintsugi baseline apply <domain> --entity <entity>   # Trockenlauf: zeigt den Diff
+uv run kintsugi baseline apply <domain> --entity <entity> --write
+```
+
+`thresholds.json` wird committet, `profile.html` (nur mit `--profile` und dem Extra) nicht.
+`apply --write` laeuft nie in CI: sobald `CI` gesetzt ist, lehnt der Befehl ab. Der Diff gehoert in
+den Review, zusammen mit der `thresholds.json`, aus der er stammt. Widerspricht ein abgeleiteter Wert
+einem Golden-Sollwert, schreibt `kintsugi baseline` nichts und nennt die Felder; dann ist entweder
+die Fixture oder der Lauf falsch, und das klaert ein Mensch.
+
 ## Plattformen
 
 Die Entwicklungsmaschine ist **Windows 11 mit PowerShell**, CI laeuft auf **Linux**. Alles, was

@@ -361,6 +361,67 @@ def baseline_derive(
         )
 
 
+@baseline_app.command("apply")
+def baseline_apply(
+    domain: Annotated[str, typer.Argument(help="Domain der Quelle, z. B. books.toscrape.com")],
+    entity: Annotated[str | None, typer.Option("--entity")] = None,
+    write: Annotated[
+        bool, typer.Option("--write", help="das Pack aendern; ohne: nur den Diff zeigen")
+    ] = False,
+    baselines: Annotated[Path, typer.Option("--baselines", help="Wurzel der Baselines")] = Path(
+        "baselines"
+    ),
+    packs: Annotated[
+        Path | None, typer.Option("--packs", help="Wurzel der Packs (Standard: KINTSUGI_PACKS_DIR)")
+    ] = None,
+) -> None:
+    """Uebernimmt ``thresholds.json`` in das Pack-YAML. Ohne ``--write`` nur als Diff.
+
+    Der Diff geht nach stdout, die Statuszeile nach stderr. Exit-Codes: 0 bei Erfolg
+    (auch ohne Aenderung), 1 wenn die Uebernahme nicht moeglich ist, 2 wenn ``--write``
+    in einer CI-Umgebung verlangt wird.
+    """
+    from kintsugi.config import get_settings, running_in_ci
+    from kintsugi.quality import baseline_apply
+
+    packs_root = packs if packs is not None else get_settings().packs_dir
+    try:
+        resolved = baseline_apply.resolve_entity(packs_root, domain, entity)
+        result = baseline_apply.apply(
+            domain,
+            resolved,
+            packs_root=packs_root,
+            baselines_root=baselines,
+            write=write,
+            in_ci=running_in_ci(),
+        )
+    except baseline_apply.CiWriteRefusedError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from exc
+    except baseline_apply.ApplyError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+
+    typer.echo(result.diff, nl=False)
+    target = f"{result.domain}/{result.entity}"
+    if not result.changed:
+        typer.echo(f"{target}: keine Aenderung, das Pack traegt die Baseline schon.", err=True)
+    elif result.written:
+        typer.echo(
+            f"{target}: geschrieben nach {result.path.as_posix()} "
+            f"(Version {result.version_before} -> {result.version_after}, "
+            f"{len(result.changed_thresholds)} Schwellwerte geaendert)",
+            err=True,
+        )
+    else:
+        typer.echo(
+            f"{target}: Trockenlauf, nichts geschrieben "
+            f"({len(result.changed_thresholds)} Schwellwerte wuerden sich aendern); "
+            "mit --write uebernehmen.",
+            err=True,
+        )
+
+
 @app.command()
 def replay(
     domain: Annotated[str, typer.Argument(help="Quelle mit einem Pack unter packs/")],

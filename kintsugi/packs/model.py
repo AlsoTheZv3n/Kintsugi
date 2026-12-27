@@ -10,8 +10,9 @@ Angabe. YAML-Schluessel sind teils camelCase (``apiVersion``), daher
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -328,6 +329,19 @@ class QualitySpec(_Model):
     thresholds_source: Literal["provisional", "baseline"] = "provisional"
 
 
+class BaselineSpec(_Model):
+    """Herkunft der Schwellwerte: aus welchen Laeufen, wann abgeleitet (I1.7.3).
+
+    ``kintsugi baseline apply --write`` schreibt den Block zusammen mit
+    ``quality.thresholds_source: baseline``. Er macht die Behauptung „aus einer
+    Baseline abgeleitet" pruefbar: die Lauf-IDs stehen in ``run``, dieselben IDs und
+    derselbe Zeitpunkt in ``baselines/<domain>/<entity>/thresholds.json``.
+    """
+
+    source_run_ids: list[UUID] = Field(min_length=1)
+    derived_at: datetime
+
+
 class HealingSpec(_Model):
     enabled: bool = False
     max_auto_versions_per_window: int = Field(default=3, ge=0)
@@ -388,6 +402,7 @@ class SitePack(_Model):
     extract: ExtractSpec
     schema_: SchemaSpec = Field(alias="schema")
     quality: QualitySpec = Field(default_factory=QualitySpec)
+    baseline: BaselineSpec | None = None
     healing: HealingSpec = Field(default_factory=HealingSpec)
     delivery: DeliverySpec = Field(default_factory=DeliverySpec)
     compliance: ComplianceSpec
@@ -399,6 +414,20 @@ class SitePack(_Model):
         # Zugangsdaten-Schluesseln durchsuchen, auch in dict-typisierten Bloecken.
         check_no_credentials(data)
         return data
+
+    @model_validator(mode="after")
+    def _baseline_matches_thresholds_source(self) -> SitePack:
+        # Beides oder keines: ``baseline`` ohne Herkunft waere eine unbelegte
+        # Behauptung, ein Herkunftsblock neben ``provisional`` ein Widerspruch.
+        derived = self.quality.thresholds_source == "baseline"
+        if derived and self.baseline is None:
+            raise ValueError(
+                "quality.thresholds_source 'baseline' verlangt den baseline-Block "
+                "(source_run_ids, derived_at)"
+            )
+        if not derived and self.baseline is not None:
+            raise ValueError("ein baseline-Block verlangt quality.thresholds_source 'baseline'")
+        return self
 
     @model_validator(mode="after")
     def _reject_denied_domain(self) -> SitePack:

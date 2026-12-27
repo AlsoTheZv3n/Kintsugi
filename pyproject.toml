@@ -21,6 +21,10 @@ dependencies = [
     "pydantic>=2.13.4",
     "pydantic-settings>=2.7",
     "PyYAML>=6.0.2",
+    # Round-Trip-Writer fuer `kintsugi baseline apply` (I1.7.3): schreibt ein Pack
+    # zurueck, ohne Kommentare, Schluesselreihenfolge oder Zitierung zu verlieren.
+    # Gelesen werden Packs weiterhin mit PyYAML (safe_load, kintsugi/packs/loader.py).
+    "ruamel.yaml>=0.19.1",
     "SQLAlchemy>=2.0.51",
     "psycopg[binary]>=3.2",
     "alembic>=1.18.5",
