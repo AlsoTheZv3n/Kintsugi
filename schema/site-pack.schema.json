@@ -27,6 +27,32 @@
       "title": "ApiSource",
       "type": "object"
     },
+    "BaselineSpec": {
+      "additionalProperties": false,
+      "description": "Herkunft der Schwellwerte: aus welchen Laeufen, wann abgeleitet (I1.7.3).\n\n``kintsugi baseline apply --write`` schreibt den Block zusammen mit\n``quality.thresholds_source: baseline``. Er macht die Behauptung „aus einer\nBaseline abgeleitet\" pruefbar: die Lauf-IDs stehen in ``run``, dieselben IDs und\nderselbe Zeitpunkt in ``baselines/<domain>/<entity>/thresholds.json``.",
+      "properties": {
+        "derived_at": {
+          "format": "date-time",
+          "title": "Derived At",
+          "type": "string"
+        },
+        "source_run_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Run Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source_run_ids",
+        "derived_at"
+      ],
+      "title": "BaselineSpec",
+      "type": "object"
+    },
     "BrowserSpec": {
       "additionalProperties": false,
       "description": "Optionaler Browser-Block des Fetch. Playwright kommt erst in Phase 5.",
@@ -1104,6 +1130,17 @@
       "const": "kintsugi/v1",
       "title": "Apiversion",
       "type": "string"
+    },
+    "baseline": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaselineSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "compliance": {
       "$ref": "#/$defs/ComplianceSpec"

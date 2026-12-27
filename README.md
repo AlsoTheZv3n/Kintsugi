@@ -168,6 +168,24 @@ taken — this machine also runs XAMPP — set a single knob and everything foll
 `KINTSUGI_PG_PORT=55432 docker compose up -d postgres`; the application composes its `database_url`
 from the same variable.
 
+### Thresholds from a baseline run
+
+The thresholds in a new pack are guesses, and the pack says so (`thresholds_source: provisional`).
+After a successful run they can be derived from what the source actually delivered:
+
+```bash
+uv run kintsugi baseline books.toscrape.com                 # writes baselines/books.toscrape.com/book/thresholds.json
+uv run kintsugi baseline apply books.toscrape.com           # dry run: prints the diff against the pack
+uv run kintsugi baseline apply books.toscrape.com --write   # updates packs/books.toscrape.com/book.yaml
+```
+
+Every number in `thresholds.json` carries the rule that produced it, the observation behind it and
+the sample size. If a derived value contradicts a golden fixture, the command names the fields and
+writes nothing. `apply` changes only thresholds, flips `thresholds_source` to `baseline` and records
+the source runs; comments and key order in the pack survive. `apply --write` refuses to run in CI.
+`baseline --profile` additionally writes a ydata-profiling report and needs
+`uv sync --extra profiling`.
+
 ### Planned
 
 Nothing below exists yet; each line is tagged with the phase that ships it, so the README dates its
@@ -270,6 +288,7 @@ enforcement table lists where each one is implemented.
 | `workbench/` | Next.js incident workbench (Phase 4) |
 | `tests/mutations/` | the breakage catalog and its expected outcomes |
 | `fixtures/` | golden snapshots with expected values, including edge cases |
+| `baselines/` | thresholds derived from baseline runs, one `thresholds.json` per source and entity |
 | `compose.yaml` | local service stack; a single PostgreSQL 16 service in Phase 0 |
 | `ops/` | Prometheus rules, Grafana dashboards, alert routing |
 

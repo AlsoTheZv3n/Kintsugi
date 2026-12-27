@@ -212,3 +212,66 @@ def test_volle_invocation_gegen_postgres_laedt_kein_profiling_paket(
     assert report["exit"] == 0, report["output"]
     assert report["loaded"] == []
     assert (out / DOMAIN / ENTITY / "thresholds.json").is_file()
+
+
+def _local_pack_yaml(base: str) -> str:
+    """Das ausgelieferte books-Pack als Text, auf den lokalen Fixture-Server gedreht."""
+    text = (PROJECT_ROOT / "packs" / DOMAIN / f"{ENTITY}.yaml").read_text("utf-8")
+    replacements = {
+        "url_template: https://books.toscrape.com/catalogue/page-{n}.html": (
+            f"url_template: {base}/catalogue/page-{{n}}.html"
+        ),
+        r"url_pattern: '^https://books\.toscrape\.com/catalogue/[^/]+/index\.html$'": (
+            r"url_pattern: '^http://127\.0\.0\.1:\d+/catalogue/[^/]+/index\.html$'"
+        ),
+        "rate_limit_rps: 0.5": "rate_limit_rps: 2000.0",
+        "min_rows_per_run: 200": "min_rows_per_run: 1",
+    }
+    for old, new in replacements.items():
+        assert old in text, old
+        text = text.replace(old, new)
+    return text
+
+
+def test_lauf_baseline_apply_sync_lauf_schliesst_den_kreis(
+    conn, books_fixture_base_url, cli_env, tmp_path, monkeypatch
+):
+    """Der ganze Weg einmal durch: die abgeleiteten Schwellwerte tragen den naechsten Lauf.
+
+    Lauf mit provisorischen Schwellwerten -> ``baseline`` -> ``baseline apply --write``
+    -> ``pack sync --activate`` -> zweiter Lauf. Der zweite Lauf prueft gegen die
+    abgeleiteten Zahlen und muss ``ok`` bleiben; das aktive Pack in der Datenbank
+    nennt den ersten Lauf als Herkunft.
+    """
+    monkeypatch.delenv("CI", raising=False)  # sonst lehnte --write auf dem CI-Runner ab
+    packs = tmp_path / "packs"
+    (packs / DOMAIN).mkdir(parents=True)
+    pack_file = packs / DOMAIN / f"{ENTITY}.yaml"
+    pack_file.write_text(_local_pack_yaml(books_fixture_base_url), encoding="utf-8")
+    monkeypatch.setenv("KINTSUGI_PACKS_DIR", str(packs))
+    get_settings.cache_clear()
+    baselines = tmp_path / "baselines"
+
+    def invoke(*args: str) -> str:
+        result = runner.invoke(app, list(args))
+        assert result.exit_code == 0, result.output
+        return result.output
+
+    invoke("pack", "sync", DOMAIN, ENTITY, "--activate")
+    _run()
+    invoke("baseline", DOMAIN, "--out", str(baselines))
+    applied = invoke("baseline", "apply", DOMAIN, "--baselines", str(baselines), "--write")
+    assert "+  thresholds_source: baseline" in applied
+    invoke("pack", "sync", DOMAIN, ENTITY, "--activate")
+    _run()
+
+    first, second = _runs(conn)
+    assert (first.status, second.status) == ("ok", "ok")
+    active = conn.execute(
+        select(site_pack.c.version, site_pack.c.spec).where(site_pack.c.status == "active")
+    ).one()
+    assert active.version == 2
+    assert active.spec["quality"]["thresholds_source"] == "baseline"
+    assert active.spec["baseline"]["source_run_ids"] == [str(first.id)]
+    assert active.spec["quality"]["min_rows_per_run"] == 28  # floor(40 * (1 - 0.30))
+    assert active.spec["schema"]["fields"]["upc"]["min_fill_rate"] == 0.98
