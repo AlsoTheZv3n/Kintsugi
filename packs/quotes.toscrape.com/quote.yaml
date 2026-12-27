@@ -36,6 +36,9 @@ discovery:
   # Pagination ist provisorisch bis zur Live-Erfassung (#106) -- der Offline-Test
   # fuehrt Discovery nicht aus, prueft aber, dass der /js/-Slash deklariert ist.
   url_template: https://quotes.toscrape.com/js/page/{n}/
+  # Die paginierten Seiten SIND die Datenseiten (zehn Zitate je Seite, kein Link auf
+  # ein Detail): geliefert werden die Seiten selbst, nicht Links darauf.
+  emit: pages
   page_start: 1
   page_stop: 10
   max_urls_per_run: 100

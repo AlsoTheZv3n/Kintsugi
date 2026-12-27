@@ -17,10 +17,11 @@ Anders als css/embedded_json/jsonld parst dieser Extraktor kein bereits geholtes
 Dokument: er braucht den Lauf-Fetcher und die entdeckte Seiten-URL (fuer die
 Template-Platzhalter). Er wird deshalb mit dem Fetcher konstruiert und **nicht** als
 parameterlose Registry-Singleton registriert; die Verdrahtung in die Prioritaetskette
-(Fetcher + Seiten-URL durchreichen) kommt mit dem Runner-Mehrzeilen-Pfad. Der
-``snapshot``-Rueckruf persistiert die Antwort **vor** dem Parsen (ADR-009, Bronze);
-in Produktion umschliesst er ``save_snapshot`` (content_type application/json),
-im Test ist er eine Attrappe.
+(Fetcher + Seiten-URL durchreichen) uebernimmt ``extract_entities``. Die Antwort
+wird **vor** dem Parsen persistiert (ADR-009, Bronze): der Runner reicht dafuer einen
+Fetcher herein, dessen ``fetch`` ``save_snapshot`` umschliesst — die Snapshot-Zeile
+(content_type application/json) existiert, bevor hier ein Byte gelesen wird. Der
+``snapshot``-Rueckruf ist der zweite Weg dorthin, fuer Aufrufer mit eigenem Fetcher.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from kintsugi.extract.jsonpath_fields import apply_field_map, compile_field_map, compile_path
+from kintsugi.fetch.base import is_json
 from kintsugi.fetch.robots import RobotsDenied
 from kintsugi.packs.model import XhrSource
 
@@ -70,13 +72,6 @@ def _build_endpoint(source: XhrSource, page_url: str) -> str:
     return f"{endpoint}{'&' if '?' in endpoint else '?'}{extra}"
 
 
-def _is_json(content_type: str | None) -> bool:
-    if not content_type:
-        return False
-    kind = content_type.split(";", 1)[0].strip().lower()
-    return kind.endswith("+json") or kind in ("application/json", "text/json")
-
-
 def _rows(payload: object, row_root: str | None) -> list[dict[str, object]]:
     """Die Zeilen unter ``row_root`` (bare Array: ``$[*]``); nur dict-Zeilen zaehlen."""
     if row_root:
@@ -112,7 +107,7 @@ class XhrExtractor:
         # Snapshot VOR dem Parsen — auch fuer einen Miss (die Antwort ist Evidenz).
         if self._snapshot is not None:
             self._snapshot(result)
-        if result.http_status != 200 or not _is_json(result.content_type):
+        if result.http_status != 200 or not is_json(result.content_type):
             return []  # typisierter Fehltreffer -> die Kette faellt durch
         try:
             payload: object = json.loads(result.text)

@@ -29,6 +29,21 @@ Runner bindet nur ``heal_protocol`` ein, nie ein ``kintsugi.heal.*``-Modul.
 
 ``dry_run`` schreibt weiterhin Snapshots (Snapshot-vor-Parsing ist nicht
 verhandelbar), aber keine ``record``-Zeile und keinen Incident.
+
+**Mehrzeilen-Seiten.** Eine Seite traegt eine Entitaet (books) oder N (quotes,
+scrapethissite). ``extract_entities`` liefert alle; jede wird fuer sich validiert und
+geschrieben. Gezaehlt wird je Entitaet, nicht je Seite: ``rows_considered`` waechst
+je Seite um ``max(N, 1)`` — eine Seite ohne Ergebnis (ausgefallen, leer) belegt
+genau einen Platz, die ehrliche Untergrenze dessen, was sie haette liefern sollen.
+Sonst laege jede Fill-Rate einer Mehrzeilen-Quelle ueber 1.0. Dieselbe Regel faehrt
+der Mutations-Harness (``harness/simulate.py``).
+
+**xhr-Quellen.** Kommen die Zeilen aus dem AJAX-Endpunkt der Seite, ist dessen
+Antwort der Beleg — nicht die Huelle, die sie nachlaedt. ``_SnapshottingFetcher``
+legt jede Endpunkt-Antwort als eigene Snapshot-Zeile ab, **bevor** der Extraktor sie
+parst, und die Records zeigen auf diesen Snapshot. Damit greift der
+unchanged-Kurzschluss der Huelle nie: zu ihrer URL gibt es keinen aktuellen Record,
+eine unveraenderte Huelle sagt nichts ueber die Daten dahinter.
 """
 
 from __future__ import annotations
@@ -48,7 +63,8 @@ from kintsugi.classify.precheck import precheck_for_run
 from kintsugi.classify.status import final_status
 from kintsugi.config import Settings, get_settings
 from kintsugi.discovery import DiscoveryContext, get_strategy
-from kintsugi.extract.entity import extract_entity
+from kintsugi.extract.entity import extract_entities
+from kintsugi.fetch.base import FetchOutcome, FetchResult, is_json
 from kintsugi.fetch.block_detect import (
     SignatureHit,
     detect_block,
@@ -75,6 +91,7 @@ from kintsugi.storage.tables import run as run_table
 from kintsugi.validate.dynamic_model import validate_row
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
     from typing import Any
 
     from sqlalchemy import Connection, Row
@@ -82,6 +99,8 @@ if TYPE_CHECKING:
     from kintsugi.classify.outcome import Signal
     from kintsugi.classify.precheck import PrecheckResult
     from kintsugi.fetch.base import Fetcher
+    from kintsugi.fetch.block_detect import SignatureEntry
+    from kintsugi.storage.snapshots import SnapshotStore
 
 __all__ = ["NoActivePackError", "RunResult", "load_profile", "run"]
 
@@ -144,6 +163,109 @@ def _resolve_active_pack(conn: Connection, domain: str, entity: str | None) -> l
     return list(conn.execute(stmt).all())
 
 
+class _SnapshottingFetcher:
+    """Der Lauf-Fetcher fuer die xhr-Quelle: jede Antwort wird Bronze, dann geparst.
+
+    ``XhrExtractor`` holt den Endpunkt ueber ``fetch``; hier umschliesst das
+    ``save_snapshot``. Die Snapshot-Zeile ist committet, bevor der Extraktor den
+    Koerper sieht (ADR-009). Bedingte Anfragen bleiben aus: ein 304 traegt keinen
+    Koerper, und der Extraktor braucht einen.
+
+    Je Seite haelt der Adapter fest, was der Runner danach wissen muss: den Snapshot
+    der JSON-Antwort (darauf zeigen die Records), ob ein Abruf ausfiel, und ob statt
+    des JSON eine Blockade kam — eine Consent-Wall ist HTML und wird an ihrer Signatur
+    erkannt, genau wie auf einer Seite.
+    """
+
+    def __init__(
+        self,
+        conn: Connection,
+        *,
+        run_id: UUID,
+        fetcher: Fetcher,
+        store: SnapshotStore,
+        site_pack_id: UUID,
+        entity: str,
+        trigger: str,
+        counters: RunCounters,
+        block_signatures: Sequence[SignatureEntry],
+    ) -> None:
+        self._conn = conn
+        self._run_id = run_id
+        self._fetcher = fetcher
+        self._store = store
+        self._site_pack_id = site_pack_id
+        self._entity = entity
+        self._trigger = trigger
+        self._counters = counters
+        self._block_signatures = block_signatures
+        self.snapshot_id: UUID | None = None
+        self.failed = False
+        self.block_hit: SignatureHit | None = None
+        self.block_evidence: dict[str, object] = {}
+
+    def begin_page(self) -> None:
+        """Vergisst, was die vorige Seite hinterlassen hat."""
+        self.snapshot_id = None
+        self.failed = False
+
+    def fetch(
+        self,
+        url: str,
+        *,
+        etag: str | None = None,
+        last_modified: str | None = None,
+        headers: Mapping[str, str] | None = None,
+    ) -> FetchResult:
+        del etag, last_modified  # bedingte Anfragen bleiben hier aus (siehe oben)
+        snap = save_snapshot(
+            self._conn,
+            run_id=self._run_id,
+            url=url,
+            fetcher=self._fetcher,
+            store=self._store,
+            site_pack_id=self._site_pack_id,
+            entity=self._entity,
+            trigger=self._trigger,
+            conditional_requests=False,
+            headers=headers,
+        )
+        response = snap.response
+        if response is None or snap.snapshot_id is None:
+            # Keine HTTP-Antwort: fuer den Extraktor ein Fehltreffer, fuer den Lauf
+            # ein ausgefallener Abruf (in run.error vermerkt).
+            self.failed = True
+            return FetchResult(
+                url=url,
+                final_url=url,
+                http_status=0,
+                headers={},
+                body=b"",
+                content_type=None,
+                encoding="utf-8",
+                elapsed_ms=0,
+                fetcher="none",
+                from_cache=False,
+                outcome=FetchOutcome.error,
+            )
+        self._counters.record_http(response.http_status)
+        if response.http_status != 200:
+            self.failed = True
+        elif is_json(response.content_type):
+            self.snapshot_id = snap.snapshot_id
+        else:
+            self.failed = True
+            hit = detect_block(response.text, response.headers, self._block_signatures)
+            if hit is not None and self.block_hit is None:
+                self.block_hit = hit
+                self.block_evidence = {
+                    "url": url,
+                    "http_status": response.http_status,
+                    "snapshot_id": str(snap.snapshot_id),
+                }
+        return response
+
+
 def run(
     domain: str,
     *,
@@ -195,6 +317,19 @@ def run(
         soft_404_hits: list[SignatureHit] = []
         soft_evidence: dict[str, object] = {}
 
+        block_signatures = resolve_block_signatures(pack.fetch.block_signatures)
+        xhr = _SnapshottingFetcher(
+            conn,
+            run_id=run_id,
+            fetcher=fetcher,
+            store=store,
+            site_pack_id=pack_id,
+            entity=pack_entity,
+            trigger=trigger,
+            counters=counters,
+            block_signatures=block_signatures,
+        )
+
         try:
             ctx = DiscoveryContext(fetcher=fetcher, run_id=run_id, counters=counters)
             strategy = get_strategy(pack.discovery.strategy)
@@ -225,7 +360,11 @@ def run(
                 counters.record_http(snap.http_status)
 
                 if snap.unchanged:
-                    counters.rows_unchanged += 1
+                    # Eine unveraenderte Seite steht fuer alle ihre aktuellen Zeilen,
+                    # nicht fuer eine: sonst pruefte min_rows_per_run Seiten statt Zeilen.
+                    rows = max(_current_rows_for_url(conn, pack_entity, url), 1)
+                    counters.rows_unchanged += rows
+                    counters.rows_considered += rows - 1
                     unchanged_urls.append(url)
                     continue
                 # 200 und 304 tragen einen extrahierbaren Body (304 aus dem Store,
@@ -234,67 +373,83 @@ def run(
                     partial_failures += 1
                     continue
 
-                # Block-Erkennung NACH dem Snapshot, VOR dem Extraktor.
+                # Block-Erkennung NACH dem Snapshot, VOR dem Extraktor. Die Signaturen
+                # beschreiben Dokumente: ein JSON-Koerper ist keines, und der Text-Floor
+                # meldete jedes kurze, gueltige Array als leere Blockade.
                 assert snap.body is not None
                 encoding = resolve_encoding(snap.body, None)
                 html = snap.body.decode(encoding, errors="replace")
-                block_hit = detect_block(
-                    html, {}, resolve_block_signatures(pack.fetch.block_signatures)
-                )
-                if block_hit is not None:
-                    # Eine Blockade bricht die Domain ab: nicht extrahieren, Schleife
-                    # beenden. Der Ausgang (degraded + blocked-Incident) faellt beim
-                    # Lauf-Abschluss aus der Klassifikation.
-                    block_evidence = {
-                        "url": url,
-                        "http_status": snap.http_status,
-                        "snapshot_id": str(snap.snapshot_id),
-                    }
-                    break
-
-                # Soft-404 (F1: nur Status 200; ein echter HTTP 404 ist kein Soft-404
-                # und erreicht diesen Zweig nie — er faellt oben in partial_failures).
-                soft_hit = detect_soft_404(
-                    html,
-                    snap.http_status,
-                    url,
-                    resolve_soft_404_signatures(pack.fetch.soft_404_signatures),
-                )
-                if soft_hit is not None:
-                    if not soft_404_hits:
-                        soft_evidence = {
+                if not is_json(snap.content_type):
+                    block_hit = detect_block(html, {}, block_signatures)
+                    if block_hit is not None:
+                        # Eine Blockade bricht die Domain ab: nicht extrahieren, Schleife
+                        # beenden. Der Ausgang (degraded + blocked-Incident) faellt beim
+                        # Lauf-Abschluss aus der Klassifikation.
+                        block_evidence = {
                             "url": url,
                             "http_status": snap.http_status,
                             "snapshot_id": str(snap.snapshot_id),
                         }
-                    soft_404_hits.append(soft_hit)
-                    partial_failures += 1
-                    continue
+                        break
+
+                    # Soft-404 (F1: nur Status 200; ein echter HTTP 404 ist kein Soft-404
+                    # und erreicht diesen Zweig nie — er faellt oben in partial_failures).
+                    soft_hit = detect_soft_404(
+                        html,
+                        snap.http_status,
+                        url,
+                        resolve_soft_404_signatures(pack.fetch.soft_404_signatures),
+                    )
+                    if soft_hit is not None:
+                        if not soft_404_hits:
+                            soft_evidence = {
+                                "url": url,
+                                "http_status": snap.http_status,
+                                "snapshot_id": str(snap.snapshot_id),
+                            }
+                        soft_404_hits.append(soft_hit)
+                        partial_failures += 1
+                        continue
 
                 doc = LexborHTMLParser(html)
-                values, _ = extract_entity(pack, doc)
-                counters.rows_extracted += 1
+                xhr.begin_page()
+                entities = extract_entities(pack, doc, fetcher=xhr, page_url=url)
+                if xhr.block_hit is not None:
+                    # Statt der AJAX-Antwort kam eine Wand: dieselbe Folge wie auf einer
+                    # Seite — die Domain bricht ab, nichts wird geschrieben.
+                    block_hit, block_evidence = xhr.block_hit, xhr.block_evidence
+                    break
+                # Der Platz dieser Seite ist oben schon gezaehlt; N Entitaeten belegen N.
+                counters.rows_considered += max(len(entities), 1) - 1
+                counters.rows_extracted += len(entities)
+                if not entities and xhr.failed:
+                    partial_failures += 1  # der Endpunkt der Seite fiel aus
 
-                result = validate_row(pack, values)
-                if not result.accepted:
-                    for code in result.reasons:
-                        counters.reject(code)
-                    continue
-                counters.rows_valid += 1
-                assert result.payload is not None
-                accepted_payloads.append(result.payload)
-                natural_key = encode_natural_key(pack.schema_.natural_key, result.payload)
-                quality: dict[str, object] | None = (
-                    {"violations": result.reasons} if result.reasons else None
-                )
-                collected.append(
-                    RecordRow(
-                        natural_key=natural_key,
-                        payload=_json_safe(result.payload),
-                        snapshot_id=snap.snapshot_id,
-                        quality=quality,
+                for values, provenance in entities:
+                    result = validate_row(pack, values)
+                    if not result.accepted:
+                        for code in result.reasons:
+                            counters.reject(code)
+                        continue
+                    counters.rows_valid += 1
+                    assert result.payload is not None
+                    accepted_payloads.append(result.payload)
+                    natural_key = encode_natural_key(pack.schema_.natural_key, result.payload)
+                    quality: dict[str, object] | None = (
+                        {"violations": result.reasons} if result.reasons else None
                     )
-                )
+                    # Der Beleg einer Zeile ist die Antwort, aus der ihre Werte stammen.
+                    from_xhr = xhr.snapshot_id is not None and "xhr" in provenance.values()
+                    evidence_id = xhr.snapshot_id if from_xhr else snap.snapshot_id
+                    assert evidence_id is not None
+                    collected.append(
+                        RecordRow(
+                            natural_key=natural_key,
+                            payload=_json_safe(result.payload),
+                            snapshot_id=evidence_id,
+                            quality=quality,
+                        )
+                    )
         except Exception as exc:
             error = f"{type(exc).__name__}: {exc}"
         finally:
@@ -342,8 +497,8 @@ def run(
             fetch_ms_p95=int(counters.fetch_ms_p95),
             duplicates=duplicates,
             natural_key_missing=counters.rows_rejected.get("natural_key_missing", 0),
-            # Versionsbewusst unveraenderte Seiten aus dem Fill-Rate-Nenner nehmen.
-            rows_unchanged=len(unchanged_urls),
+            # Versionsbewusst unveraenderte Zeilen aus dem Fill-Rate-Nenner nehmen.
+            rows_unchanged=counters.rows_unchanged,
         )
         profile = compute_profile(accepted_payloads, pack, history, fetch_stats)
 
@@ -434,6 +589,17 @@ def run(
         conn.commit()
 
     return RunResult(run_id=run_id, status=status, counters=counters, error=error, profile=profile)
+
+
+def _current_rows_for_url(conn: Connection, entity: str, url: str) -> int:
+    """Wie viele aktuelle Records an Snapshots dieser URL haengen."""
+    joined = record.join(snapshot, snapshot.c.id == record.c.snapshot_id)
+    count: int = conn.execute(
+        select(func.count())
+        .select_from(joined)
+        .where(record.c.entity == entity, record.c.valid_to.is_(None), snapshot.c.url == url)
+    ).scalar_one()
+    return count
 
 
 def _natural_keys_for_urls(conn: Connection, entity: str, urls: list[str]) -> list[str]:

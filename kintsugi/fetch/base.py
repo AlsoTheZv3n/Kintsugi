@@ -15,6 +15,18 @@ from enum import StrEnum
 from typing import Protocol, runtime_checkable
 
 
+def is_json(content_type: str | None) -> bool:
+    """True fuer eine JSON-Antwort (``application/json``, ``text/json``, ``+json``).
+
+    Runner, xhr-Extraktor und Harness fragen dasselbe: ist dieser Koerper ein Dokument,
+    auf das Block- und Soft-404-Signaturen passen, oder eine Nutzlast.
+    """
+    if not content_type:
+        return False
+    kind = content_type.split(";", 1)[0].strip().lower()
+    return kind.endswith("+json") or kind in ("application/json", "text/json")
+
+
 class FetchOutcome(StrEnum):
     """Ausgang eines Abrufs. rate_limited und blocked sind bewusst getrennt:
     docs/07 N01/N04 verlangen, dass die Pipeline ein 429 von einer Consent-Wall

@@ -5,7 +5,7 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
-from kintsugi.fetch.base import Fetcher, FetchOutcome, FetchResult
+from kintsugi.fetch.base import Fetcher, FetchOutcome, FetchResult, is_json
 
 
 def _result(**over: object) -> FetchResult:
@@ -69,3 +69,23 @@ def test_nicht_fetcher_erfuellt_das_protokoll_nicht():
         pass
 
     assert not isinstance(Ohne(), Fetcher)
+
+
+@pytest.mark.parametrize(
+    ("content_type", "expected"),
+    [
+        ("application/json", True),
+        ("application/json; charset=utf-8", True),
+        ("Application/JSON", True),
+        ("text/json", True),
+        ("application/ld+json", True),
+        ("text/html", False),
+        ("text/html; charset=utf-8", False),
+        ("application/javascript", False),
+        ("", False),
+        (None, False),
+    ],
+)
+def test_is_json_erkennt_nutzlast_und_dokument(content_type, expected):
+    """Runner, xhr-Extraktor und Harness fragen dasselbe — an einer Stelle."""
+    assert is_json(content_type) is expected

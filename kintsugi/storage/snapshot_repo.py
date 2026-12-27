@@ -43,9 +43,11 @@ from kintsugi.storage.blobkey import domain_of
 from kintsugi.storage.tables import record, run, snapshot
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from sqlalchemy import Connection
 
-    from kintsugi.fetch.base import Fetcher
+    from kintsugi.fetch.base import Fetcher, FetchResult
     from kintsugi.storage.snapshots import SnapshotStore
 
 __all__ = ["SnapshotResult", "save_snapshot"]
@@ -70,6 +72,12 @@ class SnapshotResult:
     http_status: int | None
     outcome: FetchOutcome
     error: str | None = None
+    # Der Content-Type des Koerpers in ``body`` — bei einem 304 der des letzten 200,
+    # denn von dort stammt der Koerper.
+    content_type: str | None = None
+    # Die rohe Antwort (``None`` ohne HTTP-Antwort): der Runner reicht sie an die
+    # xhr-Quelle weiter, nachdem die Snapshot-Zeile geschrieben ist.
+    response: FetchResult | None = None
 
 
 def _append_run_error(conn: Connection, run_id: UUID, message: str) -> None:
@@ -102,6 +110,7 @@ def _last_ok_snapshot(conn: Connection, url: str) -> Row[Any] | None:
             snapshot.c.blob_key,
             snapshot.c.etag,
             snapshot.c.last_modified,
+            snapshot.c.content_type,
         )
         .where(snapshot.c.url == url, snapshot.c.http_status == 200)
         .order_by(snapshot.c.fetched_at.desc())
@@ -126,6 +135,24 @@ def _current_record_pack(conn: Connection, entity: str, url: str) -> UUID | None
     ).scalar_one_or_none()
 
 
+def _fetch(
+    fetcher: Fetcher,
+    url: str,
+    *,
+    etag: str | None = None,
+    last_modified: str | None = None,
+    headers: Mapping[str, str] | None = None,
+) -> FetchResult:
+    """Reicht ``headers`` nur durch, wenn welche gesetzt sind.
+
+    Fetcher ohne ``headers``-Parameter (aeltere Attrappen, eigene Strategien) bleiben
+    so fuer den gewoehnlichen Seitenabruf verwendbar.
+    """
+    if headers is None:
+        return fetcher.fetch(url, etag=etag, last_modified=last_modified)
+    return fetcher.fetch(url, etag=etag, last_modified=last_modified, headers=headers)
+
+
 def save_snapshot(
     conn: Connection,
     *,
@@ -137,7 +164,13 @@ def save_snapshot(
     entity: str,
     trigger: str = "manual",
     conditional_requests: bool = True,
+    headers: Mapping[str, str] | None = None,
 ) -> SnapshotResult:
+    """Holt ``url`` und schreibt die Snapshot-Zeile, bevor irgendetwas geparst wird.
+
+    ``headers`` sind Anfrage-Header der Quelle (der xhr-Endpunkt verlangt etwa
+    ``X-Requested-With``); die bedingten Header bleiben Sache des Fetchers.
+    """
     prior_any = _last_snapshot(conn, url)
     prior_ok = _last_ok_snapshot(conn, url)
 
@@ -147,7 +180,7 @@ def save_snapshot(
     )
 
     try:
-        result = fetcher.fetch(url, etag=etag, last_modified=last_modified)
+        result = _fetch(fetcher, url, etag=etag, last_modified=last_modified, headers=headers)
     except httpx.RequestError as exc:
         message = f"fetch_error:{type(exc).__name__}:{url}"
         _append_run_error(conn, run_id, message)
@@ -157,7 +190,7 @@ def save_snapshot(
     # Haengendes 304: nichts nachzutragen. Genau ein unbedingter Neuversuch,
     # damit eine Zeile nie auf einen nie geschriebenen Blob zeigt.
     if result.http_status == 304 and prior_ok is None:
-        result = fetcher.fetch(url)
+        result = _fetch(fetcher, url, headers=headers)
         if result.http_status == 304:
             message = f"dangling_304:{url}"
             _append_run_error(conn, run_id, message)
@@ -174,6 +207,7 @@ def save_snapshot(
         body = store.get(blob_key)
         etag_store = prior_ok.etag
         last_modified_store = prior_ok.last_modified
+        body_content_type = prior_ok.content_type
     else:
         body = result.body
         content_hash = hashlib.sha256(body).digest()
@@ -186,6 +220,7 @@ def save_snapshot(
         store.put(blob_key, body)  # No-op, wenn der Schluessel schon existiert.
         etag_store = result.headers.get("etag")
         last_modified_store = result.headers.get("last-modified")
+        body_content_type = result.content_type
 
     snapshot_id = conn.execute(
         insert(snapshot)
@@ -222,4 +257,6 @@ def save_snapshot(
         body=body,
         http_status=result.http_status,
         outcome=result.outcome,
+        content_type=body_content_type,
+        response=result,
     )

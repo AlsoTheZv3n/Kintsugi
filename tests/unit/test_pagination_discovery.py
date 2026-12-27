@@ -77,6 +77,7 @@ def _fake_pack(base: str) -> SimpleNamespace:
         page_start=1,
         page_stop=50,
         max_urls_per_run=1000,
+        emit="links",
     )
     return SimpleNamespace(discovery=disc)
 
@@ -165,3 +166,39 @@ def test_relative_hrefs_werden_vor_dem_filter_aufgeloest():
     ctx = _ctx(fake)
     urls = list(PaginationDiscovery().discover(_fake_pack(base), ctx))
     assert urls == [f"{base}/catalogue/deep-slug_7/index.html"]
+
+
+# --- emit: pages — die paginierten Seiten sind die Datenseiten (quotes) --------------
+
+
+def _quotes_pack(**discovery):
+    pack = load_pack("quotes.toscrape.com", "quote", root=Path("packs"))
+    return pack.model_copy(update={"discovery": pack.discovery.model_copy(update=discovery)})
+
+
+def test_emit_pages_liefert_die_seiten_selbst_ohne_einen_abruf():
+    fetcher = FakeFetcher({})
+    counters = RunCounters()
+    ctx = DiscoveryContext(fetcher=fetcher, run_id=uuid4(), counters=counters)
+    pack = _quotes_pack()
+    urls = list(PaginationDiscovery().discover(pack, ctx))
+    assert urls == [f"https://quotes.toscrape.com/js/page/{n}/" for n in range(1, 11)]
+    assert fetcher.calls == []  # jede Seite wird genau einmal geholt — vom Runner
+    assert counters.urls_discovered == 10
+    assert counters.http == {}
+
+
+def test_emit_pages_schliesst_page_stop_ein_und_achtet_page_start():
+    pack = _quotes_pack(page_start=4, page_stop=6)
+    urls = list(PaginationDiscovery().discover(pack, _ctx(FakeFetcher({}))))
+    assert [url.rsplit("/", 2)[-2] for url in urls] == ["4", "5", "6"]
+
+
+def test_emit_pages_kappt_bei_max_urls_per_run():
+    pack = _quotes_pack(max_urls_per_run=3)
+    assert len(list(PaginationDiscovery().discover(pack, _ctx(FakeFetcher({}))))) == 3
+
+
+def test_ausgeliefertes_quotes_pack_deklariert_emit_pages_books_nicht():
+    assert load_pack("quotes.toscrape.com", "quote", root=Path("packs")).discovery.emit == "pages"
+    assert load_pack("books.toscrape.com", "book", root=Path("packs")).discovery.emit == "links"
