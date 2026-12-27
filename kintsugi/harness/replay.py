@@ -126,7 +126,8 @@ class Corpus:
             )
         return out
 
-    def _body(self, fixture: _Fixture) -> bytes:
+    def body(self, fixture: _Fixture) -> bytes:
+        """Der dekomprimierte Rohkoerper der Fixture (einmal je Corpus gelesen)."""
         cached = self._bodies.get(fixture.directory)
         if cached is None:
             cached = gzip.decompress((fixture.directory / "page.html.gz").read_bytes())
@@ -136,14 +137,14 @@ class Corpus:
     def tree(self, fixture: _Fixture) -> LexborHTMLParser:
         cached = self._trees.get(fixture.directory)
         if cached is None:
-            cached = LexborHTMLParser(self._body(fixture).decode("utf-8"))
+            cached = LexborHTMLParser(self.body(fixture).decode("utf-8"))
             self._trees[fixture.directory] = cached
             self.parse_count += 1
         return cached
 
     def fetcher_for(self, fixture: _Fixture) -> _FixtureFetcher:
         """Ein Fetcher, der den Body dieser Fixture zurueckgibt (xhr-Quellen)."""
-        return _FixtureFetcher(self._body(fixture), fixture.content_type)
+        return _FixtureFetcher(self.body(fixture), fixture.content_type)
 
     @property
     def baseline(self) -> dict[str, int]:

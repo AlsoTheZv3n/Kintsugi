@@ -16,8 +16,8 @@ from kintsugi.harness.mutations import (
     registry,
     round_trip,
 )
+from kintsugi.harness.pages import load_baseline
 from kintsugi.harness.sources import PHASE1_SOURCES
-from selectolax.lexbor import LexborHTMLParser
 
 _EXPECTED_IDS = [f"M{i:02d}" for i in range(1, 17)] + [f"N{i:02d}" for i in range(1, 7)]
 _GOLDEN = sorted(Path("fixtures").rglob("page.html.gz"))
@@ -26,9 +26,6 @@ _DOC_MUTATIONS = registry.of_kind(MutationKind.DocumentMutation)
 
 def _html(path: Path) -> str:
     return gzip.decompress(path.read_bytes()).decode("utf-8")
-
-
-_SAMPLE_HTML = _html(next(p for p in _GOLDEN if "books.toscrape.com" in p.as_posix()))
 
 
 # --- AC1: genau die 22 Katalog-ids -----------------------------------------------
@@ -55,8 +52,8 @@ def test_doppelte_id_wirft():
             applies_to=ALL_SOURCES,
             expected_signals=(IncidentKind.fill_rate_drop,),
         )
-        def _dup(tree: LexborHTMLParser, seed: int) -> LexborHTMLParser:
-            return tree
+        def _dup(pack, page, seed):
+            return page
 
 
 def test_unbekannte_id_wirft():
@@ -70,8 +67,8 @@ def test_unbekannte_id_wirft():
             applies_to=ALL_SOURCES,
             expected_signals=(IncidentKind.fill_rate_drop,),
         )
-        def _unknown(tree: LexborHTMLParser, seed: int) -> LexborHTMLParser:
-            return tree
+        def _unknown(pack, page, seed):
+            return page
 
 
 # --- AC3: jeder Eintrag ist gut geformt; Quellen-Keys slash-frei mit entry_url -----
@@ -107,9 +104,11 @@ def test_webscraper_in_keinem_eintrag_und_keiner_entry_url():
 
 @pytest.mark.parametrize("entry", _DOC_MUTATIONS, ids=[m.id for m in _DOC_MUTATIONS])
 def test_document_mutation_deterministisch(entry):
-    first = entry.fn(LexborHTMLParser(_SAMPLE_HTML), 1337)
-    second = entry.fn(LexborHTMLParser(_SAMPLE_HTML), 1337)
-    assert first.html == second.html  # zweimal mit Seed 1337 -> byte-identisch
+    for key in PHASE1_SOURCES:
+        base = load_baseline(key)
+        first = entry.fn(base.pack, base.pages[0], 1337)
+        second = entry.fn(base.pack, base.pages[0], 1337)
+        assert first.html == second.html  # zweimal mit Seed 1337 -> byte-identisch
 
 
 # --- AC6: Serialiser-Canary + selectolax-Pin --------------------------------------

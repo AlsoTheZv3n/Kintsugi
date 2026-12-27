@@ -40,7 +40,7 @@ from kintsugi.packs.model import EmbeddedJsonSource
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-__all__ = ["EmbeddedJsonError", "EmbeddedJsonExtractor"]
+__all__ = ["EmbeddedJsonError", "EmbeddedJsonExtractor", "slice_literal", "var_assignment_pattern"]
 
 _OPEN_TO_CLOSE = {"{": "}", "[": "]"}
 _QUOTES = frozenset({"'", '"', "`"})
@@ -50,7 +50,7 @@ class EmbeddedJsonError(Exception):
     """Das eingebettete JSON ist unbrauchbar (abgeschnitten, unparsbar)."""
 
 
-def _slice_literal(text: str, start: int) -> str:
+def slice_literal(text: str, start: int) -> str:
     """Schneidet ab ``start`` (einem ``{``/``[``) das balancierte Literal.
 
     String-bewusst: Klammern innerhalb von '..', ".." oder `..` zaehlen nicht,
@@ -90,6 +90,20 @@ def _script_texts(doc: LexborHTMLParser) -> Iterator[str]:
             yield text
 
 
+def var_assignment_pattern(var_name: str) -> re.Pattern[str]:
+    """Das Muster der Zuweisung ``var/let/const <name> =`` bzw. ``window.<name> =``.
+
+    Oeffentlich, weil der Mutations-Harness (E1.6) dieselbe Zuweisung wiederfinden
+    muss, um die Nutzlast einer /js/-Seite zu brechen — zwei auseinanderlaufende
+    Muster hiessen, dass der Harness etwas mutiert, das der Extraktor nicht liest.
+    """
+    return re.compile(
+        r"(?:(?:var|let|const)\s+|(?:window|globalThis|self)\s*\.\s*)"
+        + re.escape(var_name)
+        + r"\s*=\s*(?=[\[{])"
+    )
+
+
 def _find_var_literal(doc: LexborHTMLParser, var_name: str) -> str:
     """Findet die Zuweisung ``var/let/const <name> =`` oder ``window.<name> =``.
 
@@ -97,15 +111,11 @@ def _find_var_literal(doc: LexborHTMLParser, var_name: str) -> str:
     vor ``[``/``{`` — der blosse Name in einem String-Literal (Decoy) matcht damit
     nicht.
     """
-    pattern = re.compile(
-        r"(?:(?:var|let|const)\s+|(?:window|globalThis|self)\s*\.\s*)"
-        + re.escape(var_name)
-        + r"\s*=\s*(?=[\[{])"
-    )
+    pattern = var_assignment_pattern(var_name)
     for text in _script_texts(doc):
         match = pattern.search(text)
         if match is not None:
-            return _slice_literal(text, match.end())
+            return slice_literal(text, match.end())
     raise EmbeddedJsonError(f"keine Zuweisung an {var_name!r} in einem <script> gefunden")
 
 
