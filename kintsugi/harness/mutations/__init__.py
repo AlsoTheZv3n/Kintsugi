@@ -32,7 +32,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from selectolax.lexbor import LexborHTMLParser
 
@@ -67,6 +67,9 @@ ALL_SOURCES: frozenset[str] = frozenset(PHASE1_SOURCES)
 VALID_IDS: tuple[str, ...] = tuple(f"M{i:02d}" for i in range(1, 17)) + tuple(
     f"N{i:02d}" for i in range(1, 7)
 )
+
+
+Scope = Literal["every_page", "single_row"]
 
 
 class MutationKind(Enum):
@@ -149,6 +152,9 @@ class Mutation:
     fn: Callable[..., object]
     variants: tuple[str, ...] = ()
     known_gap: str | None = None
+    # ``single_row``: der Bruch trifft genau eine Zeile des Laufs (M16, „ein einziger
+    # Wert ausserhalb der Deklaration"); die Vorbedingung gilt trotzdem fuer jede Seite.
+    scope: Scope = "every_page"
 
 
 _REGISTRY: dict[str, Mutation] = {}
@@ -176,6 +182,7 @@ def mutation(
     expected_signals: tuple[IncidentKind, ...],
     variants: tuple[str, ...] = (),
     known_gap: str | None = None,
+    scope: Scope = "every_page",
 ) -> Callable[[Callable[..., object]], Callable[..., object]]:
     """Registriert die dekorierte Funktion als Katalog-Eintrag (docs/07 §Umsetzung)."""
 
@@ -191,6 +198,7 @@ def mutation(
                 fn=fn,
                 variants=variants,
                 known_gap=known_gap,
+                scope=scope,
             )
         )
         return fn

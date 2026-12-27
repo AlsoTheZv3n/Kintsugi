@@ -41,8 +41,19 @@ def test_ohne_symbol_none_ohne_ausnahme(bad):
     assert parse_currency(bad) is None
 
 
-def test_codomain_ist_der_pack_enum():
-    assert set(SYMBOL_TO_ISO.values()) == {"GBP", "CHF", "EUR", "USD"}
+def test_codomain_umfasst_den_pack_enum_und_mindestens_eine_fremde_waehrung():
+    # „Erkannt" ist mehr als „zugelassen": der Enum-Check eines Packs kann nur
+    # feuern, wenn der Parser eine Waehrung ausserhalb der Deklaration benennt (M16).
+    codomain = set(SYMBOL_TO_ISO.values())
+    pack_enum = {"GBP", "CHF", "EUR", "USD"}
+    assert pack_enum < codomain
+    assert codomain - pack_enum == {"JPY"}
+
+
+def test_fremde_waehrung_wird_erkannt_statt_verschluckt():
+    money = parse_currency("¥4200")
+    assert money == Money(Decimal("4200"), "JPY")
+    assert parse_currency("JPY 4200") == Money(Decimal("4200"), "JPY")
 
 
 @pytest.mark.parametrize(

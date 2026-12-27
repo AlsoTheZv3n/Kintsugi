@@ -113,7 +113,12 @@ def _evaluate_document(
     pack = harness_pack(results[0].pack, expected_rows)
 
     reference_obs = observe(pack, [result.baseline for result in results])
-    mutated_obs = observe(pack, [result.page for result in results])
+    if entry.scope == "single_row":
+        # Die Vorbedingung gilt auf jeder Seite, der Bruch nur auf der ersten.
+        broken = [results[0].page, *(result.baseline for result in results[1:])]
+    else:
+        broken = [result.page for result in results]
+    mutated_obs = observe(pack, broken)
     reference = assess(reference_obs, capabilities=capabilities)
     assessment = assess(
         mutated_obs,
