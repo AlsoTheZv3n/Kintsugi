@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import socket
 
+import psycopg
 import pytest
 from kintsugi.classify.enums import HarnessOutcome, IncidentKind, PrecheckVerdict
 from kintsugi.classify.outcome import classify, derive_signals
@@ -61,6 +62,9 @@ def test_jede_socket_erzeugung_wirft():
         socket.socket()
     with pytest.raises(RuntimeError, match=SOCKET_GUARD_MESSAGE):
         socket.create_connection(("127.0.0.1", 5432), timeout=0.1)  # auch loopback
+    # ... und die Datenbank, deren Treiber seinen Socket an Python vorbei oeffnet.
+    with pytest.raises(RuntimeError, match=SOCKET_GUARD_MESSAGE):
+        psycopg.connect("host=127.0.0.1 port=5432 dbname=kintsugi connect_timeout=1")
 
 
 @pytest.mark.parametrize(("mid", "key"), CASES, ids=CASE_IDS)
