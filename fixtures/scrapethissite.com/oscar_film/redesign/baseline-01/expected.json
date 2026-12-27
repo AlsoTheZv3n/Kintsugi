@@ -1,0 +1,62 @@
+{
+  "fields": {},
+  "rows": [
+    {
+      "film_id": {
+        "value": "96f94078f42ea7ca",
+        "required": true
+      },
+      "title": {
+        "value": "Film 01-A",
+        "required": true
+      },
+      "year": {
+        "value": 2001,
+        "required": true
+      },
+      "awards": {
+        "value": 1,
+        "required": false
+      },
+      "nominations": {
+        "value": 2,
+        "required": false
+      },
+      "best_picture": {
+        "value": true,
+        "required": false
+      }
+    },
+    {
+      "film_id": {
+        "value": "b88d21f82dd237c9",
+        "required": true
+      },
+      "title": {
+        "value": "Film 01-B",
+        "required": true
+      },
+      "year": {
+        "value": 2001,
+        "required": true
+      },
+      "awards": {
+        "value": 2,
+        "required": false
+      },
+      "nominations": {
+        "value": 2,
+        "required": false
+      },
+      "best_picture": {
+        "value": null,
+        "required": false
+      }
+    }
+  ],
+  "expected_row_count": 2,
+  "expected_natural_keys": [
+    "96f94078f42ea7ca",
+    "b88d21f82dd237c9"
+  ]
+}

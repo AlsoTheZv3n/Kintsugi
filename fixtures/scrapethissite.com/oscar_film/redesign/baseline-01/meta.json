@@ -1,0 +1,13 @@
+{
+  "url": "https://www.scrapethissite.com/pages/ajax-javascript/?year=2001",
+  "fetched_at": "2026-12-27T00:00:00+00:00",
+  "http_status": 200,
+  "content_type": "text/html",
+  "content_hash": "a17a1a135a0ca7b83079d28db0b8ab3e3ac4efbd5773648998c5fc9b2de68a68",
+  "byte_size": 2235,
+  "fetcher": "hand-authored",
+  "golden_label": "edge:redesign",
+  "synthetic": true,
+  "derived_from": "golden/baseline-01; handgeschriebenes Redesign (M12)",
+  "edit": "dieselben Werte, andere Tags, keine gemeinsamen Klassen- oder Attributnamen"
+}
