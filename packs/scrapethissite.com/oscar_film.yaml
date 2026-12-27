@@ -31,7 +31,7 @@
 apiVersion: kintsugi/v1
 domain: scrapethissite.com
 entity: oscar_film
-version: 2
+version: 3
 notes: >-
   natural_key [film_id] abgeleitet via natural_key_16 (ADR-013) ueber [title, year].
   robots (www.scrapethissite.com): /lessons/ und /faq/ verboten, /pages/ajax-javascript/
@@ -119,7 +119,7 @@ schema:
       min_fill_rate: 0.05
 
 quality:
-  min_rows_per_run: 20
+  min_rows_per_run: 60
   row_count_deviation: 0.30
   max_duplicate_rate: 0.01
   max_range_violation_rate: 0.05
@@ -127,8 +127,9 @@ quality:
 
 baseline:
   source_run_ids:
+    - 24cf221e-000e-4c73-8681-f2593e390c48
     - 2b48bb89-5198-4fbf-98ff-7878970b9839
-  derived_at: '2026-12-27T14:08:53Z'
+  derived_at: '2026-12-27T15:16:49Z'
 
 healing:
   enabled: false

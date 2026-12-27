@@ -181,11 +181,26 @@ def test_min_rows_per_run_books_liegt_zwischen_200_und_max_urls_per_run():
     assert 200 <= record["value"] <= pack.discovery.max_urls_per_run
 
 
-def test_min_rows_per_run_ist_bei_max_urls_per_run_gedeckelt():
-    assert baseline.min_rows_rule(5000, row_count_deviation=0.30, max_urls_per_run=1000) == 1000
-    # scrapethissite: 6 Seeds mit vielen Zeilen je Seite, aber max_urls_per_run 20.
-    document = _derive(golden_sample("scrapethissite.com", "oscar_film"))
-    assert document["quality"]["min_rows_per_run"]["value"] == 20
+def test_min_rows_per_run_wird_nicht_bei_der_url_zahl_gedeckelt():
+    """#146: 87 Filme aus 6 Seeds. Der Boden ist 60, nicht ``max_urls_per_run`` = 20."""
+    pack = load_pack("scrapethissite.com", "oscar_film", root=PACKS)
+    assert pack.discovery.max_urls_per_run == 20
+    payloads = [
+        {"film_id": f"{index:016x}", "title": f"Film {index}", "year": 2010 + index % 6}
+        for index in range(87)
+    ]
+    record = _derive(make_sample(pack, payloads))["quality"]["min_rows_per_run"]
+    assert record["observed"] == 87
+    assert record["value"] == 60  # floor(87 * (1 - 0.30))
+    assert record["rule"] == baseline.RULE_MIN_ROWS
+    assert "max_urls" not in record["rule"]
+
+
+def test_min_rows_per_run_liegt_nie_ueber_dem_median():
+    for median in (0, 1, 3, 87, 100, 1000, 12345):
+        assert baseline.min_rows_rule(median, row_count_deviation=0.30) <= median
+    assert baseline.min_rows_rule(100, row_count_deviation=0.0) == 100
+    assert baseline.min_rows_rule(100, row_count_deviation=1.5) == 0  # nie negativ
 
 
 def test_min_rows_per_run_nimmt_den_median_ueber_die_laeufe():
@@ -227,6 +242,10 @@ def _documents() -> list[tuple[str, dict]]:
     return documents
 
 
+DOCUMENTS = _documents()
+DOCUMENT_IDS = [label for label, _ in DOCUMENTS]
+
+
 def _thresholds(document: dict) -> list[tuple[str, dict]]:
     leaves = [
         (f"fields.{name}.{key}", record)
@@ -237,7 +256,7 @@ def _thresholds(document: dict) -> list[tuple[str, dict]]:
     return leaves
 
 
-@pytest.mark.parametrize(("label", "document"), _documents(), ids=lambda value: str(value)[:60])
+@pytest.mark.parametrize(("label", "document"), DOCUMENTS, ids=DOCUMENT_IDS)
 def test_jeder_schwellwert_traegt_value_rule_observed_sample_size(label: str, document: dict):
     leaves = _thresholds(document)
     assert leaves, f"{label}: keine Schwellwerte"
@@ -260,6 +279,27 @@ def _floats(node: object) -> list[float]:
     return []
 
 
+RULES = {
+    baseline.RULE_MIN_FILL_RATE_REQUIRED,
+    baseline.RULE_MIN_FILL_RATE_OPTIONAL,
+    baseline.RULE_SANE_RANGE,
+    baseline.RULE_SANE_RANGE_CLAMPED,
+    baseline.RULE_ENUM,
+    baseline.RULE_MIN_ROWS,
+    baseline.RULE_MAX_DUPLICATE_RATE,
+}
+
+
+@pytest.mark.parametrize(("label", "document"), DOCUMENTS, ids=DOCUMENT_IDS)
+def test_jede_regel_im_dokument_ist_eine_die_der_code_kennt(label: str, document: dict):
+    """Auch fuer die committeten Dateien: aendert sich eine Regel, muss neu abgeleitet werden.
+
+    Sonst stuende in ``thresholds.json`` eine Begruendung, nach der niemand mehr rechnet.
+    """
+    for path, record in _thresholds(document):
+        assert record["rule"] in RULES, f"{label} {path}: {record['rule']!r}"
+
+
 def _numbers(node: object, path: str = "") -> list[str]:
     if isinstance(node, bool):
         return []
@@ -276,7 +316,7 @@ def _numbers(node: object, path: str = "") -> list[str]:
     return []
 
 
-@pytest.mark.parametrize(("label", "document"), _documents(), ids=lambda value: str(value)[:60])
+@pytest.mark.parametrize(("label", "document"), DOCUMENTS, ids=DOCUMENT_IDS)
 def test_keine_zahl_steht_ausserhalb_eines_records(label: str, document: dict):
     loose = _numbers({"fields": document["fields"], "quality": document["quality"]})
     assert loose == [], f"{label}: nackte Zahlen unter {loose}"
@@ -374,7 +414,7 @@ def _recomputed_corpus_hash(domain: str, entity: str) -> str:
     return hashlib.sha256("\n".join(sorted(hashes)).encode("ascii")).hexdigest()
 
 
-@pytest.mark.parametrize(("label", "document"), _documents(), ids=lambda value: str(value)[:60])
+@pytest.mark.parametrize(("label", "document"), DOCUMENTS, ids=DOCUMENT_IDS)
 def test_herkunft_traegt_fixture_hash_und_lauf_ids(label: str, document: dict):
     provenance = document["provenance"]
     assert provenance["fixture_corpus_hash"] == _recomputed_corpus_hash(

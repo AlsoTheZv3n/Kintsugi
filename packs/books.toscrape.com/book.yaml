@@ -95,7 +95,7 @@ quality:
 baseline:
   source_run_ids:
     - cadbe77c-159b-4684-9d6e-5e48a09b168b
-  derived_at: '2026-12-27T14:43:34Z'
+  derived_at: '2026-12-27T15:16:47Z'
 
 healing:
   enabled: false                 # kein Heiler in Phase 0; aktiviert ab Phase 2
