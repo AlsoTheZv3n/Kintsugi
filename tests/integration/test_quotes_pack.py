@@ -104,6 +104,28 @@ def test_css_fallback_ist_auf_js_ein_fehltreffer():
     assert CssExtractor().extract_all(_doc(), css_source) == []
 
 
+def test_klassische_variante_faellt_auf_die_css_quelle_durch():
+    # #127: auf der server-gerenderten Variante gibt es kein `var data`. Die erste
+    # Quelle ist dort ein Fehltreffer (keine Ausnahme) und die css-Quelle liefert
+    # die Zeilen — der Fallback, den das Pack deklariert, faellt wirklich zurueck.
+    classic = LexborHTMLParser(
+        "<html><body>"
+        + "".join(
+            f"<div class='quote'><span class='text'>Zitat {i}</span>"
+            f"<small class='author'>Autor {i}</small></div>"
+            for i in range(3)
+        )
+        + "</body></html>"
+    )
+    entities = extract_entities(_pack(), classic)
+    assert len(entities) == 3
+    for i, (values, provenance) in enumerate(entities):
+        assert values["text"] == f"Zitat {i}"
+        assert values["author"] == f"Autor {i}"
+        assert provenance["text"] == "css"
+        assert provenance["author"] == "css"
+
+
 # --- AC3: /js/ mit abschliessendem Slash ---------------------------------------
 
 

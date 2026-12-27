@@ -14,7 +14,9 @@ Zwei Modi:
 
 Ein abgeschnittenes Literal wirft ``EmbeddedJsonError`` (typisiert), nie einen
 blanken ``json.JSONDecodeError`` — der Aufrufer soll den Bruch als Extraktions-
-fehler behandeln, nicht als generischen Parserfehler.
+fehler behandeln, nicht als generischen Parserfehler. Fehlt die Nutzlast dagegen
+ganz (kein ``<script id>`` bzw. keine Zuweisung an ``var_name``), ist das in beiden
+Modi ein Fehltreffer ohne Ausnahme: null Zeilen, die naechste Quelle ist dran.
 
 Rueckgabe sind die Zeilen-Objekte; ohne ``fields`` sind die Schluessel die
 Roh-Keys der Zeile, mit ``fields`` werden sie ueber eine jsonpath-Map (gleiche
@@ -104,19 +106,27 @@ def var_assignment_pattern(var_name: str) -> re.Pattern[str]:
     )
 
 
-def _find_var_literal(doc: LexborHTMLParser, var_name: str) -> str:
+def _find_var_literal(doc: LexborHTMLParser, var_name: str) -> str | None:
     """Findet die Zuweisung ``var/let/const <name> =`` oder ``window.<name> =``.
 
     Verankert am Deklarations-Schluesselwort plus exaktem Namen plus ``=`` direkt
     vor ``[``/``{`` — der blosse Name in einem String-Literal (Decoy) matcht damit
     nicht.
+
+    Gibt es die Zuweisung gar nicht, ist das ``None`` — ein **typisierter
+    Fehltreffer**, genau wie ein fehlendes ``<script id=…>``: die Prioritaetskette
+    faellt auf die naechste Quelle durch (das quotes-Pack deklariert dafuer die
+    css-Quelle der klassischen Variante), und eine Quelle, die ihre Inline-Nutzlast
+    abschafft (M11), endet als Fill-Rate-Einbruch statt als Ausnahme. Eine
+    **vorhandene**, aber abgeschnittene Zuweisung bleibt ein ``EmbeddedJsonError``
+    — das sind kaputte Daten, keine fehlende Quelle.
     """
     pattern = var_assignment_pattern(var_name)
     for text in _script_texts(doc):
         match = pattern.search(text)
         if match is not None:
             return slice_literal(text, match.end())
-    raise EmbeddedJsonError(f"keine Zuweisung an {var_name!r} in einem <script> gefunden")
+    return None
 
 
 def _loads(text: str, ctx: str) -> object:
@@ -129,7 +139,10 @@ def _loads(text: str, ctx: str) -> object:
 
 def _load(doc: LexborHTMLParser, source: EmbeddedJsonSource) -> object | None:
     if source.var_name is not None:
-        return _loads(_find_var_literal(doc, source.var_name), f"var {source.var_name!r}")
+        literal = _find_var_literal(doc, source.var_name)
+        if literal is None:
+            return None  # typisierter Fehltreffer -> Kette faellt durch
+        return _loads(literal, f"var {source.var_name!r}")
     # script_id-Modus. css_first ist selectolax-seitig als nicht-optional typisiert,
     # liefert zur Laufzeit aber None bei Fehltreffer -> casten wie in css.py.
     node = cast("LexborNode | None", doc.css_first(f'script[id="{source.script_id}"]'))
