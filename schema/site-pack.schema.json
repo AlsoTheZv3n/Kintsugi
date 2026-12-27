@@ -134,6 +134,15 @@
     "CssSource": {
       "additionalProperties": false,
       "properties": {
+        "date_order": {
+          "default": "dmy",
+          "enum": [
+            "dmy",
+            "mdy"
+          ],
+          "title": "Date Order",
+          "type": "string"
+        },
         "fields": {
           "additionalProperties": {
             "$ref": "#/$defs/FieldExtract"
@@ -329,6 +338,15 @@
     "EmbeddedJsonSource": {
       "additionalProperties": false,
       "properties": {
+        "date_order": {
+          "default": "dmy",
+          "enum": [
+            "dmy",
+            "mdy"
+          ],
+          "title": "Date Order",
+          "type": "string"
+        },
         "fields": {
           "anyOf": [
             {
@@ -737,6 +755,15 @@
     "JsonLdSource": {
       "additionalProperties": false,
       "properties": {
+        "date_order": {
+          "default": "dmy",
+          "enum": [
+            "dmy",
+            "mdy"
+          ],
+          "title": "Date Order",
+          "type": "string"
+        },
         "fields": {
           "anyOf": [
             {
@@ -969,6 +996,15 @@
     "XhrSource": {
       "additionalProperties": false,
       "properties": {
+        "date_order": {
+          "default": "dmy",
+          "enum": [
+            "dmy",
+            "mdy"
+          ],
+          "title": "Date Order",
+          "type": "string"
+        },
         "endpoint": {
           "anyOf": [
             {

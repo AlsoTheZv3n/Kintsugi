@@ -109,10 +109,18 @@ def test_der_wert_steht_weiterhin_im_dokument(mid, key):
 
 @pytest.mark.parametrize(("mid", "key"), CASES, ids=CASE_IDS)
 def test_vorbedingung_laesst_die_extraktion_unveraendert(mid, key):
-    """``(pack, baseline)`` nach der Vorbedingung extrahiert dasselbe wie das Original."""
+    """``(pack, baseline)`` nach der Vorbedingung extrahiert dasselbe wie das Original.
+
+    Eine Vorbedingung darf ein Feld **hinzufuegen** (M08-Datum), aber keinen Wert
+    eines ausgelieferten Felds anfassen.
+    """
     base = baseline_for(key)
     result = _apply(mid, key)
-    assert _entities(result.pack, result.baseline) == _entities(base.pack, base.pages[0])
+    original = _entities(base.pack, base.pages[0])
+    prepared = _entities(result.pack, result.baseline)
+    assert len(prepared) == len(original)
+    for before, after in zip(original, prepared, strict=True):
+        assert {name: after.get(name) for name in before} == before
 
 
 @pytest.mark.parametrize(("mid", "key"), CASES, ids=CASE_IDS)

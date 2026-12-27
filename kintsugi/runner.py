@@ -44,7 +44,8 @@ from sqlalchemy import func, insert, select, update
 from kintsugi.canonical import encode_natural_key
 from kintsugi.classify.enums import PrecheckVerdict
 from kintsugi.classify.outcome import classify
-from kintsugi.classify.precheck import evaluate_precheck
+from kintsugi.classify.precheck import precheck_for_run
+from kintsugi.classify.status import final_status
 from kintsugi.config import Settings, get_settings
 from kintsugi.discovery import DiscoveryContext, get_strategy
 from kintsugi.extract.entity import extract_entity
@@ -358,20 +359,10 @@ def run(
             fetch_evidence = soft_evidence
         else:
             fetch_evidence = {}
-        # rate_limited nur bei *gehaeuften* 429/403 (docs/04): die Mehrheit der
-        # tatsaechlich abgerufenen Seiten. Ein einzelnes transientes 403/429 darf
-        # das Verdikt nicht kippen — sonst maskiert es einen echten Bruch im selben
-        # Lauf (die Vorpruefung unterdrueckt dann alle Profil-Signale).
-        throttled = counters.http.get(429, 0) + counters.http.get(403, 0)
-        # unreachable nur, wenn ueberhaupt gefetcht werden *durfte* und keine
-        # Antwort kam. Ein reiner robots-Deny-Lauf (Seiten gar nicht abgerufen) ist
-        # nicht „Quelle down" — die Domain ist erreichbar, nur nicht erlaubt.
-        attempted = counters.rows_considered - counters.pages_skipped_robots
-        precheck = evaluate_precheck(
+        precheck = precheck_for_run(
+            counters,
             max_auto_versions_per_window=pack.healing.max_auto_versions_per_window,
-            unreachable=attempted > 0 and not counters.http,
             block_hit=block_hit,
-            rate_limited=counters.pages_fetched > 0 and throttled * 2 > counters.pages_fetched,
             soft_404_hit=soft_404_hit,
             auto_versions_in_window=_auto_versions_in_window(
                 conn, domain, pack_entity, pack.healing.window
@@ -404,7 +395,7 @@ def run(
         # failed bleibt der zu niedrigen Zeilenzahl bei ``ok``-Verdikt vorbehalten.
         meets_min = dry_run or counters.meets_min_rows(pack.quality.min_rows_per_run)
         fired = any(sig.severity != "info" for sig in effective_signals)
-        status = _final_status(
+        status = final_status(
             has_error=error is not None,
             verdict_non_ok=precheck.verdict is not PrecheckVerdict.ok,
             partial=partial_failures > 0 or fired,
@@ -454,23 +445,6 @@ def _natural_keys_for_urls(conn: Connection, entity: str, urls: list[str]) -> li
         .distinct()
     ).scalars()
     return list(result)
-
-
-def _final_status(*, has_error: bool, verdict_non_ok: bool, partial: bool, meets_min: bool) -> str:
-    # Genau eine Stelle, an der run.status entsteht (I1.4.6). Reihenfolge ist die
-    # Praezedenz: eine unbehandelte Ausnahme ist failed; ein Nicht-``ok``-Verdikt
-    # (blocked/unreachable/rate_limited/soft_404/quota) oder ein Teilausfall ist
-    # degraded, nie failed; failed bleibt der zu niedrigen Zeilenzahl bei
-    # ``ok``-Verdikt ohne Teilausfall vorbehalten (docs/04-Negativfaelle).
-    if has_error:
-        return "failed"
-    if verdict_non_ok:
-        return "degraded"
-    if partial:
-        return "degraded"
-    if not meets_min:
-        return "failed"
-    return "ok"
 
 
 def _window_days(window: str) -> int:

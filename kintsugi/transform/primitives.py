@@ -1,8 +1,8 @@
-"""Die Transform-Primitiven: strip, nfc, parse_currency, int_from_text.
+"""Die Transform-Primitiven: strip, nfc, parse_currency, int_from_text, parse_date.
 
 Alle registrieren sich in der Registry aus ``registry.py``. Nur Standard-
-bibliothek (``html``, ``unicodedata``, ``decimal``, ``re``). Kein ``float`` —
-Geldwerte wuerden sonst unreproduzierbar (ADR-009 Kontrakt 1).
+bibliothek (``html``, ``unicodedata``, ``decimal``, ``re``, ``datetime``). Kein
+``float`` — Geldwerte wuerden sonst unreproduzierbar (ADR-009 Kontrakt 1).
 """
 
 from __future__ import annotations
@@ -12,7 +12,9 @@ import html
 import re
 import unicodedata
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
+from typing import Literal
 
 from kintsugi.transform.registry import register
 
@@ -238,3 +240,94 @@ def natural_key_16(value: str | None) -> str | None:
     text = re.sub(r"\s*\x1f\s*", "\x1f", text)
     text = re.sub(r"\s+", " ", text).strip()
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+# --- Datum --------------------------------------------------------------------
+
+DateOrder = Literal["dmy", "mdy"]
+
+# Die deklarierte, geordnete Formatliste von ``parse_date``. Die Reihenfolge ist
+# Teil des Vertrags: das erste passende Format gewinnt, kein Raten danach.
+DATE_FORMATS: tuple[str, ...] = (
+    "ISO-8601 mit Offset",
+    "ISO-8601 ohne Offset",
+    "DD.MM.YYYY",
+    "DD/MM/YYYY",
+    "YYYY/MM/DD",
+)
+
+_ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ].+)?$")
+_DOTTED_RE = re.compile(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})$")
+_SLASH_DMY_RE = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")
+_SLASH_YMD_RE = re.compile(r"^(\d{4})/(\d{1,2})/(\d{1,2})$")
+
+
+def _utc(year: int, month: int, day: int) -> datetime | None:
+    try:
+        return datetime(year, month, day, tzinfo=UTC)
+    except ValueError:  # kalendarisch ungueltig (31.02.) -> kein Datum, kein Fehler
+        return None
+
+
+@register(
+    "parse_date",
+    in_type=str | None,
+    out_type=datetime | None,
+    failure_mode=(
+        "Unparsbar oder kalendarisch ungueltig -> None (nie ein Fehler). "
+        "Formate in dieser Reihenfolge: ISO-8601 mit und ohne Offset, DD.MM.YYYY, "
+        "DD/MM/YYYY, YYYY/MM/DD. Mehrdeutigkeit: ein Wert, der sowohl DD/MM/YYYY als "
+        "auch MM/DD/YYYY sein kann, wird allein ueber die Quellen-Option date_order "
+        "(dmy | mdy, Default dmy) entschieden — kein Schnueffeln am Wert. Ein Ergebnis "
+        "ohne Zeitzone gilt als UTC; die Rueckgabe ist immer tz-aware UTC."
+    ),
+    options=("date_order",),
+)
+def parse_date(value: str | None, *, date_order: DateOrder = "dmy") -> datetime | None:
+    """Parst ein Datum in ein tz-awares UTC-``datetime``, sonst ``None``.
+
+    docs/01-architecture.md §Normalization („Datum mit Zeitzone"). Ein naives
+    Ergebnis wird als UTC lokalisiert, ein Wert mit Offset nach UTC umgerechnet —
+    zwei Schreibweisen desselben Zeitpunkts ergeben so denselben ``payload_hash``.
+
+    Unparsbares liefert ``None`` und wirft nie: der Fehltreffer soll als
+    Fill-Rate-Einbruch auffallen, nicht als Stacktrace. ``31/02/2026`` ist
+    kalendarisch ungueltig und damit ebenfalls ``None``.
+
+    ``date_order`` entscheidet **allein** ueber ``03/04/2026``: ``dmy`` liest den
+    3. April, ``mdy`` den 4. Maerz. Es gibt bewusst keine Heuristik („der zweite
+    Teil ist groesser als 12, also …") — die liesse denselben Selektor je nach
+    Tagesdatum zwischen zwei Lesarten kippen.
+    """
+    if value is None:
+        return None
+    text = value.strip()
+    if not text:
+        return None
+
+    if _ISO_RE.match(text):
+        try:
+            parsed = datetime.fromisoformat(text)
+        except ValueError:
+            return None
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=UTC)
+        return parsed.astimezone(UTC)
+
+    match = _DOTTED_RE.match(text)
+    if match:
+        day, month, year = (int(part) for part in match.groups())
+        return _utc(year, month, day)
+
+    match = _SLASH_DMY_RE.match(text)
+    if match:
+        first, second, year = (int(part) for part in match.groups())
+        day, month = (first, second) if date_order == "dmy" else (second, first)
+        return _utc(year, month, day)
+
+    match = _SLASH_YMD_RE.match(text)
+    if match:
+        year, month, day = (int(part) for part in match.groups())
+        return _utc(year, month, day)
+
+    return None
