@@ -192,10 +192,14 @@ def derive_signals(profile: QualityProfile, pack: SitePack) -> list[Signal]:
     schema = pack.schema_
     quality = pack.quality
 
-    for name, fschema in schema.fields.items():
-        rate = profile.fill_rate.get(name)
-        if rate is not None and rate < fschema.min_fill_rate:
-            out.append(_signal(FILL_RATE_BELOW_DECLARED, name, rate, fschema.min_fill_rate))
+    # Eine Fill-Rate gibt es nur ueber versuchte Zeilen. Ein Lauf, der gar nichts
+    # betrachtet hat (Discovery leer), traegt 0.0 als Konvention, nicht als Messwert
+    # — „0 von 0" ist kein Einbruch eines Felds.
+    if profile.rows_considered > 0:
+        for name, fschema in schema.fields.items():
+            rate = profile.fill_rate.get(name)
+            if rate is not None and rate < fschema.min_fill_rate:
+                out.append(_signal(FILL_RATE_BELOW_DECLARED, name, rate, fschema.min_fill_rate))
 
     dev = profile.row_count.deviation
     if dev is not None and abs(dev) > quality.row_count_deviation:

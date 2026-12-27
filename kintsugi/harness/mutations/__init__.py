@@ -7,8 +7,10 @@ das Fundament, in das jedes andere Epic-Issue einsteckt; die konkreten Mutations
 **Koerper** liefern #109-#115 (hier stehen deterministische Identitaets-Stubs).
 
 Drei Arten, weil vier Eintraege keine Baum-Edits sind (docs/07): ``DocumentMutation``
-``(pack, page, seed) -> MutationResult``, ``DiscoveryMutation`` (M10, auf der
-URL-Menge) und ``RunMutation`` (M11, N04-N06, auf Fetch-Ausgaengen und Lauf-Historie).
+``(pack, page, seed) -> MutationResult``, ``DiscoveryMutation`` ``(pack, site, seed)
+-> site`` (M10, auf dem, was die Quelle unter welcher URL ausliefert) und
+``RunMutation`` ``(RunContext, seed) -> RunContext`` (M11, N04-N06, auf
+Fetch-Ausgaengen und Lauf-Historie).
 
 Eine ``DocumentMutation`` bekommt das **Pack** mit herein, weil ihre Ziele aus dessen
 eigenen Lokatoren stammen (I1.6.2), und liefert neben der gebrochenen Seite das
@@ -43,6 +45,7 @@ if TYPE_CHECKING:
     from kintsugi.harness.mutations.carriers import Target
     from kintsugi.harness.pages import Page
     from kintsugi.packs.model import SitePack
+    from kintsugi.quality.history import HistoryStats
 
 __all__ = [
     "ALL_SOURCES",
@@ -51,6 +54,7 @@ __all__ = [
     "MutationKind",
     "MutationRegistryError",
     "MutationResult",
+    "RunContext",
     "mutation",
     "registry",
     "round_trip",
@@ -103,6 +107,22 @@ class MutationResult:
     def html(self) -> str:
         """Der gebrochene Koerper als Text (Determinismus-Vergleich)."""
         return self.page.text
+
+
+@dataclass(frozen=True)
+class RunContext:
+    """Was eine ``RunMutation`` sieht und zurueckgibt: ein ganzer Lauf.
+
+    Die Fetch-Ausgaenge aller Seiten (Status, Header, Koerper) und die
+    Lauf-Historie, gegen die das Profil gemessen wird. Die Historie ist ein
+    hereingereichtes ``HistoryStats``-Literal, kein Datenbank-Lesen — der Katalog
+    laeuft hinter einem Socket-Riegel und oeffnet nie eine Verbindung.
+    """
+
+    pack: SitePack
+    pages: tuple[Page, ...]
+    history: HistoryStats
+    detail: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -202,4 +222,4 @@ def round_trip(html: str) -> str:
 # ``from kintsugi.harness.mutations import mutation`` in ihnen aufloest).
 from kintsugi.harness.mutations import discovery as discovery  # noqa: E402
 from kintsugi.harness.mutations import document as document  # noqa: E402
-from kintsugi.harness.mutations import run as run  # noqa: E402
+from kintsugi.harness.mutations import run_level as run_level  # noqa: E402

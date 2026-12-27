@@ -57,13 +57,16 @@ if TYPE_CHECKING:
     from kintsugi.packs.model import SitePack
 
 __all__ = [
+    "DISCOVERY_EMPTY",
     "FIELD_REMOVED",
     "FILL_RATE_BELOW_BASELINE",
     "UNDECLARED_CONTENT",
     "VALUE_DRIFT",
+    "discovery_evidence",
     "structural_evidence",
 ]
 
+DISCOVERY_EMPTY = "discovery_empty"
 FILL_RATE_BELOW_BASELINE = "fill_rate_below_baseline"
 VALUE_DRIFT = "value_drift"
 FIELD_REMOVED = "field_removed"
@@ -146,8 +149,10 @@ def structural_evidence(reference: Observation, mutated: Observation) -> list[Si
     ref_fill, mut_fill = reference.profile.fill_rate, mutated.profile.fill_rate
 
     # --- field_removed: Lokator trifft nichts mehr, das Dokument hat nur verloren --
+    # Nur solange die Entitaet selbst noch da ist (gueltige Zeilen): verschwindet
+    # alles auf einmal (M11, Client-Rendering), fehlt nicht ein Feld, sondern die Seite.
     removed: set[str] = set()
-    if only_loss:
+    if only_loss and mutated.records:
         located = locators(pack)
         for name in fields:
             if name in protected or name not in located:
@@ -198,3 +203,20 @@ def structural_evidence(reference: Observation, mutated: Observation) -> list[Si
         )
 
     return signals
+
+
+def discovery_evidence(reference_pages: int, mutated_pages: int) -> list[Signal]:
+    """Der Beleg der URL-Schicht: die Aufzaehlung liefert keine einzige Seite mehr.
+
+    ``*_pages`` ist die Zahl der entdeckten URLs, die tatsaechlich eine Seite
+    geliefert haben. Faellt sie von „einige" auf null, ist das keine legitime
+    Mengenaenderung (N06), sondern ein gebrochenes Paginierungsschema (M10) — die
+    Incident-Art ist dieselbe (``row_count_anomaly``), der Beleg aber eskaliert.
+    """
+    if reference_pages > 0 and mutated_pages == 0:
+        return [
+            evidence_signal(
+                DISCOVERY_EMPTY, None, 0.0, float(reference_pages), IncidentKind.row_count_anomaly
+            )
+        ]
+    return []
