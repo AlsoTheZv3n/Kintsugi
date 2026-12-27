@@ -1,0 +1,113 @@
+{
+  "domain": "scrapethissite.com",
+  "entity": "oscar_film",
+  "fields": {
+    "awards": {
+      "min_fill_rate": {
+        "observed": 1.0,
+        "rule": "round(observed - 0.02, 2), never above observed, floor 0.0",
+        "sample_size": 87,
+        "value": 0.98
+      },
+      "sane_range": {
+        "observed": {
+          "p01": 1.0,
+          "p99": 6.14
+        },
+        "rule": "[p01 - 0.5*(p99-p01), p99 + 0.5*(p99-p01)], rounded outward, clamped at 0",
+        "sample_size": 87,
+        "value": [
+          0,
+          9
+        ]
+      }
+    },
+    "best_picture": {
+      "min_fill_rate": {
+        "observed": 0.068966,
+        "rule": "round(observed - 0.02, 2), never above observed, floor 0.0",
+        "sample_size": 87,
+        "value": 0.05
+      }
+    },
+    "film_id": {
+      "min_fill_rate": {
+        "observed": 1.0,
+        "rule": "round(observed - 0.02, 2), never above observed, floor 0.5",
+        "sample_size": 87,
+        "value": 0.98
+      }
+    },
+    "nominations": {
+      "min_fill_rate": {
+        "observed": 1.0,
+        "rule": "round(observed - 0.02, 2), never above observed, floor 0.0",
+        "sample_size": 87,
+        "value": 0.98
+      },
+      "sane_range": {
+        "observed": {
+          "p01": 1.0,
+          "p99": 12.0
+        },
+        "rule": "[p01 - 0.5*(p99-p01), p99 + 0.5*(p99-p01)], rounded outward, clamped at 0",
+        "sample_size": 87,
+        "value": [
+          0,
+          18
+        ]
+      }
+    },
+    "title": {
+      "min_fill_rate": {
+        "observed": 1.0,
+        "rule": "round(observed - 0.02, 2), never above observed, floor 0.5",
+        "sample_size": 87,
+        "value": 0.98
+      }
+    },
+    "year": {
+      "min_fill_rate": {
+        "observed": 1.0,
+        "rule": "round(observed - 0.02, 2), never above observed, floor 0.5",
+        "sample_size": 87,
+        "value": 0.98
+      }
+    }
+  },
+  "provenance": {
+    "derived_at": "2026-12-27T14:08:53Z",
+    "fixture_corpus_hash": "bdb650ac021a76a17beeef1e5966c0c89ce9af0128be38ccbb9537d6781097d4",
+    "pack_version": 1,
+    "skipped": [
+      {
+        "field": "year",
+        "reason": "natural key component: an identifier, not a measurement",
+        "threshold": "sane_range"
+      }
+    ],
+    "source_run_ids": [
+      "2b48bb89-5198-4fbf-98ff-7878970b9839"
+    ],
+    "tool_versions": {
+      "kintsugi": "0.1.0",
+      "pandera": "0.32.1",
+      "polars": "1.43.0",
+      "python": "3.12.10"
+    }
+  },
+  "quality": {
+    "max_duplicate_rate": {
+      "observed": 0.0,
+      "rule": "max(2 * observed, 0.01), 3 decimals",
+      "sample_size": 87,
+      "value": 0.01
+    },
+    "min_rows_per_run": {
+      "observed": 87.0,
+      "rule": "floor(median_rows * (1 - row_count_deviation)), capped at discovery.max_urls_per_run",
+      "sample_size": 1,
+      "value": 20
+    }
+  }
+}

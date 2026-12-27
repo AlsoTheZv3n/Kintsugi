@@ -1,0 +1,112 @@
+{
+  "domain": "books.toscrape.com",
+  "entity": "book",
+  "fields": {
+    "availability": {
+      "min_fill_rate": {
+        "observed": 1.0,
+        "rule": "round(observed - 0.02, 2), never above observed, floor 0.0",
+        "sample_size": 1000,
+        "value": 0.98
+      },
+      "sane_range": {
+        "observed": {
+          "p01": 1.0,
+          "p99": 19.0
+        },
+        "rule": "[p01 - 0.5*(p99-p01), p99 + 0.5*(p99-p01)], rounded outward, clamped at 0",
+        "sample_size": 1000,
+        "value": [
+          0,
+          28
+        ]
+      }
+    },
+    "currency": {
+      "enum": {
+        "observed": [
+          "GBP"
+        ],
+        "rule": "union(declared, observed), never a narrowing",
+        "sample_size": 1000,
+        "value": [
+          "GBP",
+          "CHF",
+          "EUR",
+          "USD"
+        ]
+      },
+      "min_fill_rate": {
+        "observed": 1.0,
+        "rule": "round(observed - 0.02, 2), never above observed, floor 0.5",
+        "sample_size": 1000,
+        "value": 0.98
+      }
+    },
+    "price": {
+      "min_fill_rate": {
+        "observed": 1.0,
+        "rule": "round(observed - 0.02, 2), never above observed, floor 0.5",
+        "sample_size": 1000,
+        "value": 0.98
+      },
+      "sane_range": {
+        "observed": {
+          "p01": 10.5996,
+          "p99": 59.153
+        },
+        "rule": "[p01 - 0.5*(p99-p01), p99 + 0.5*(p99-p01)], rounded outward, clamped at 0",
+        "sample_size": 1000,
+        "value": [
+          0.0,
+          83.43
+        ]
+      }
+    },
+    "title": {
+      "min_fill_rate": {
+        "observed": 1.0,
+        "rule": "round(observed - 0.02, 2), never above observed, floor 0.5",
+        "sample_size": 1000,
+        "value": 0.98
+      }
+    },
+    "upc": {
+      "min_fill_rate": {
+        "observed": 1.0,
+        "rule": "round(observed - 0.02, 2), never above observed, floor 0.5",
+        "sample_size": 1000,
+        "value": 0.98
+      }
+    }
+  },
+  "provenance": {
+    "derived_at": "2026-12-27T14:43:34Z",
+    "fixture_corpus_hash": "767eb76531ee37f434d977be864abb52c7fb386e7ea778a70ca7a50d6894f7da",
+    "pack_version": 1,
+    "skipped": [],
+    "source_run_ids": [
+      "cadbe77c-159b-4684-9d6e-5e48a09b168b"
+    ],
+    "tool_versions": {
+      "kintsugi": "0.1.0",
+      "pandera": "0.32.1",
+      "polars": "1.43.0",
+      "python": "3.12.10"
+    }
+  },
+  "quality": {
+    "max_duplicate_rate": {
+      "observed": 0.0,
+      "rule": "max(2 * observed, 0.01), 3 decimals",
+      "sample_size": 1000,
+      "value": 0.01
+    },
+    "min_rows_per_run": {
+      "observed": 1000.0,
+      "rule": "floor(median_rows * (1 - row_count_deviation)), capped at discovery.max_urls_per_run",
+      "sample_size": 1,
+      "value": 700
+    }
+  }
+}
